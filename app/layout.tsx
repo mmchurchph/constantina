@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 
+import { Footer } from '@/components/Footer';
+
 import '@/styles/globals.scss';
 import styles from '@/styles/layout.module.scss';
 
@@ -27,7 +29,7 @@ export default async function RootLayout({
           <p>Authentication</p>
           {children}
         </main>
-        <footer>Footer</footer>
+        <Footer />
       </body>
     </html>
   );
