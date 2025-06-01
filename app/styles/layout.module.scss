@@ -1,0 +1,17 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: 17px 34px;
+
+  main {
+    flex-grow: 1;
+    margin: 34px;
+    padding: 17px;
+  }
+
+  .title,
+  .description {
+    text-align: center;
+  }
+}
