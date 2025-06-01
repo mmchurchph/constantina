@@ -1,0 +1,26 @@
+.page {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-items: center;
+}
+
+.launchpad {
+  text-align: center;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  margin: 34px 0;
+  align-items: center;
+}
+
+.link {
+  border: solid 2px var(--white);
+  border-radius: 10px;
+  font-size: 20px;
+  padding: 20px;
+  width: 350px;
+}
