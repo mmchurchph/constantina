@@ -4,6 +4,7 @@ import { Poppins } from 'next/font/google';
 import { ClerkProvider, SignedIn, SignedOut } from '@clerk/nextjs';
 
 import { Footer } from '@/components/Footer';
+import { Header } from '@/components/Header';
 
 import '@/styles/globals.scss';
 import styles from '@/styles/layout.module.scss';
@@ -27,7 +28,7 @@ export default async function RootLayout({
     <ClerkProvider>
       <html lang="en">
         <body className={`${poppins.className} ${styles.app}`}>
-          <header>Header</header>
+          <Header />
           <main>
             <SignedOut>
               <h1 className={styles.title}>Welcome!</h1>
