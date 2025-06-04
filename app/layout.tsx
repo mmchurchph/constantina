@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 
+import { ClerkProvider, SignedIn, SignedOut } from '@clerk/nextjs';
+
 import { Footer } from '@/components/Footer';
 
 import '@/styles/globals.scss';
@@ -22,15 +24,20 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${poppins.className} ${styles.app}`}>
-        <header>Header</header>
-        <main>
-          <p>Authentication</p>
-          {children}
-        </main>
-        <Footer />
-      </body>
-    </html>
+    <ClerkProvider>
+      <html lang="en">
+        <body className={`${poppins.className} ${styles.app}`}>
+          <header>Header</header>
+          <main>
+            <SignedOut>
+              <h1 className={styles.title}>Welcome!</h1>
+              <p className={styles.description}>Please sign in.</p>
+            </SignedOut>
+            <SignedIn>{children}</SignedIn>
+          </main>
+          <Footer />
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
