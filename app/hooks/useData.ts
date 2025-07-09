@@ -1,5 +1,6 @@
 import { useCallback, useContext } from 'react';
 import { AppContext } from '@/lib/context';
+import { AdminDocument } from '@/types/admin';
 
 export const useData = () => {
   const context = useContext(AppContext);
@@ -11,7 +12,7 @@ export const useData = () => {
   const { state, dispatch } = context;
 
   const updateAdmin = useCallback(
-    (admin: string | null) => {
+    (admin: AdminDocument | null) => {
       dispatch({ type: 'ADMIN_UPDATE', payload: admin });
     },
     [dispatch]

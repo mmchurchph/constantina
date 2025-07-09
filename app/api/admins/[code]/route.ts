@@ -4,19 +4,19 @@ import { getAdmin } from '@/services/admin';
 
 type RequestParams = {
   params: {
-    id: string;
+    code: string;
   };
 };
 
 /**
- * GET /api/admins/:id
+ * GET /api/admins/:code
  */
 export async function GET(_request: Request, { params }: RequestParams) {
-  const { id } = await params;
+  const { code } = await params;
 
   try {
     await connectDatabase();
-    const admin = await getAdmin(id);
+    const admin = await getAdmin(code);
 
     return NextResponse.json(admin);
   } catch {

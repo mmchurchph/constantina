@@ -47,29 +47,32 @@ export const useApi = (url: string) => {
     [url]
   );
 
-  const fetchGet = useCallback(async () => {
-    setData(prev => ({
-      ...prev,
-      isLoading: true,
-    }));
-
-    try {
-      const res = await fetch(url);
-
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-
-      const response = await res.json();
-
+  const fetchGet = useCallback(
+    async (id: string) => {
       setData(prev => ({
         ...prev,
-        isLoading: false,
+        isLoading: true,
       }));
 
-      return response;
-    } catch (error) {
-      console.error(error);
-    }
-  }, [url]);
+      try {
+        const res = await fetch(`${url}/${id}`);
+
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+
+        const response = await res.json();
+
+        setData(prev => ({
+          ...prev,
+          isLoading: false,
+        }));
+
+        return response;
+      } catch (error) {
+        console.error(error);
+      }
+    },
+    [url]
+  );
 
   const fetchPatch = useCallback(
     async (id: string, type: string, data?: Record<string, string>) => {

@@ -1,10 +1,12 @@
+import { AdminDocument } from '@/types/admin';
+
 export type AppAction = {
   type: 'ADMIN_UPDATE';
-  payload: string | null;
+  payload: AdminDocument | null;
 };
 
 export interface AppState {
-  admin?: string | null;
+  admin?: AdminDocument | null;
 }
 
 export interface AppContextType {
