@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { ChangeEvent, useCallback, useState } from 'react';
+
 import { useApi, useData } from '@/hooks';
 import styles from '@/styles/page.module.scss';
 
@@ -26,7 +28,15 @@ const Home = () => {
       {admin && (
         <>
           <h1>Hello {admin.name}</h1>
-          <p>Choose one of the following:</p>
+          <h2>Select One</h2>
+          <div className={styles.links}>
+            <Link className={styles.link} href="/create">
+              Create New Record
+            </Link>
+            <Link className={styles.link} href="/search">
+              Search Records
+            </Link>
+          </div>
         </>
       )}
       {!admin && (
