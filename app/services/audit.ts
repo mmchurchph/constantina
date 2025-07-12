@@ -1,0 +1,38 @@
+import { AuditModel } from '@/models/audit';
+import { AuditDocument } from '@/types/audit';
+import { AdminDocument } from '@/types/admin';
+
+/**
+ * createAudit
+ * This creates a new Audit document
+ * @param admin The Admin document
+ * @param action The action taken by the admin
+ * @returns The created Audit document
+ */
+export const createAudit = async (
+  admin: AdminDocument,
+  action: string
+): Promise<AuditDocument> => {
+  const now = new Date();
+  const expiresAt = new Date(now);
+  expiresAt.setFullYear(expiresAt.getFullYear() + 3);
+
+  const data: Partial<AuditDocument> = {
+    adminId: admin.adminId,
+    adminName: admin.name,
+    action,
+    createdAt: now,
+    expiresAt,
+  };
+
+  return await AuditModel.create(data);
+};
+
+/**
+ * getAudit
+ * This fetches an Audit document based on code value
+ * @returns The Audit document or NULL
+ */
+export const getAudits = async (): Promise<AuditDocument[]> => {
+  return await AuditModel.find({});
+};
