@@ -9,9 +9,10 @@ const AuditSchema = new Schema<AuditDocument>(
   {
     adminId: { type: String, required: true, unique: true },
     adminName: { type: String, required: true },
-    action: { type: String },
+    location: { type: String, required: true },
+    action: { type: String, required: true },
     createdAt: { type: Date },
-    expiresAt: { type: Date },
+    expiresAt: { type: Date, index: { expires: 0 } },
   },
   { collection: MONGODB_COLLECTION_LOGS, versionKey: false }
 );

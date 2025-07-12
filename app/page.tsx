@@ -3,12 +3,15 @@
 import Link from 'next/link';
 import { ChangeEvent, useCallback, useState } from 'react';
 
+import { API_URLS } from '@/constants/api';
+import { AUDIT_ACTIONS } from '@/constants/audit';
 import { useApi, useData } from '@/hooks';
+
 import styles from '@/styles/page.module.scss';
 
 const Home = () => {
   const [code, setCode] = useState<string>('');
-  const { isLoading, fetchGet } = useApi('/api/admins');
+  const { isLoading, fetchGet, fetchPost } = useApi();
   const { admin, updateAdmin } = useData();
 
   const updateCode = (evt: ChangeEvent<HTMLInputElement>) => {
@@ -16,9 +19,17 @@ const Home = () => {
   };
 
   const authenticate = useCallback(async () => {
-    const adminData = await fetchGet(code);
+    const adminData = await fetchGet(API_URLS.ADMINS, code);
+
+    if (adminData) {
+      await fetchPost(API_URLS.AUDIT, {
+        admin: adminData,
+        action: AUDIT_ACTIONS.USER_AUTH,
+      });
+    }
+
     updateAdmin(adminData);
-  }, [code, fetchGet, updateAdmin]);
+  }, [code, fetchGet, fetchPost, updateAdmin]);
 
   let description = 'Please enter your Admin code:';
   if (admin === null) description = 'Code Invalid. Please try again:';
