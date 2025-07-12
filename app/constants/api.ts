@@ -1,0 +1,4 @@
+export const API_URLS = {
+  ADMINS: '/api/admins',
+  AUDIT: '/api/audits',
+};

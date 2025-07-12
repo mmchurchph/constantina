@@ -5,21 +5,23 @@ import { AdminDocument } from '@/types/admin';
 /**
  * createAudit
  * This creates a new Audit document
- * @param admin The Admin document
+ * @param admin The Admin document for the admin
  * @param action The action taken by the admin
  * @returns The created Audit document
  */
 export const createAudit = async (
   admin: AdminDocument,
-  action: string
+  action: string,
+  location: string
 ): Promise<AuditDocument> => {
   const now = new Date();
   const expiresAt = new Date(now);
-  expiresAt.setFullYear(expiresAt.getFullYear() + 3);
+  expiresAt.setFullYear(expiresAt.getFullYear() + 2);
 
   const data: Partial<AuditDocument> = {
     adminId: admin.adminId,
     adminName: admin.name,
+    location,
     action,
     createdAt: now,
     expiresAt,

@@ -28,7 +28,13 @@ export async function POST(request: Request) {
     await connectDatabase();
 
     const { admin, action } = await request.json();
-    const audit = await createAudit(admin, action);
+
+    const country = request.headers.get('x-vercel-ip-country') || 'Unknown';
+    const region = request.headers.get('x-vercel-ip-region') || 'Unknown';
+    const city = request.headers.get('x-vercel-ip-city') || 'Unknown';
+    const location = `${city}, ${region}, ${country}`;
+
+    const audit = await createAudit(admin, action, location);
 
     return NextResponse.json(audit, { status: 201 });
   } catch {

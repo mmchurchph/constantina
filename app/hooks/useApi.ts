@@ -10,72 +10,71 @@ const initialState = {
   isLoading: false,
 };
 
-export const useApi = (url: string) => {
+export const useApi = () => {
   const [data, setData] = useState<State>(initialState);
 
-  const fetchDelete = useCallback(
-    async (id: string) => {
+  const fetchDelete = useCallback(async (url: string, id: string) => {
+    setData(prev => ({
+      ...prev,
+      payload: id,
+      isLoading: true,
+    }));
+
+    try {
+      const res = await fetch(`${url}/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+
+      const response = await res.json();
+
       setData(prev => ({
         ...prev,
-        payload: id,
-        isLoading: true,
+        payload: null,
+        isLoading: false,
       }));
 
-      try {
-        const res = await fetch(`${url}/${id}`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
+      return response;
+    } catch (error) {
+      console.error(error);
+    }
+  }, []);
 
-        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  const fetchGet = useCallback(async (url: string, id: string) => {
+    setData(prev => ({
+      ...prev,
+      isLoading: true,
+    }));
 
-        const response = await res.json();
+    try {
+      const res = await fetch(`${url}/${id}`);
 
-        setData(prev => ({
-          ...prev,
-          payload: null,
-          isLoading: false,
-        }));
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
 
-        return response;
-      } catch (error) {
-        console.error(error);
-      }
-    },
-    [url]
-  );
+      const response = await res.json();
 
-  const fetchGet = useCallback(
-    async (id: string) => {
       setData(prev => ({
         ...prev,
-        isLoading: true,
+        isLoading: false,
       }));
 
-      try {
-        const res = await fetch(`${url}/${id}`);
-
-        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-
-        const response = await res.json();
-
-        setData(prev => ({
-          ...prev,
-          isLoading: false,
-        }));
-
-        return response;
-      } catch (error) {
-        console.error(error);
-      }
-    },
-    [url]
-  );
+      return response;
+    } catch (error) {
+      console.error(error);
+    }
+  }, []);
 
   const fetchPatch = useCallback(
-    async (id: string, type: string, data?: Record<string, string>) => {
+    async (
+      url: string,
+      id: string,
+      type: string,
+      data?: Record<string, string>
+    ) => {
       setData(prev => ({
         ...prev,
         payload: id,
@@ -106,11 +105,11 @@ export const useApi = (url: string) => {
         console.error(error);
       }
     },
-    [url]
+    []
   );
 
   const fetchPost = useCallback(
-    async (payload: Record<string, string>) => {
+    async (url: string, payload: Record<string, string>) => {
       const payloadString = JSON.stringify(payload);
 
       setData(prev => ({
@@ -143,7 +142,7 @@ export const useApi = (url: string) => {
         console.error(error);
       }
     },
-    [url]
+    []
   );
 
   return {
