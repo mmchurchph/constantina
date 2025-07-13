@@ -7,7 +7,7 @@ const { MONGODB_COLLECTION_LOGS } = getCollectionENV();
 
 const AuditSchema = new Schema<AuditDocument>(
   {
-    adminId: { type: String, required: true, unique: true },
+    adminId: { type: String, required: true },
     adminName: { type: String, required: true },
     location: { type: String, required: true },
     action: { type: String, required: true },

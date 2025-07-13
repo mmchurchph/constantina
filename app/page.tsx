@@ -11,7 +11,7 @@ import styles from '@/styles/page.module.scss';
 
 const Home = () => {
   const [code, setCode] = useState<string>('');
-  const { isLoading, fetchGet, fetchPost } = useApi();
+  const { isLoading, fetchPatch, fetchPost } = useApi();
   const { admin, updateAdmin } = useData();
 
   const updateCode = (evt: ChangeEvent<HTMLInputElement>) => {
@@ -19,7 +19,7 @@ const Home = () => {
   };
 
   const authenticate = useCallback(async () => {
-    const adminData = await fetchGet(API_URLS.ADMINS, code);
+    const adminData = await fetchPatch(API_URLS.ADMINS, code);
 
     if (adminData) {
       await fetchPost(API_URLS.AUDIT, {
@@ -29,7 +29,7 @@ const Home = () => {
     }
 
     updateAdmin(adminData);
-  }, [code, fetchGet, fetchPost, updateAdmin]);
+  }, [code, fetchPatch, fetchPost, updateAdmin]);
 
   let description = 'Please enter your Admin code:';
   if (admin === null) description = 'Code Invalid. Please try again:';

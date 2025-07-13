@@ -72,7 +72,7 @@ export const useApi = () => {
     async (
       url: string,
       id: string,
-      type: string,
+      type?: string,
       data?: Record<string, string>
     ) => {
       setData(prev => ({
