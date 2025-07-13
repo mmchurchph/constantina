@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { connectDatabase } from '@/lib/database';
-import { getAdmin } from '@/services/admin';
+import { getAdmin, updateAdmin } from '@/services/admin';
 
 type RequestParams = {
   params: {
@@ -19,10 +19,24 @@ export async function GET(_request: Request, { params }: RequestParams) {
     const admin = await getAdmin(code);
 
     return NextResponse.json(admin);
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to fetch admin' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
+  }
+}
+
+/**
+ * PATCH /api/admins/:code
+ */
+export async function PATCH(_request: Request, { params }: RequestParams) {
+  const { code } = await params;
+  const now = new Date();
+
+  try {
+    await connectDatabase();
+    const updated = await updateAdmin(code, { lastLoginAt: now });
+
+    return NextResponse.json(updated);
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
 }

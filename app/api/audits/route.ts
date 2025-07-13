@@ -11,11 +11,8 @@ export async function GET() {
     const audits = await getAudits();
 
     return NextResponse.json(audits);
-  } catch {
-    return NextResponse.json(
-      { error: 'Failed to fetch audit logs' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
 
@@ -37,7 +34,7 @@ export async function POST(request: Request) {
     const audit = await createAudit(admin, action, location);
 
     return NextResponse.json(audit, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: 'Failed to log audit' }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error }, { status: 500 });
   }
 }
