@@ -1,7 +1,7 @@
 import mongoose, { model, Schema } from 'mongoose';
 
-import { AuditDocument } from '@/types/audit';
 import { getCollectionENV } from '@/lib/env';
+import { AuditDocument } from '@/types/audit';
 
 const { MONGODB_COLLECTION_LOGS } = getCollectionENV();
 

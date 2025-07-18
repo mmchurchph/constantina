@@ -5,12 +5,12 @@ import { AdminDocument } from '@/types/admin';
 /**
  * createAudit
  * This creates a new Audit document
- * @param admin The Admin document for the admin
+ * @param payload The Admin document for the admin
  * @param action The action taken by the admin
  * @returns The created Audit document
  */
 export const createAudit = async (
-  admin: AdminDocument,
+  payload: AdminDocument,
   action: string,
   location: string
 ): Promise<AuditDocument> => {
@@ -19,8 +19,8 @@ export const createAudit = async (
   expiresAt.setFullYear(expiresAt.getFullYear() + 2);
 
   const data: Partial<AuditDocument> = {
-    adminId: admin.adminId,
-    adminName: admin.name,
+    adminId: payload.adminId,
+    adminName: payload.name,
     location,
     action,
     createdAt: now,
