@@ -1,3 +1,6 @@
 export const AUDIT_ACTIONS = {
-  USER_AUTH: 'Admin User Authentication',
+  ADMIN_AUTH: 'Admin Authentication',
+  MEMBER_CREATE: 'Created a New Member',
+  REQUEST_MEMBER_DELETE: 'Requested Member Delete:',
+  REQUEST_MEMBER_PATCH: 'Requested Member Update:',
 };

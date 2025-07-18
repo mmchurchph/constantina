@@ -23,8 +23,8 @@ const Home = () => {
 
     if (adminData) {
       await fetchPost(API_URLS.AUDIT, {
-        admin: adminData,
-        action: AUDIT_ACTIONS.USER_AUTH,
+        payload: adminData,
+        action: AUDIT_ACTIONS.ADMIN_AUTH,
       });
     }
 
