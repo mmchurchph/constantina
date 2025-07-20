@@ -1,20 +1,6 @@
 import { NextResponse } from 'next/server';
 import { connectDatabase } from '@/lib/database';
-import { createAudit, getAudits } from '@/services/audit';
-
-/**
- * GET /api/audits
- */
-export async function GET() {
-  try {
-    await connectDatabase();
-    const audits = await getAudits();
-
-    return NextResponse.json(audits);
-  } catch (error) {
-    return NextResponse.json({ error }, { status: 500 });
-  }
-}
+import { createAudit } from '@/services/audit';
 
 /**
  * POST /api/audits

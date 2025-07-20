@@ -29,12 +29,3 @@ export const createAudit = async (
 
   return await AuditModel.create(data);
 };
-
-/**
- * getAudits
- * This fetches an Audit document based on code value
- * @returns The Audit document or NULL
- */
-export const getAudits = async (): Promise<AuditDocument[]> => {
-  return await AuditModel.find({});
-};
