@@ -40,7 +40,9 @@ export const getBaptism = async (
 
 /**
  * getBaptisms
- * This fetches an Baptism document based on code value
+ * This fetches Baptism documents based on parameters
+ * @param page The current page to be fetched
+ * @param limit The maximum number of documents to fetch
  * @returns The Baptism document or NULL
  */
 export const getBaptisms = async (
