@@ -17,3 +17,8 @@ export interface BaptismDocument extends RecordDocument {
   memberId: string;
   godparents: string[];
 }
+
+export interface ConfirmationDocument extends RecordDocument {
+  memberId: string;
+  godparents: string[];
+}

@@ -4,7 +4,7 @@ import { createBaptism, getBaptisms } from '@/services/baptism';
 
 /**
  * GET /api/records/baptism
- * @param request The payload for the Member
+ * @param request The payload for fetching the Baptism document
  */
 export async function GET(request: Request) {
   try {
