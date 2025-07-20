@@ -1,5 +1,5 @@
 export enum MemberStatus {
-  MI = 'Missing Information',
+  MR = 'Missing Registry Number',
   OK = 'Good',
 }
 

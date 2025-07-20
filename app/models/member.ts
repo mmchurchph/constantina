@@ -1,6 +1,6 @@
 import mongoose, { model, Schema } from 'mongoose';
 
-import { Sex, Suffix } from '@/enums/member';
+import { MemberSex, MemberStatus, MemberSuffix } from '@/enums/member';
 import { getCollectionENV } from '@/lib/env';
 import { MemberDocument } from '@/types/member';
 
@@ -13,13 +13,13 @@ const MemberSchema = new Schema<MemberDocument>(
     firstName: { type: String, required: true },
     middleName: { type: String },
     lastName: { type: String, required: true },
-    suffix: { type: Suffix },
+    suffix: { type: String, enum: Object.values(MemberSuffix) },
     birthDate: { type: Date },
     birthPlace: { type: String, required: true },
-    sex: { type: Sex },
+    sex: { type: String, enum: Object.values(MemberSex) },
     parent1: { type: String },
     parent2: { type: String },
-    status: { type: String },
+    status: { type: String, enum: Object.values(MemberStatus) },
     createdAt: { type: Date },
     updatedAt: { type: Date },
   },

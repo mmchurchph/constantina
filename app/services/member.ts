@@ -26,15 +26,16 @@ export const createMember = async (
   return await MemberModel.create(data);
 };
 
-// @todo: Add function for requesting DELETE and EDIT
-
 /**
  * getMember
  * This fetches a Member document
+ * @param memberId The UUID of the member
  * @returns The Member document or NULL
  */
-export const getMember = async (id: string): Promise<MemberDocument | null> => {
-  return await MemberModel.findOne({ id });
+export const getMember = async (
+  memberId: string
+): Promise<MemberDocument | null> => {
+  return await MemberModel.findOne({ memberId });
 };
 
 /**

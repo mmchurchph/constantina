@@ -31,7 +31,7 @@ export const createAudit = async (
 };
 
 /**
- * getAudit
+ * getAudits
  * This fetches an Audit document based on code value
  * @returns The Audit document or NULL
  */
