@@ -2,7 +2,11 @@
 
 import { useCallback, useState } from 'react';
 
+import { SexSelect } from '@/components/SexSelect';
+import { SuffixSelect } from '@/components/SuffixSelect';
+
 import { API_URLS } from '@/constants/api';
+import { MemberSex, MemberSuffix } from '@/enums/member';
 import { useApi } from '@/hooks';
 import { MemberData, MemberDocument } from '@/types/member';
 
@@ -53,6 +57,17 @@ const CreateRecord = () => {
     []
   );
 
+  const setSex = (sex: MemberSex) => {
+    setFormValues(prev => ({ ...prev, sex }));
+  };
+
+  const setSuffix = (suffix: MemberSuffix) => {
+    setFormValues(prev => ({
+      ...prev,
+      ...(suffix !== MemberSuffix.NONE && { suffix }),
+    }));
+  };
+
   const isValid = useCallback(() => {
     const { firstName, lastName, birthDate, birthPlace, sex } = formValues;
     return !!firstName && !!lastName && !!birthDate && !!birthPlace && !!sex;
@@ -100,6 +115,10 @@ const CreateRecord = () => {
                 updateFormValues('lastName', e);
               }}
             />
+            <SuffixSelect
+              suffix={formValues.suffix || MemberSuffix.NONE}
+              setSuffix={setSuffix}
+            />
           </div>
           <div>
             <input
@@ -109,6 +128,7 @@ const CreateRecord = () => {
                 updateFormValues('birthPlace', e);
               }}
             />
+            <SexSelect sex={formValues.sex || MemberSex.F} setSex={setSex} />
           </div>
           <div>
             <input
