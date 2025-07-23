@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 
+import { DateSelect } from '@/components/DateSelect';
 import { SexSelect } from '@/components/SexSelect';
 import { SuffixSelect } from '@/components/SuffixSelect';
 
@@ -11,7 +12,15 @@ import { useApi } from '@/hooks';
 import { MemberData, MemberDocument } from '@/types/member';
 
 const CreateRecord = () => {
+  const today = new Date();
+
   const { isLoading, fetchGet, fetchPost } = useApi();
+
+  const [birthday, setBirthday] = useState({
+    month: today.getMonth() + 1,
+    day: today.getDate(),
+    year: today.getFullYear(),
+  });
 
   const [isRegistryChecked, setIsRegistryChecked] = useState<boolean>(false);
   const [formValues, setFormValues] = useState<Partial<MemberDocument>>({});
@@ -57,16 +66,28 @@ const CreateRecord = () => {
     []
   );
 
-  const setSex = (sex: MemberSex) => {
-    setFormValues(prev => ({ ...prev, sex }));
-  };
+  const setBirthDate = useCallback(
+    async (type: string, value: number) => {
+      await setBirthday(prev => ({ ...prev, [type]: value }));
 
-  const setSuffix = (suffix: MemberSuffix) => {
+      const dateString = `${birthday.year}-${birthday.month}-${birthday.day}`;
+      const updatedBirthDate = new Date(dateString);
+
+      setFormValues(prev => ({ ...prev, birthDate: updatedBirthDate }));
+    },
+    [birthday]
+  );
+
+  const setSex = useCallback((sex: MemberSex) => {
+    setFormValues(prev => ({ ...prev, sex }));
+  }, []);
+
+  const setSuffix = useCallback((suffix: MemberSuffix) => {
     setFormValues(prev => ({
       ...prev,
       ...(suffix !== MemberSuffix.NONE && { suffix }),
     }));
-  };
+  }, []);
 
   const isValid = useCallback(() => {
     const { firstName, lastName, birthDate, birthPlace, sex } = formValues;
@@ -121,6 +142,7 @@ const CreateRecord = () => {
             />
           </div>
           <div>
+            <DateSelect date={birthday} setDate={setBirthDate} />
             <input
               type="text"
               placeholder="Birth Place"
