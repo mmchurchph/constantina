@@ -39,6 +39,18 @@ export const getMember = async (
 };
 
 /**
+ * getMember
+ * This fetches a Member document
+ * @param registryNumber The registry number of the member
+ * @returns The Member document or NULL
+ */
+export const getMemberByRegistryNumber = async (
+  registryNumber: string
+): Promise<MemberDocument | null> => {
+  return await MemberModel.findOne({ registryNumber });
+};
+
+/**
  * getMembersByName
  * This fetches a Member document
  * @returns The Member document or NULL
