@@ -1,6 +1,6 @@
 import { Document } from 'mongoose';
 import { MemberSex, MemberStatus, MemberSuffix } from '@/enums/member';
-import { BaptismDocument, ConfirmationDocument } from './records';
+import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
 export interface MemberDocument extends Document {
   memberId: string;

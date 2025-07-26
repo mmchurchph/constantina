@@ -1,3 +1,7 @@
 import { AppState } from '@/types/context';
 
-export const INITIAL_STATE: AppState = {};
+export const INITIAL_STATE: AppState = {
+  admin: null,
+  member: null,
+  registryNumber: null,
+};

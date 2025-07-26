@@ -1,0 +1,177 @@
+'use client';
+
+import { redirect } from 'next/navigation';
+import { useCallback, useState } from 'react';
+
+import { DateSelect } from '@/components/DateSelect';
+import { SexSelect } from '@/components/SexSelect';
+import { SuffixSelect } from '@/components/SuffixSelect';
+
+import { API_URLS } from '@/constants/api';
+import { MemberSex, MemberSuffix } from '@/enums/member';
+import { useApi, useData } from '@/hooks';
+import { MemberDocument } from '@/types/member';
+
+import styles from './CreateMember.module.scss';
+
+const CreateMember = () => {
+  const { isLoading, fetchPost } = useApi();
+  const { admin, member, registryNumber, updateStateMember } = useData();
+
+  const today = new Date();
+
+  const [birthday, setBirthday] = useState({
+    month: today.getMonth() + 1,
+    day: today.getDate(),
+    year: today.getFullYear(),
+  });
+
+  const [formValues, setFormValues] = useState<Partial<MemberDocument>>({
+    suffix: MemberSuffix.NONE,
+    birthDate: new Date(birthday.year, birthday.month - 1, birthday.day),
+    sex: MemberSex.F,
+  });
+
+  const updateFormValues = useCallback(
+    (type: string, e: React.ChangeEvent<HTMLInputElement>) => {
+      const updatedValue = e.target.value;
+
+      setFormValues(prev => ({
+        ...prev,
+        [type]: updatedValue !== '' ? updatedValue : undefined,
+      }));
+    },
+    []
+  );
+
+  const setBirthDate = useCallback(
+    async (type: string, value: number) => {
+      await setBirthday(prev => ({ ...prev, [type]: value }));
+
+      const updatedBirthDate = new Date(
+        birthday.year,
+        birthday.month - 1,
+        birthday.day
+      );
+
+      setFormValues(prev => ({ ...prev, birthDate: updatedBirthDate }));
+    },
+    [birthday]
+  );
+
+  const setSex = useCallback((sex: MemberSex) => {
+    setFormValues(prev => ({ ...prev, sex }));
+  }, []);
+
+  const setSuffix = useCallback((suffix: MemberSuffix) => {
+    setFormValues(prev => ({ ...prev, suffix }));
+  }, []);
+
+  const isValid = useCallback(() => {
+    const { firstName, lastName, birthDate, sex } = formValues;
+    return !!firstName && !!lastName && !!birthDate && !!sex;
+  }, [formValues]);
+
+  const registerMember = useCallback(async () => {
+    const updatedFormValues = {
+      ...formValues,
+      registryNumber: registryNumber ?? undefined,
+      suffix:
+        formValues.suffix !== MemberSuffix.NONE ? formValues.suffix : undefined,
+    };
+
+    const member = await fetchPost(API_URLS.MEMBERS, {
+      payload: updatedFormValues,
+    });
+
+    updateStateMember(member);
+  }, [fetchPost, formValues, registryNumber, updateStateMember]);
+
+  if (!admin || !registryNumber) return redirect('/create');
+  if (member) return redirect(`/member/${member.memberId}`);
+
+  return (
+    <div className={styles.createMember}>
+      <h1>Register Member</h1>
+      <div className={styles.form}>
+        <div className={styles.formGroup}>
+          <label>First Name *</label>
+          <input
+            type="text"
+            placeholder="First Name"
+            onChange={e => {
+              updateFormValues('firstName', e);
+            }}
+          />
+        </div>
+        <div className={styles.formGroup}>
+          <label>Middle Name</label>
+          <input
+            type="text"
+            placeholder="Middle Name"
+            onChange={e => {
+              updateFormValues('middleName', e);
+            }}
+          />
+        </div>
+        <div className={styles.formGroup}>
+          <label>Last Name *</label>
+          <input
+            type="text"
+            placeholder="Last Name"
+            onChange={e => {
+              updateFormValues('lastName', e);
+            }}
+          />
+        </div>
+        <div className={styles.formGroup}>
+          <label>Suffix</label>
+          <SuffixSelect suffix={formValues.suffix!} setSuffix={setSuffix} />
+        </div>
+        <div className={styles.formGroup}>
+          <label>Birthday *</label>
+          <DateSelect date={birthday} setDate={setBirthDate} />
+        </div>
+        <div className={styles.formGroup}>
+          <label>Birth Place</label>
+          <input
+            type="text"
+            placeholder="Birth Place"
+            onChange={e => {
+              updateFormValues('birthPlace', e);
+            }}
+          />
+        </div>
+        <div className={styles.formGroup}>
+          <label>Sex *</label>
+          <SexSelect sex={formValues.sex!} setSex={setSex} />
+        </div>
+        <div className={styles.formGroup}>
+          <label>Parent 1 Name</label>
+          <input
+            type="text"
+            placeholder="Parent 1 Name"
+            onChange={e => {
+              updateFormValues('parent1', e);
+            }}
+          />
+        </div>
+        <div className={styles.formGroup}>
+          <label>Parent 2 Name</label>
+          <input
+            type="text"
+            placeholder="Parent 2 Name"
+            onChange={e => {
+              updateFormValues('parent2', e);
+            }}
+          />
+        </div>
+      </div>
+      <button onClick={registerMember} disabled={!isValid() || isLoading}>
+        Submit
+      </button>
+    </div>
+  );
+};
+
+export default CreateMember;
