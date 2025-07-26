@@ -1,3 +1,5 @@
+import styles from './DateSelect.module.scss';
+
 interface DateSelectProps {
   date: { month: number; day: number; year: number };
   setDate: (type: string, value: number) => void;
@@ -18,13 +20,19 @@ const months = [
   'December',
 ];
 
+const startYear = 1955;
 const currentYear = new Date().getFullYear();
-const years = Array.from({ length: 11 }, (_, i) => currentYear - i);
+
+const years = Array.from(
+  { length: currentYear - startYear + 1 },
+  (_, i) => currentYear - i
+);
+
 const days = Array.from({ length: 31 }, (_, i) => i + 1);
 
 export const DateSelect = ({ date, setDate }: DateSelectProps) => {
   return (
-    <>
+    <div className={styles.date}>
       <select
         value={date.month}
         onChange={e => setDate('month', parseInt(e.target.value, 10))}>
@@ -52,6 +60,6 @@ export const DateSelect = ({ date, setDate }: DateSelectProps) => {
           </option>
         ))}
       </select>
-    </>
+    </div>
   );
 };
