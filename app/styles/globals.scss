@@ -31,12 +31,14 @@ body {
 
 a {
   color: inherit;
+  font-family: inherit;
   text-decoration: none;
 }
 
 button {
   color: inherit;
   cursor: pointer;
+  font-family: inherit;
   font-size: 16px;
   padding: 7px 17px;
 
@@ -47,6 +49,7 @@ button {
 
 input {
   color: inherit;
+  font-family: inherit;
   font-size: 16px;
   outline: none;
 
@@ -57,6 +60,7 @@ input {
 
 select {
   color: inherit;
+  font-family: inherit;
   font-size: 16px;
   outline: none;
   padding: 7px 17px;

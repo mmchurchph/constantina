@@ -1,9 +1,22 @@
 import { useCallback, useState } from 'react';
 
+import { AdminDocument } from '@/types/admin';
+import { AuditDocument } from '@/types/audit';
+import { MemberDocument } from '@/types/member';
+import { BaptismDocument, ConfirmationDocument } from '@/types/records';
+
 interface State {
   payload: string | null;
   isLoading: boolean;
 }
+
+type DocumentPayload = Partial<
+  | AdminDocument
+  | AuditDocument
+  | BaptismDocument
+  | ConfirmationDocument
+  | MemberDocument
+>;
 
 const initialState = {
   payload: null,
@@ -44,29 +57,35 @@ export const useApi = () => {
     }
   }, []);
 
-  const fetchGet = useCallback(async (url: string, id: string) => {
-    setData(prev => ({
-      ...prev,
-      isLoading: true,
-    }));
-
-    try {
-      const res = await fetch(`${url}/${id}`);
-
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-
-      const response = await res.json();
-
+  const fetchGet = useCallback(
+    async (url: string, id: string, searchParams?: string) => {
       setData(prev => ({
         ...prev,
-        isLoading: false,
+        isLoading: true,
       }));
 
-      return response;
-    } catch (error) {
-      console.error(error);
-    }
-  }, []);
+      let updatedURL = `${url}/${id}`;
+      if (searchParams) updatedURL += `?${searchParams}`;
+
+      try {
+        const res = await fetch(updatedURL);
+
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+
+        const response = await res.json();
+
+        setData(prev => ({
+          ...prev,
+          isLoading: false,
+        }));
+
+        return response;
+      } catch (error) {
+        console.error(error);
+      }
+    },
+    []
+  );
 
   const fetchPatch = useCallback(
     async (
@@ -109,8 +128,8 @@ export const useApi = () => {
   );
 
   const fetchPost = useCallback(
-    async (url: string, payload: Record<string, string>) => {
-      const payloadString = JSON.stringify(payload);
+    async (url: string, data: Record<string, string | DocumentPayload>) => {
+      const payloadString = JSON.stringify(data);
 
       setData(prev => ({
         ...prev,

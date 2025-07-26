@@ -9,9 +9,9 @@ export enum MemberSex {
 }
 
 export enum MemberSuffix {
+  NONE = 'None',
   JR = 'Jr.',
   SECOND = 'II',
   THIRD = 'III',
   FOURTH = 'IV',
-  FIFTH = 'V',
 }

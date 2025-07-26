@@ -1,6 +1,8 @@
 import { useCallback, useContext } from 'react';
+
 import { AppContext } from '@/lib/context';
 import { AdminDocument } from '@/types/admin';
+import { MemberDocument } from '@/types/member';
 
 export const useData = () => {
   const context = useContext(AppContext);
@@ -11,15 +13,31 @@ export const useData = () => {
 
   const { state, dispatch } = context;
 
-  const updateAdmin = useCallback(
+  const updateStateAdmin = useCallback(
     (admin: AdminDocument | null) => {
-      dispatch({ type: 'ADMIN_UPDATE', payload: admin });
+      dispatch({ type: 'SET_ADMIN', payload: admin });
+    },
+    [dispatch]
+  );
+
+  const updateStateMember = useCallback(
+    (member: MemberDocument | null) => {
+      dispatch({ type: 'SET_MEMBER', payload: member });
+    },
+    [dispatch]
+  );
+
+  const updateStateRegistryNumber = useCallback(
+    (value: string | null) => {
+      dispatch({ type: 'SET_REGISTRY_NUMBER', payload: value });
     },
     [dispatch]
   );
 
   return {
     ...state,
-    updateAdmin,
+    updateStateAdmin,
+    updateStateMember,
+    updateStateRegistryNumber,
   };
 };

@@ -11,15 +11,19 @@ import styles from '@/styles/page.module.scss';
 
 const Home = () => {
   const [code, setCode] = useState<string>('');
+  const [isVerified, setIsVerified] = useState<boolean>(false);
+
   const { isLoading, fetchPatch, fetchPost } = useApi();
-  const { admin, updateAdmin } = useData();
+  const { admin, updateStateAdmin } = useData();
 
   const updateCode = (evt: ChangeEvent<HTMLInputElement>) => {
+    if (isVerified) setIsVerified(false);
     setCode(evt.target.value.toUpperCase());
   };
 
   const authenticate = useCallback(async () => {
     const adminData = await fetchPatch(API_URLS.ADMINS, code);
+    updateStateAdmin(adminData);
 
     if (adminData) {
       await fetchPost(API_URLS.AUDIT, {
@@ -28,11 +32,14 @@ const Home = () => {
       });
     }
 
-    updateAdmin(adminData);
-  }, [code, fetchPatch, fetchPost, updateAdmin]);
+    setIsVerified(true);
+  }, [code, fetchPatch, fetchPost, updateStateAdmin]);
 
   let description = 'Please enter your Admin code:';
-  if (admin === null) description = 'Code Invalid. Please try again:';
+
+  if (!isLoading && isVerified && admin === null) {
+    description = 'Code Invalid. Please try again:';
+  }
 
   return (
     <div className={styles.launchpad}>

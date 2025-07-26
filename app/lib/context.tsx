@@ -3,9 +3,8 @@
 import { createContext, ReactNode, useReducer } from 'react';
 
 import { INITIAL_STATE } from '@/constants/defaults';
+import { appReducer } from '@/lib/reducer';
 import { AppContextType } from '@/types/context';
-
-import { appReducer } from './reducer';
 
 export const AppContext = createContext<AppContextType | undefined>(undefined);
 
