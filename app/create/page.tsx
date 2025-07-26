@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 
 import { API_URLS } from '@/constants/api';
 import { useApi, useData } from '@/hooks';
-import { MemberData } from '@/types/member';
+import { MemberDocument } from '@/types/member';
 
 import styles from './Create.module.scss';
 
@@ -16,11 +16,7 @@ const Create = () => {
   const [isRegistryChecked, setIsRegistryChecked] = useState<boolean>(false);
   const [registryNumber, setRegistryNumber] = useState<string | null>(null);
 
-  const [data, setData] = useState<MemberData>({
-    member: null,
-    baptism: null,
-    confirmation: null,
-  });
+  const [memberData, setMemberData] = useState<MemberDocument | null>(null);
 
   const updateRegistryNumber = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -30,13 +26,13 @@ const Create = () => {
   );
 
   const checkRegistry = useCallback(async () => {
-    const memberData = await fetchGet(
+    const member = await fetchGet(
       API_URLS.MEMBERS,
       registryNumber!,
-      'type=registry'
+      'by=registry'
     );
 
-    setData(memberData);
+    setMemberData(member);
     setIsRegistryChecked(true);
     updateStateRegistryNumber(registryNumber);
   }, [fetchGet, registryNumber, updateStateRegistryNumber]);
@@ -44,8 +40,8 @@ const Create = () => {
   if (!admin) return redirect('/');
 
   if (isRegistryChecked) {
-    if (!data.member) return redirect('/create/member');
-    return redirect(`/member/${data.member.memberId}`);
+    if (!memberData) return redirect('/create/member');
+    return redirect(`/members/${memberData.memberId}`);
   }
 
   return (

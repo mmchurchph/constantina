@@ -87,8 +87,9 @@ const CreateMember = () => {
     updateStateMember(member);
   }, [fetchPost, formValues, registryNumber, updateStateMember]);
 
-  if (!admin || !registryNumber) return redirect('/create');
-  if (member) return redirect(`/member/${member.memberId}`);
+  if (!admin) return redirect('/');
+  if (!registryNumber) return redirect('/create');
+  if (member) return redirect(`/members/${member.memberId}`);
 
   return (
     <div className={styles.createMember}>

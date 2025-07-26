@@ -15,7 +15,7 @@ const MemberSchema = new Schema<MemberDocument>(
     lastName: { type: String, required: true },
     suffix: { type: String, enum: Object.values(MemberSuffix) },
     birthDate: { type: Date, required: true },
-    birthPlace: { type: String, required: true },
+    birthPlace: { type: String },
     sex: { type: String, enum: Object.values(MemberSex), required: true },
     parent1: { type: String },
     parent2: { type: String },

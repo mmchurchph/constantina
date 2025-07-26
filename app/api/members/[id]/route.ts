@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 
 import { connectDatabase } from '@/lib/database';
-import { getBaptism } from '@/services/baptism';
-import { getConfirmation } from '@/services/confirmation';
 import { getMember, getMemberByRegistryNumber } from '@/services/member';
 
 type RequestParams = {
@@ -21,18 +19,14 @@ export async function GET(request: Request, { params }: RequestParams) {
     await connectDatabase();
 
     const { searchParams } = new URL(request.url);
-    const type = searchParams.get('type');
+    const by = searchParams.get('by');
 
-    if (type === 'registry') {
+    if (by === 'registry') {
       const member = await getMemberByRegistryNumber(id);
-      const baptism = member && (await getBaptism(member.memberId));
-      const confirmation = member && (await getConfirmation(member.memberId));
-
-      return NextResponse.json({ member, baptism, confirmation });
+      return NextResponse.json(member);
     }
 
     const member = await getMember(id);
-
     return NextResponse.json(member);
   } catch (error) {
     return NextResponse.json({ error }, { status: 500 });
