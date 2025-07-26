@@ -11,13 +11,13 @@ import styles from '@/styles/page.module.scss';
 
 const Home = () => {
   const [code, setCode] = useState<string>('');
-  const [isVerified, setIsVerified] = useState<boolean>(false);
+  const [isAdminVerified, setIsAdminVerified] = useState<boolean>(false);
 
   const { isLoading, fetchPatch, fetchPost } = useApi();
   const { admin, updateStateAdmin } = useData();
 
   const updateCode = (evt: ChangeEvent<HTMLInputElement>) => {
-    if (isVerified) setIsVerified(false);
+    if (isAdminVerified) setIsAdminVerified(false);
     setCode(evt.target.value.toUpperCase());
   };
 
@@ -32,12 +32,12 @@ const Home = () => {
       });
     }
 
-    setIsVerified(true);
+    setIsAdminVerified(true);
   }, [code, fetchPatch, fetchPost, updateStateAdmin]);
 
   let description = 'Please enter your Admin code:';
 
-  if (!isLoading && isVerified && admin === null) {
+  if (!isLoading && isAdminVerified && admin === null) {
     description = 'Code Invalid. Please try again:';
   }
 
