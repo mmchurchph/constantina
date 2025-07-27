@@ -2,24 +2,62 @@
   h2 {
     margin: 34px 0 17px;
   }
+
+  section {
+    margin-right: 34px;
+
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+}
+
+.details {
+  display: flex;
+
+  h2 {
+    margin-top: 0;
+  }
+
+  section {
+    margin-right: 68px;
+
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+
+  .info {
+    display: flex;
+
+    div {
+      margin-right: 34px;
+
+      &:last-child {
+        margin-right: 0;
+      }
+    }
+  }
 }
 
 .sections {
   display: flex;
 
   section {
-    margin-right: 34px;
-    max-width: 50%;
-  }
-
-  section:last-child {
-    margin-right: 0;
+    border: solid 1px var(--white);
+    border-radius: 10px;
+    width: 50%;
+    padding: 34px;
   }
 }
 
 .id {
   font-size: 12px;
   margin-bottom: 11px;
+}
+
+.godparents {
+  margin-top: 11px;
 }
 
 .actions {

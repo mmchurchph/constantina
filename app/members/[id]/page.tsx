@@ -98,28 +98,60 @@ const Member = () => {
     };
   }
 
+  let confirmationDate = null;
+  let confirmationOfficiant = null;
+
+  if (confirmation) {
+    const officiant = officiants.find(
+      officiant => officiant.officiantId === confirmation.officiantId
+    );
+
+    if (officiant) {
+      confirmationOfficiant = `${officiant.lastName}, ${officiant.firstName} ${officiant.middleName}`;
+    }
+
+    const recordDate = new Date(confirmation.recordDate);
+
+    confirmationDate = {
+      month: recordDate.getMonth() + 1,
+      day: recordDate.getDate(),
+      year: recordDate.getFullYear(),
+    };
+  }
+
   return (
     <div className={styles.member}>
-      <h1>
-        {member.lastName}, {member.firstName} {member.middleName}{' '}
-        {member.suffix}
-      </h1>
-      <p className={styles.id}>Member ID: {member.memberId}</p>
-      <h2>Personal Information</h2>
-      <section>
-        <p>Registry Number: {member.registryNumber}</p>
-        <p>Sex: {member.sex}</p>
-        <p>
-          Birthday: {birthday.month}-{birthday.day}-{birthday.year}
-        </p>
-        {member.birthPlace && <p>Birth Place: {member.birthPlace}</p>}
-        {member.parent1 && <p>Parent: {member.parent1}</p>}
-        {member.parent2 && <p>Parent: {member.parent2}</p>}
+      <section className={styles.details}>
+        <section>
+          <h1>
+            {member.lastName}, {member.firstName} {member.middleName}{' '}
+            {member.suffix}
+          </h1>
+          <p className={styles.id}>Member ID: {member.memberId}</p>
+          <p>Registry Number: {member.registryNumber}</p>
+          <p>Member Status: {member.status}</p>
+        </section>
+        <section>
+          <h2>Personal Information</h2>
+          <div className={styles.info}>
+            <div>
+              <p>Sex: {member.sex}</p>
+              <p>
+                Birthday: {birthday.month}-{birthday.day}-{birthday.year}
+              </p>
+              {member.birthPlace && <p>Birth Place: {member.birthPlace}</p>}
+            </div>
+            <div>
+              {member.parent1 && <p>Parent: {member.parent1}</p>}
+              {member.parent2 && <p>Parent: {member.parent2}</p>}
+            </div>
+          </div>
+        </section>
       </section>
       <h2>Official Records</h2>
       <section className={styles.sections}>
         <section>
-          <h3>Baptism</h3>
+          <h3>BAPTISM</h3>
           {baptism && (
             <div>
               <p className={styles.id}>Record ID: {baptism.recordId}</p>
@@ -134,7 +166,8 @@ const Member = () => {
                 Record Book {baptism.recordBook} • Book Page{' '}
                 {baptism.recordBookPage} • Page Line {baptism.recordBookLine}
               </p>
-              <p>Godparents: {baptism.godparents.filter(Boolean).join(', ')}</p>
+              <p className={styles.godparents}>Godparents:</p>
+              <p>{baptism.godparents.filter(Boolean).join(', ')}</p>
               <div className={styles.actions}>
                 <Link className={styles.link} href="/edit/baptism">
                   Download PDF
@@ -158,10 +191,34 @@ const Member = () => {
           )}
         </section>
         <section>
-          <h3>Confirmation</h3>
+          <h3>CONFIRMATION</h3>
           {confirmation && (
             <div>
               <p className={styles.id}>Record ID: {confirmation.recordId}</p>
+              {confirmationOfficiant && (
+                <p>Officiant: {confirmationOfficiant}</p>
+              )}
+              {confirmationDate && (
+                <p>
+                  Record Date: {confirmationDate.month}-{confirmationDate.day}-
+                  {confirmationDate.year}
+                </p>
+              )}
+              <p>
+                Record Book {confirmation.recordBook} • Book Page{' '}
+                {confirmation.recordBookPage} • Page Line{' '}
+                {confirmation.recordBookLine}
+              </p>
+              <p className={styles.godparents}>Godparents:</p>
+              <p>{confirmation.godparents.filter(Boolean).join(', ')}</p>
+              <div className={styles.actions}>
+                <Link className={styles.link} href="/edit/baptism">
+                  Download PDF
+                </Link>
+                <Link className={styles.link} href="/edit/baptism">
+                  Edit Confirmation
+                </Link>
+              </div>
             </div>
           )}
           {!confirmation && (
