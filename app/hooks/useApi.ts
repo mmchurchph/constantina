@@ -58,13 +58,14 @@ export const useApi = () => {
   }, []);
 
   const fetchGet = useCallback(
-    async (url: string, id: string, searchParams?: string) => {
+    async (url: string, id?: string, searchParams?: string) => {
       setData(prev => ({
         ...prev,
         isLoading: true,
       }));
 
-      let updatedURL = `${url}/${id}`;
+      let updatedURL = url;
+      if (id) updatedURL += `/${id}`;
       if (searchParams) updatedURL += `?${searchParams}`;
 
       try {

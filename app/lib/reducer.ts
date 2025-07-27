@@ -12,6 +12,11 @@ export const appReducer = (state: AppState, action: AppAction): AppState => {
         ...state,
         member: action.payload,
       };
+    case 'SET_OFFICIANTS':
+      return {
+        ...state,
+        officiants: action.payload,
+      };
     case 'SET_REGISTRY_NUMBER':
       return {
         ...state,
