@@ -5,9 +5,9 @@ interface RecordDocument extends Document {
   recordId: string;
   officiantId: string;
   recordDate: Date;
-  recordBook: number;
-  recordBookPage: number;
-  recordBookLine: number;
+  recordBook?: number;
+  recordBookPage?: number;
+  recordBookLine?: number;
   status: RecordStatus;
   createdAt: Date;
   updatedAt: Date;

@@ -148,20 +148,20 @@ const CreateMember = () => {
           <SexSelect sex={formValues.sex!} setSex={setSex} />
         </div>
         <div className={styles.formGroup}>
-          <label>Parent 1 Name</label>
+          <label>Parent</label>
           <input
             type="text"
-            placeholder="Parent 1 Name"
+            placeholder="Enter Full Name"
             onChange={e => {
               updateFormValues('parent1', e);
             }}
           />
         </div>
         <div className={styles.formGroup}>
-          <label>Parent 2 Name</label>
+          <label>Parent</label>
           <input
             type="text"
-            placeholder="Parent 2 Name"
+            placeholder="Enter Full Name"
             onChange={e => {
               updateFormValues('parent2', e);
             }}

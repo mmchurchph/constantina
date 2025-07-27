@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChangeEvent, useCallback, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
 import { API_URLS } from '@/constants/api';
 import { AUDIT_ACTIONS } from '@/constants/audit';
@@ -12,9 +12,10 @@ import styles from '@/styles/page.module.scss';
 const Home = () => {
   const [code, setCode] = useState<string>('');
   const [isAdminVerified, setIsAdminVerified] = useState<boolean>(false);
+  const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
-  const { isLoading, fetchPatch, fetchPost } = useApi();
-  const { admin, updateStateAdmin } = useData();
+  const { isLoading, fetchGet, fetchPatch, fetchPost } = useApi();
+  const { admin, updateStateAdmin, updateStateOfficiants } = useData();
 
   const updateCode = (evt: ChangeEvent<HTMLInputElement>) => {
     if (isAdminVerified) setIsAdminVerified(false);
@@ -34,6 +35,18 @@ const Home = () => {
 
     setIsAdminVerified(true);
   }, [code, fetchPatch, fetchPost, updateStateAdmin]);
+
+  useEffect(() => {
+    if (isInitialized) return;
+    setIsInitialized(true);
+
+    const getOfficiantList = async () => {
+      const officiants = await fetchGet(API_URLS.OFFICIANTS);
+      updateStateOfficiants(officiants);
+    };
+
+    getOfficiantList();
+  }, [fetchGet, isInitialized, updateStateOfficiants]);
 
   let description = 'Please enter your Admin code:';
 

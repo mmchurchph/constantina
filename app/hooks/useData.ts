@@ -3,6 +3,7 @@ import { useCallback, useContext } from 'react';
 import { AppContext } from '@/lib/context';
 import { AdminDocument } from '@/types/admin';
 import { MemberDocument } from '@/types/member';
+import { OfficiantDocument } from '@/types/officiant';
 
 export const useData = () => {
   const context = useContext(AppContext);
@@ -27,6 +28,13 @@ export const useData = () => {
     [dispatch]
   );
 
+  const updateStateOfficiants = useCallback(
+    (officiants: OfficiantDocument[]) => {
+      dispatch({ type: 'SET_OFFICIANTS', payload: officiants });
+    },
+    [dispatch]
+  );
+
   const updateStateRegistryNumber = useCallback(
     (value: string | null) => {
       dispatch({ type: 'SET_REGISTRY_NUMBER', payload: value });
@@ -38,6 +46,7 @@ export const useData = () => {
     ...state,
     updateStateAdmin,
     updateStateMember,
+    updateStateOfficiants,
     updateStateRegistryNumber,
   };
 };
