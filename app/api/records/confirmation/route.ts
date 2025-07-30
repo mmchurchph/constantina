@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
+
 import { connectDatabase } from '@/lib/database';
+import { withApiAuth } from '@/lib/server';
 import { createConfirmation, getConfirmations } from '@/services/confirmation';
 
 /**
  * GET /api/records/confirmation
  * @param request The payload for fetching the Confirmation document
  */
-export async function GET(request: Request) {
+export const GET = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
@@ -17,13 +19,13 @@ export async function GET(request: Request) {
   } catch (error) {
     return NextResponse.json({ error }, { status: 500 });
   }
-}
+});
 
 /**
  * POST /api/records/confirmation
  * @param request The payload for the new Confirmation
  */
-export async function POST(request: Request) {
+export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
@@ -34,4 +36,4 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json({ error }, { status: 500 });
   }
-}
+});

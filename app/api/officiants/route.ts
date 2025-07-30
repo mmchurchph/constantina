@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
+
 import { connectDatabase } from '@/lib/database';
+import { withApiAuth } from '@/lib/server';
 import { getOfficiants } from '@/services/officiant';
 
 /**
  * GET /api/officiants
  */
-export async function GET() {
+export const GET = withApiAuth(async () => {
   try {
     await connectDatabase();
     const officiants = await getOfficiants();
@@ -14,4 +16,4 @@ export async function GET() {
   } catch (error) {
     return NextResponse.json({ error }, { status: 500 });
   }
-}
+});

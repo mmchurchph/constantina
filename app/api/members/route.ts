@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
+
 import { connectDatabase } from '@/lib/database';
+import { withApiAuth } from '@/lib/server';
 import { createMember, getMembersByName } from '@/services/member';
 
 /**
  * GET /api/members
  * @param request The payload for the Member
  */
-export async function GET(request: Request) {
+export const GET = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
@@ -17,13 +19,13 @@ export async function GET(request: Request) {
   } catch (error) {
     return NextResponse.json({ error }, { status: 500 });
   }
-}
+});
 
 /**
  * POST /api/members
  * @param request The payload for the new Member
  */
-export async function POST(request: Request) {
+export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
@@ -34,4 +36,4 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json({ error }, { status: 500 });
   }
-}
+});
