@@ -2,17 +2,14 @@ import { NextResponse } from 'next/server';
 import { connectDatabase } from '@/lib/database';
 import { getConfirmation } from '@/services/confirmation';
 
-type RequestParams = {
-  params: {
-    id: string;
-  };
-};
-
 /**
  * GET /api/records/confirmation/:id
  */
-export async function GET(_request: Request, { params }: RequestParams) {
-  const { id } = await params;
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { id } = await context.params;
 
   try {
     await connectDatabase();

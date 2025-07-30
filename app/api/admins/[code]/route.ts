@@ -2,17 +2,14 @@ import { NextResponse } from 'next/server';
 import { connectDatabase } from '@/lib/database';
 import { getAdmin, updateAdmin } from '@/services/admin';
 
-type RequestParams = {
-  params: {
-    code: string;
-  };
-};
-
 /**
  * GET /api/admins/:code
  */
-export async function GET(_request: Request, { params }: RequestParams) {
-  const { code } = await params;
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ code: string }> }
+) {
+  const { code } = await context.params;
 
   try {
     await connectDatabase();
@@ -27,8 +24,11 @@ export async function GET(_request: Request, { params }: RequestParams) {
 /**
  * PATCH /api/admins/:code
  */
-export async function PATCH(_request: Request, { params }: RequestParams) {
-  const { code } = await params;
+export async function PATCH(
+  _request: Request,
+  context: { params: Promise<{ code: string }> }
+) {
+  const { code } = await context.params;
   const now = new Date();
 
   try {
