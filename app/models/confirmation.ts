@@ -1,4 +1,4 @@
-import mongoose, { model, Schema } from 'mongoose';
+import { model, models, Schema } from 'mongoose';
 
 import { RECORDS_SCHEMA } from '@/constants/records';
 import { getCollectionENV } from '@/lib/env';
@@ -16,5 +16,5 @@ const ConfirmationSchema = new Schema<ConfirmationDocument>(
 );
 
 export const ConfirmationModel =
-  mongoose.models.Confirmation ||
+  models.Confirmation ||
   model<ConfirmationDocument>('Confirmation', ConfirmationSchema);

@@ -1,4 +1,4 @@
-import mongoose, { model, Schema } from 'mongoose';
+import { model, models, Schema } from 'mongoose';
 
 import { getCollectionENV } from '@/lib/env';
 import { AdminDocument } from '@/types/admin';
@@ -18,4 +18,4 @@ const AdminSchema = new Schema<AdminDocument>(
 );
 
 export const AdminModel =
-  mongoose.models.Admin || model<AdminDocument>('Admin', AdminSchema);
+  models.Admin || model<AdminDocument>('Admin', AdminSchema);
