@@ -1,4 +1,4 @@
-import mongoose, { model, Schema } from 'mongoose';
+import { model, models, Schema } from 'mongoose';
 
 import { getCollectionENV } from '@/lib/env';
 import { AuditDocument } from '@/types/audit';
@@ -18,4 +18,4 @@ const AuditSchema = new Schema<AuditDocument>(
 );
 
 export const AuditModel =
-  mongoose.models.Audit || model<AuditDocument>('Audit', AuditSchema);
+  models.Audit || model<AuditDocument>('Audit', AuditSchema);

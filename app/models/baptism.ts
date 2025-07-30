@@ -1,4 +1,4 @@
-import mongoose, { model, Schema } from 'mongoose';
+import { model, models, Schema } from 'mongoose';
 
 import { RECORDS_SCHEMA } from '@/constants/records';
 import { getCollectionENV } from '@/lib/env';
@@ -16,4 +16,4 @@ const BaptismSchema = new Schema<BaptismDocument>(
 );
 
 export const BaptismModel =
-  mongoose.models.Baptism || model<BaptismDocument>('Baptism', BaptismSchema);
+  models.Baptism || model<BaptismDocument>('Baptism', BaptismSchema);

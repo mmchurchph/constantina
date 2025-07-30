@@ -1,4 +1,4 @@
-import mongoose, { model, Schema } from 'mongoose';
+import { model, models, Schema } from 'mongoose';
 
 import { MemberSex, MemberStatus, MemberSuffix } from '@/enums/member';
 import { getCollectionENV } from '@/lib/env';
@@ -27,4 +27,4 @@ const MemberSchema = new Schema<MemberDocument>(
 );
 
 export const MemberModel =
-  mongoose.models.Member || model<MemberDocument>('Member', MemberSchema);
+  models.Member || model<MemberDocument>('Member', MemberSchema);
