@@ -1,4 +1,3 @@
-/* eslint-disable no-var */
 import mongoose from 'mongoose';
 
 const mongoURI = process.env.MONGODB_URI!;

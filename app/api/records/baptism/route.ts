@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 
+import { AUDIT_ACTIONS } from '@/constants/audit';
+
 import { connectDatabase } from '@/lib/database';
 import { withApiAuth } from '@/lib/server';
+
+import { createAudit } from '@/services/audit';
 import { createBaptism, getBaptisms } from '@/services/baptism';
 
 /**
@@ -29,8 +33,21 @@ export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
-    const { payload } = await request.json();
+    const { admin, payload } = await request.json();
     const baptism = await createBaptism(payload);
+
+    if (baptism) {
+      const country = request.headers.get('x-vercel-ip-country') || 'Unknown';
+      const region = request.headers.get('x-vercel-ip-region') || 'Unknown';
+      const city = request.headers.get('x-vercel-ip-city') || 'Unknown';
+      const location = `${city}, ${region}, ${country}`;
+
+      await createAudit(
+        { id: admin.adminId, name: admin.name },
+        `${AUDIT_ACTIONS.RECORD_BAPTISM_CREATE}: ${baptism.recordId}`,
+        location
+      );
+    }
 
     return NextResponse.json(baptism, { status: 201 });
   } catch (error) {

@@ -7,13 +7,13 @@ import { DateSelect } from '@/components/DateSelect';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 
 import { API_URLS } from '@/constants/api';
-import { useApi, useData } from '@/hooks';
+import { useFetch, useData } from '@/hooks';
 import { BaptismDocument } from '@/types/records';
 
 import styles from './CreateBaptism.module.scss';
 
 const CreateBaptism = () => {
-  const { isLoading, fetchPost } = useApi();
+  const { isLoading, fetchPost } = useFetch();
   const { admin, member, officiants, registryNumber } = useData();
 
   const [recordId, setRecordId] = useState<string | null>(null);
@@ -78,17 +78,20 @@ const CreateBaptism = () => {
   }, [formValues]);
 
   const createBaptism = useCallback(async () => {
+    if (!admin) return;
+
     const updatedFormValues = {
       ...formValues,
       memberId: member!.memberId,
     };
 
-    const baptism = await fetchPost(`${API_URLS.RECORDS}/baptism`, {
-      payload: updatedFormValues,
-    });
+    const baptism = await fetchPost<BaptismDocument>(
+      `${API_URLS.RECORDS}/baptism`,
+      { admin, payload: updatedFormValues }
+    );
 
     if (baptism) setRecordId(baptism.recordId);
-  }, [fetchPost, formValues, member]);
+  }, [admin, fetchPost, formValues, member]);
 
   if (!admin) return redirect('/');
   if (!registryNumber || !member) return redirect('/create');

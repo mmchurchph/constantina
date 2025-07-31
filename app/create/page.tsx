@@ -4,13 +4,13 @@ import { redirect } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
 import { API_URLS } from '@/constants/api';
-import { useApi, useData } from '@/hooks';
+import { useFetch, useData } from '@/hooks';
 import { MemberDocument } from '@/types/member';
 
 import styles from './Create.module.scss';
 
 const Create = () => {
-  const { isLoading, fetchGet } = useApi();
+  const { isLoading, fetchGet } = useFetch();
   const { admin, updateStateRegistryNumber } = useData();
 
   const [isRegistryChecked, setIsRegistryChecked] = useState<boolean>(false);
@@ -26,10 +26,8 @@ const Create = () => {
   );
 
   const checkRegistry = useCallback(async () => {
-    const member = await fetchGet(
-      API_URLS.MEMBERS,
-      registryNumber!,
-      'by=registry'
+    const member = await fetchGet<MemberDocument>(
+      `${API_URLS.MEMBERS}/${registryNumber}?by=registry`
     );
 
     setMemberData(member);

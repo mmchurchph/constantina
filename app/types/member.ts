@@ -9,7 +9,7 @@ export interface MemberDocument extends Document {
   lastName: string;
   suffix?: MemberSuffix;
   birthDate: Date;
-  birthPlace: string;
+  birthPlace?: string;
   sex: MemberSex;
   parent1?: string;
   parent2?: string;

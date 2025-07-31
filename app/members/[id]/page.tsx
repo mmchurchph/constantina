@@ -5,13 +5,14 @@ import { redirect } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { API_URLS } from '@/constants/api';
-import { useApi, useData } from '@/hooks';
+import { useFetch, useData } from '@/hooks';
 import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
 import styles from './Member.module.scss';
+import { MemberDocument } from '@/types/member';
 
 const Member = () => {
-  const { isLoading, fetchGet } = useApi();
+  const { isLoading, fetchGet } = useFetch();
   const { admin, member, officiants, registryNumber, updateStateMember } =
     useData();
 
@@ -29,26 +30,22 @@ const Member = () => {
     const verifyMember = async () => {
       if (!registryNumber) return;
 
-      const memberData = await fetchGet(
-        API_URLS.MEMBERS,
-        registryNumber,
-        'by=registry'
+      const memberData = await fetchGet<MemberDocument>(
+        `${API_URLS.MEMBERS}/${registryNumber}?by=registry`
       );
 
       updateStateMember(memberData);
 
       if (!memberData) return;
 
-      const baptism = await fetchGet(
-        `${API_URLS.RECORDS}/baptism`,
-        memberData.memberId
+      const baptism = await fetchGet<BaptismDocument>(
+        `${API_URLS.RECORDS}/baptism/${memberData.memberId}`
       );
 
       setBaptism(baptism);
 
-      const confirmation = await fetchGet(
-        `${API_URLS.RECORDS}/confirmation`,
-        memberData.memberId
+      const confirmation = await fetchGet<ConfirmationDocument>(
+        `${API_URLS.RECORDS}/confirmation/${memberData.memberId}`
       );
 
       setConfirmation(confirmation);
@@ -163,8 +160,9 @@ const Member = () => {
                 </p>
               )}
               <p>
-                Record Book {baptism.recordBook} • Book Page{' '}
-                {baptism.recordBookPage} • Page Line {baptism.recordBookLine}
+                Record Book {baptism.recordBook ?? 'n/a'} • Book Page{' '}
+                {baptism.recordBookPage ?? 'n/a'} • Page Line{' '}
+                {baptism.recordBookLine ?? 'n/a'}
               </p>
               <p className={styles.godparents}>Godparents:</p>
               <p>{baptism.godparents.filter(Boolean).join(', ')}</p>
@@ -205,9 +203,9 @@ const Member = () => {
                 </p>
               )}
               <p>
-                Record Book {confirmation.recordBook} • Book Page{' '}
-                {confirmation.recordBookPage} • Page Line{' '}
-                {confirmation.recordBookLine}
+                Record Book {confirmation.recordBook ?? 'n/a'} • Book Page{' '}
+                {confirmation.recordBookPage ?? 'n/a'} • Page Line{' '}
+                {confirmation.recordBookLine ?? 'n/a'}
               </p>
               <p className={styles.godparents}>Godparents:</p>
               <p>{confirmation.godparents.filter(Boolean).join(', ')}</p>

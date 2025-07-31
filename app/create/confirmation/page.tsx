@@ -7,13 +7,13 @@ import { DateSelect } from '@/components/DateSelect';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 
 import { API_URLS } from '@/constants/api';
-import { useApi, useData } from '@/hooks';
+import { useFetch, useData } from '@/hooks';
 import { ConfirmationDocument } from '@/types/records';
 
 import styles from './CreateConfirmation.module.scss';
 
 const CreateConfirmation = () => {
-  const { isLoading, fetchPost } = useApi();
+  const { isLoading, fetchPost } = useFetch();
   const { admin, member, officiants, registryNumber } = useData();
 
   const [recordId, setRecordId] = useState<string | null>(null);
@@ -78,17 +78,23 @@ const CreateConfirmation = () => {
   }, [formValues]);
 
   const createConfirmation = useCallback(async () => {
+    if (!admin) return;
+
     const updatedFormValues = {
       ...formValues,
       memberId: member!.memberId,
     };
 
-    const confirmation = await fetchPost(`${API_URLS.RECORDS}/confirmation`, {
-      payload: updatedFormValues,
-    });
+    const confirmation = await fetchPost<ConfirmationDocument>(
+      `${API_URLS.RECORDS}/confirmation`,
+      {
+        admin,
+        payload: updatedFormValues,
+      }
+    );
 
     if (confirmation) setRecordId(confirmation.recordId);
-  }, [fetchPost, formValues, member]);
+  }, [admin, fetchPost, formValues, member]);
 
   if (!admin) return redirect('/');
   if (!registryNumber || !member) return redirect('/create');

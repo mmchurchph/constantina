@@ -1,6 +1,5 @@
 import { AuditModel } from '@/models/audit';
 import { AuditDocument } from '@/types/audit';
-import { AdminDocument } from '@/types/admin';
 
 /**
  * createAudit
@@ -10,7 +9,7 @@ import { AdminDocument } from '@/types/admin';
  * @returns The created Audit document
  */
 export const createAudit = async (
-  payload: AdminDocument,
+  payload: { id: string; name: string },
   action: string,
   location: string
 ): Promise<AuditDocument> => {
@@ -19,7 +18,7 @@ export const createAudit = async (
   expiresAt.setFullYear(expiresAt.getFullYear() + 2);
 
   const data: Partial<AuditDocument> = {
-    adminId: payload.adminId,
+    adminId: payload.id,
     adminName: payload.name,
     location,
     action,
