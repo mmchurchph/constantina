@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
+
 import { connectDatabase } from '@/lib/database';
+import { withApiAuth } from '@/lib/server';
 import { createAudit } from '@/services/audit';
 
 /**
  * POST /api/audits
  * @param request The payload for the new Audit
  */
-export async function POST(request: Request) {
+export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
@@ -23,4 +25,4 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json({ error }, { status: 500 });
   }
-}
+});
