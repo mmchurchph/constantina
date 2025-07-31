@@ -36,7 +36,9 @@ export const POST = withApiAuth(async (request: Request) => {
     const member = await createMember(payload);
 
     if (member) {
-      const fullName = `${member.lastName}, ${member.firstName} ${member.middleName} ${member.suffix}`;
+      const middleName = member.middleName ? ` ${member.middleName}` : '';
+      const suffix = member.suffix ? ` ${member.suffix}` : '';
+      const fullName = `${member.lastName}, ${member.firstName}${middleName}${suffix}`;
 
       const country = request.headers.get('x-vercel-ip-country') || 'Unknown';
       const region = request.headers.get('x-vercel-ip-region') || 'Unknown';
