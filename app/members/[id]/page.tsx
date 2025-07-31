@@ -2,14 +2,17 @@
 
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { RefObject, useEffect, useRef, useState } from 'react';
+import html2pdf from 'html2pdf.js';
 
+import { StandardCertificate } from '@/components/StandardCertificate';
 import { API_URLS } from '@/constants/api';
 import { useFetch, useData } from '@/hooks';
+import { MemberDocument } from '@/types/member';
 import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
 import styles from './Member.module.scss';
-import { MemberDocument } from '@/types/member';
+import { RecordType } from '@/enums/records';
 
 const Member = () => {
   const { isLoading, fetchGet } = useFetch();
@@ -22,6 +25,29 @@ const Member = () => {
   );
 
   const [isMemberVerified, setIsMemberVerified] = useState<boolean>(false);
+
+  const baptismRef = useRef<HTMLDivElement>(null);
+
+  const download = async (printRef: RefObject<HTMLDivElement | null>) => {
+    if (!admin) return;
+    if (!printRef.current) return;
+
+    html2pdf()
+      .set({
+        filename: 'print.pdf',
+        jsPDF: {
+          unit: 'mm',
+          format: [210, 297], // A4 in mm
+          orientation: 'portrait',
+        },
+        html2canvas: {
+          scale: 3, // 3× normal = ~300 DPI
+        },
+        margin: 0,
+      })
+      .from(printRef.current)
+      .save();
+  };
 
   useEffect(() => {
     if (isMemberVerified) return;
@@ -76,14 +102,15 @@ const Member = () => {
 
   let baptismDate = null;
   let baptismOfficiant = null;
+  let baptismOfficiantName = '';
 
   if (baptism) {
-    const officiant = officiants.find(
+    baptismOfficiant = officiants.find(
       officiant => officiant.officiantId === baptism.officiantId
     );
 
-    if (officiant) {
-      baptismOfficiant = `${officiant.lastName}, ${officiant.firstName} ${officiant.middleName}`;
+    if (baptismOfficiant) {
+      baptismOfficiantName = `${baptismOfficiant.lastName}, ${baptismOfficiant.firstName} ${baptismOfficiant.middleName}`;
     }
 
     const recordDate = new Date(baptism.recordDate);
@@ -152,7 +179,7 @@ const Member = () => {
           {baptism && (
             <div>
               <p className={styles.id}>Record ID: {baptism.recordId}</p>
-              {baptismOfficiant && <p>Officiant: {baptismOfficiant}</p>}
+              {baptismOfficiant && <p>Officiant: {baptismOfficiantName}</p>}
               {baptismDate && (
                 <p>
                   Record Date: {baptismDate.month}-{baptismDate.day}-
@@ -167,13 +194,26 @@ const Member = () => {
               <p className={styles.godparents}>Godparents:</p>
               <p>{baptism.godparents.filter(Boolean).join(', ')}</p>
               <div className={styles.actions}>
-                <Link className={styles.link} href="/edit/baptism">
+                <button
+                  className={styles.download}
+                  onClick={() => download(baptismRef)}>
                   Download PDF
-                </Link>
+                </button>
                 <Link className={styles.link} href="/edit/baptism">
                   Edit Baptism
                 </Link>
               </div>
+              {baptismOfficiant && (
+                <div className="hidden">
+                  <StandardCertificate
+                    member={member}
+                    record={baptism}
+                    type={RecordType.Baptism}
+                    officiant={baptismOfficiant}
+                    ref={baptismRef}
+                  />
+                </div>
+              )}
             </div>
           )}
           {!baptism && (
