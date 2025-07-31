@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
 import { API_URLS } from '@/constants/api';
-import { AUDIT_ACTIONS } from '@/constants/audit';
-import { useApi, useData } from '@/hooks';
+import { useFetch, useData } from '@/hooks';
+import { AdminDocument } from '@/types/admin';
+import { OfficiantDocument } from '@/types/officiant';
 
 import styles from '@/styles/page.module.scss';
 
@@ -14,7 +15,7 @@ const Home = () => {
   const [isAdminVerified, setIsAdminVerified] = useState<boolean>(false);
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
-  const { isLoading, fetchGet, fetchPatch, fetchPost } = useApi();
+  const { isLoading, fetchGetList, fetchPatch } = useFetch();
   const { admin, updateStateAdmin, updateStateOfficiants } = useData();
 
   const updateCode = (evt: ChangeEvent<HTMLInputElement>) => {
@@ -23,30 +24,26 @@ const Home = () => {
   };
 
   const authenticate = useCallback(async () => {
-    const adminData = await fetchPatch(API_URLS.ADMINS, code);
+    const url = `${API_URLS.ADMINS}/${code}`;
+    const adminData = await fetchPatch<AdminDocument>(url, {});
     updateStateAdmin(adminData);
-
-    if (adminData) {
-      await fetchPost(API_URLS.AUDIT, {
-        payload: adminData,
-        action: AUDIT_ACTIONS.ADMIN_AUTH,
-      });
-    }
-
     setIsAdminVerified(true);
-  }, [code, fetchPatch, fetchPost, updateStateAdmin]);
+  }, [code, fetchPatch, updateStateAdmin]);
 
   useEffect(() => {
     if (isInitialized) return;
     setIsInitialized(true);
 
     const getOfficiantList = async () => {
-      const officiants = await fetchGet(API_URLS.OFFICIANTS);
+      const officiants = await fetchGetList<OfficiantDocument>(
+        API_URLS.OFFICIANTS
+      );
+
       updateStateOfficiants(officiants);
     };
 
     getOfficiantList();
-  }, [fetchGet, isInitialized, updateStateOfficiants]);
+  }, [isInitialized, fetchGetList, updateStateOfficiants]);
 
   let description = 'Please enter your Admin code:';
 

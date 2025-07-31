@@ -9,13 +9,13 @@ import { SuffixSelect } from '@/components/SuffixSelect';
 
 import { API_URLS } from '@/constants/api';
 import { MemberSex, MemberSuffix } from '@/enums/member';
-import { useApi, useData } from '@/hooks';
+import { useData, useFetch } from '@/hooks';
 import { MemberDocument } from '@/types/member';
 
 import styles from './CreateMember.module.scss';
 
 const CreateMember = () => {
-  const { isLoading, fetchPost } = useApi();
+  const { isLoading, fetchPost } = useFetch();
   const { admin, member, registryNumber, updateStateMember } = useData();
 
   const today = new Date();
@@ -73,6 +73,8 @@ const CreateMember = () => {
   }, [formValues]);
 
   const registerMember = useCallback(async () => {
+    if (!admin) return;
+
     const updatedFormValues = {
       ...formValues,
       registryNumber: registryNumber ?? undefined,
@@ -80,12 +82,13 @@ const CreateMember = () => {
         formValues.suffix !== MemberSuffix.NONE ? formValues.suffix : undefined,
     };
 
-    const member = await fetchPost(API_URLS.MEMBERS, {
+    const member = await fetchPost<MemberDocument>(API_URLS.MEMBERS, {
+      admin,
       payload: updatedFormValues,
     });
 
     updateStateMember(member);
-  }, [fetchPost, formValues, registryNumber, updateStateMember]);
+  }, [admin, fetchPost, formValues, registryNumber, updateStateMember]);
 
   if (!admin) return redirect('/');
   if (!registryNumber) return redirect('/create');
