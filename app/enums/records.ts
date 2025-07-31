@@ -3,3 +3,8 @@ export enum RecordStatus {
   MB = 'Missing Record Book Details',
   OK = 'Good',
 }
+
+export enum RecordType {
+  Baptism = 'Baptism',
+  Confirmation = 'Confirmation',
+}
