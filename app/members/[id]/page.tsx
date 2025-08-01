@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { RefObject, useEffect, useRef, useState } from 'react';
 import html2pdf from 'html2pdf.js';
 
-import { StandardCertificate } from '@/components/StandardCertificate';
+import { Certificate } from '@/components/Certificate';
 import { API_URLS } from '@/constants/api';
 import { useFetch, useData } from '@/hooks';
 import { MemberDocument } from '@/types/member';
@@ -27,6 +27,7 @@ const Member = () => {
   const [isMemberVerified, setIsMemberVerified] = useState<boolean>(false);
 
   const baptismRef = useRef<HTMLDivElement>(null);
+  const baptismExtRef = useRef<HTMLDivElement>(null);
 
   const download = async (printRef: RefObject<HTMLDivElement | null>) => {
     if (!admin) return;
@@ -195,17 +196,22 @@ const Member = () => {
               <p>{baptism.godparents.filter(Boolean).join(', ')}</p>
               <div className={styles.actions}>
                 <button
-                  className={styles.download}
+                  className={styles.link}
                   onClick={() => download(baptismRef)}>
-                  Download PDF
+                  Standard Certificate PDF
                 </button>
-                <Link className={styles.link} href="/edit/baptism">
-                  Edit Baptism
-                </Link>
+                <button
+                  className={styles.link}
+                  onClick={() => download(baptismExtRef)}>
+                  Extended Certificate PDF
+                </button>
               </div>
+              <Link className={styles.link} href="/edit/baptism">
+                Edit Baptism
+              </Link>
               {baptismOfficiant && (
-                <div className="hidden">
-                  <StandardCertificate
+                <div className={styles.hidden}>
+                  <Certificate
                     member={member}
                     record={baptism}
                     type={RecordType.Baptism}

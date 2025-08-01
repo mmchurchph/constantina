@@ -8,4 +8,5 @@ export interface CertificateProps {
   record: BaptismDocument | ConfirmationDocument;
   type: RecordType;
   officiant: OfficiantDocument;
+  purpose?: string;
 }

@@ -61,7 +61,7 @@
 }
 
 .actions {
-  margin-top: 17px;
+  margin: 17px 0;
 }
 
 .link {
@@ -74,4 +74,8 @@
   &:last-child {
     margin-right: 0;
   }
+}
+
+.hidden {
+  display: none;
 }

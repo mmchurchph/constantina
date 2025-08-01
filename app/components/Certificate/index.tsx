@@ -5,10 +5,10 @@ import { MemberSex } from '@/enums/member';
 import { formatDate, formatFancyDate } from '@/lib/helpers';
 import { CertificateProps } from '@/types/certificate';
 
-import styles from './StandardCertificate.module.scss';
+import styles from './Certificate.module.scss';
 
-export const StandardCertificate = forwardRef<HTMLDivElement, CertificateProps>(
-  ({ member, record, type, officiant }, ref) => {
+export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
+  ({ member, record, type, officiant, purpose }, ref) => {
     const birthday = formatDate(member.birthDate);
     const birthplace = member.birthPlace ? ` in ${member.birthPlace}` : '';
 
@@ -43,9 +43,19 @@ export const StandardCertificate = forwardRef<HTMLDivElement, CertificateProps>(
         <p>on the {recordDate}</p>
         <p>by Pastor {officiantName}</p>
         <p>Godparents: {godparents}</p>
+        {purpose && (
+          <div>
+            <p>As recorded in {type}</p>
+            <p>Registry No. {record.recordBook}</p>
+            <p>Page {record.recordBookPage}</p>
+            <p>Line {record.recordBookLine}</p>
+            <p>Date Issued: {formatDate(new Date())}</p>
+            <p>Purpose: {purpose}</p>
+          </div>
+        )}
       </div>
     );
   }
 );
 
-StandardCertificate.displayName = 'StandardCertificate';
+Certificate.displayName = 'Certificate';
