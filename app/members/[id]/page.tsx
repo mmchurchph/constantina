@@ -12,6 +12,7 @@ import { MemberDocument } from '@/types/member';
 import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
 import styles from './Member.module.scss';
+import { MemberStatus } from '@/enums/member';
 
 const Member = () => {
   const { isLoading, fetchGet } = useFetch();
@@ -81,6 +82,12 @@ const Member = () => {
       ) ?? null
     : null;
 
+  let memberStatus = MemberStatus.OK;
+
+  if (!member.sex) memberStatus = MemberStatus.NS;
+  if (!member.birthDate) memberStatus = MemberStatus.NB;
+  if (!member.firstName || !member.lastName) memberStatus = MemberStatus.NN;
+
   return (
     <div className={styles.member}>
       <section className={styles.details}>
@@ -91,7 +98,7 @@ const Member = () => {
           </h1>
           <p className={styles.id}>Member ID: {member.memberId}</p>
           <p>Registry Number: {member.registryNumber}</p>
-          <p>Member Status: {member.status}</p>
+          <p>Member Status: {memberStatus}</p>
         </section>
         <section>
           <h2>Personal Information</h2>

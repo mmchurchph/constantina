@@ -1,6 +1,10 @@
 export enum MemberStatus {
-  MR = 'Missing Registry Number',
-  OK = 'Good',
+  MR = 'Missing: Registry Number',
+  NB = 'Needs Update: Birthday',
+  NN = 'Needs Update: First or Last Name',
+  NS = 'Needs Update: Sex',
+  OK = 'Active',
+  DC = 'Deceased',
 }
 
 export enum MemberSex {
