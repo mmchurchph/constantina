@@ -1,18 +1,18 @@
 'use client';
 
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { RefObject, useEffect, useRef, useState } from 'react';
-import html2pdf from 'html2pdf.js';
+import { useEffect, useState } from 'react';
 
-import { StandardCertificate } from '@/components/StandardCertificate';
+import { Record } from '@/components/Record';
 import { API_URLS } from '@/constants/api';
+import { RecordType } from '@/enums/records';
 import { useFetch, useData } from '@/hooks';
+import { formatDate } from '@/lib/helpers';
 import { MemberDocument } from '@/types/member';
 import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
 import styles from './Member.module.scss';
-import { RecordType } from '@/enums/records';
+import { MemberStatus } from '@/enums/member';
 
 const Member = () => {
   const { isLoading, fetchGet } = useFetch();
@@ -25,29 +25,6 @@ const Member = () => {
   );
 
   const [isMemberVerified, setIsMemberVerified] = useState<boolean>(false);
-
-  const baptismRef = useRef<HTMLDivElement>(null);
-
-  const download = async (printRef: RefObject<HTMLDivElement | null>) => {
-    if (!admin) return;
-    if (!printRef.current) return;
-
-    html2pdf()
-      .set({
-        filename: 'print.pdf',
-        jsPDF: {
-          unit: 'mm',
-          format: [210, 297], // A4 in mm
-          orientation: 'portrait',
-        },
-        html2canvas: {
-          scale: 3, // 3× normal = ~300 DPI
-        },
-        margin: 0,
-      })
-      .from(printRef.current)
-      .save();
-  };
 
   useEffect(() => {
     if (isMemberVerified) return;
@@ -93,55 +70,23 @@ const Member = () => {
   if (!isMemberVerified || isLoading) return <div>Loading...</div>;
   if (!member) return redirect('/members');
 
-  const birthDate = new Date(member.birthDate);
-  const birthday = {
-    month: birthDate.getMonth() + 1,
-    day: birthDate.getDate(),
-    year: birthDate.getFullYear(),
-  };
+  const baptismOfficiant = baptism
+    ? officiants.find(
+        officiant => officiant.officiantId === baptism.officiantId
+      ) ?? null
+    : null;
 
-  let baptismDate = null;
-  let baptismOfficiant = null;
-  let baptismOfficiantName = '';
+  const confirmationOfficiant = confirmation
+    ? officiants.find(
+        officiant => officiant.officiantId === confirmation.officiantId
+      ) ?? null
+    : null;
 
-  if (baptism) {
-    baptismOfficiant = officiants.find(
-      officiant => officiant.officiantId === baptism.officiantId
-    );
+  let memberStatus = MemberStatus.OK;
 
-    if (baptismOfficiant) {
-      baptismOfficiantName = `${baptismOfficiant.lastName}, ${baptismOfficiant.firstName} ${baptismOfficiant.middleName}`;
-    }
-
-    const recordDate = new Date(baptism.recordDate);
-
-    baptismDate = {
-      month: recordDate.getMonth() + 1,
-      day: recordDate.getDate(),
-      year: recordDate.getFullYear(),
-    };
-  }
-
-  let confirmationDate = null;
-  let confirmationOfficiant = null;
-
-  if (confirmation) {
-    const officiant = officiants.find(
-      officiant => officiant.officiantId === confirmation.officiantId
-    );
-
-    if (officiant) {
-      confirmationOfficiant = `${officiant.lastName}, ${officiant.firstName} ${officiant.middleName}`;
-    }
-
-    const recordDate = new Date(confirmation.recordDate);
-
-    confirmationDate = {
-      month: recordDate.getMonth() + 1,
-      day: recordDate.getDate(),
-      year: recordDate.getFullYear(),
-    };
-  }
+  if (!member.sex) memberStatus = MemberStatus.NS;
+  if (!member.birthDate) memberStatus = MemberStatus.NB;
+  if (!member.firstName || !member.lastName) memberStatus = MemberStatus.NN;
 
   return (
     <div className={styles.member}>
@@ -153,16 +98,14 @@ const Member = () => {
           </h1>
           <p className={styles.id}>Member ID: {member.memberId}</p>
           <p>Registry Number: {member.registryNumber}</p>
-          <p>Member Status: {member.status}</p>
+          <p>Member Status: {memberStatus}</p>
         </section>
         <section>
           <h2>Personal Information</h2>
           <div className={styles.info}>
             <div>
               <p>Sex: {member.sex}</p>
-              <p>
-                Birthday: {birthday.month}-{birthday.day}-{birthday.year}
-              </p>
+              <p>Birthday: {formatDate(member.birthDate)}</p>
               {member.birthPlace && <p>Birth Place: {member.birthPlace}</p>}
             </div>
             <div>
@@ -174,103 +117,18 @@ const Member = () => {
       </section>
       <h2>Official Records</h2>
       <section className={styles.sections}>
-        <section>
-          <h3>BAPTISM</h3>
-          {baptism && (
-            <div>
-              <p className={styles.id}>Record ID: {baptism.recordId}</p>
-              {baptismOfficiant && <p>Officiant: {baptismOfficiantName}</p>}
-              {baptismDate && (
-                <p>
-                  Record Date: {baptismDate.month}-{baptismDate.day}-
-                  {baptismDate.year}
-                </p>
-              )}
-              <p>
-                Record Book {baptism.recordBook ?? 'n/a'} • Book Page{' '}
-                {baptism.recordBookPage ?? 'n/a'} • Page Line{' '}
-                {baptism.recordBookLine ?? 'n/a'}
-              </p>
-              <p className={styles.godparents}>Godparents:</p>
-              <p>{baptism.godparents.filter(Boolean).join(', ')}</p>
-              <div className={styles.actions}>
-                <button
-                  className={styles.download}
-                  onClick={() => download(baptismRef)}>
-                  Download PDF
-                </button>
-                <Link className={styles.link} href="/edit/baptism">
-                  Edit Baptism
-                </Link>
-              </div>
-              {baptismOfficiant && (
-                <div className="hidden">
-                  <StandardCertificate
-                    member={member}
-                    record={baptism}
-                    type={RecordType.Baptism}
-                    officiant={baptismOfficiant}
-                    ref={baptismRef}
-                  />
-                </div>
-              )}
-            </div>
-          )}
-          {!baptism && (
-            <div>
-              <p className={styles.id}>Record ID: None</p>
-              <p>No record found.</p>
-              <div className={styles.actions}>
-                <Link className={styles.link} href="/create/baptism">
-                  Add Baptism
-                </Link>
-              </div>
-            </div>
-          )}
-        </section>
-        <section>
-          <h3>CONFIRMATION</h3>
-          {confirmation && (
-            <div>
-              <p className={styles.id}>Record ID: {confirmation.recordId}</p>
-              {confirmationOfficiant && (
-                <p>Officiant: {confirmationOfficiant}</p>
-              )}
-              {confirmationDate && (
-                <p>
-                  Record Date: {confirmationDate.month}-{confirmationDate.day}-
-                  {confirmationDate.year}
-                </p>
-              )}
-              <p>
-                Record Book {confirmation.recordBook ?? 'n/a'} • Book Page{' '}
-                {confirmation.recordBookPage ?? 'n/a'} • Page Line{' '}
-                {confirmation.recordBookLine ?? 'n/a'}
-              </p>
-              <p className={styles.godparents}>Godparents:</p>
-              <p>{confirmation.godparents.filter(Boolean).join(', ')}</p>
-              <div className={styles.actions}>
-                <Link className={styles.link} href="/edit/baptism">
-                  Download PDF
-                </Link>
-                <Link className={styles.link} href="/edit/baptism">
-                  Edit Confirmation
-                </Link>
-              </div>
-            </div>
-          )}
-          {!confirmation && (
-            <div>
-              <p className={styles.id}>Record ID: None</p>
-              <p>No record found.</p>
-              <div className={styles.actions}>
-                <Link className={styles.link} href="/create/confirmation">
-                  Add Confirmation
-                </Link>
-              </div>
-            </div>
-          )}
-        </section>
+        <Record
+          type={RecordType.Baptism}
+          member={member}
+          record={baptism}
+          officiant={baptismOfficiant}
+        />
+        <Record
+          type={RecordType.Confirmation}
+          member={member}
+          record={confirmation}
+          officiant={confirmationOfficiant}
+        />
       </section>
     </div>
   );

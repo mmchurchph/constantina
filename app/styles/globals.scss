@@ -14,6 +14,24 @@
   }
 }
 
+@font-face {
+  font-family: 'Cambria';
+  src: url('/fonts/Cambria.woff2') format('woff2'),
+    url('/fonts/Cambria.woff') format('woff'),
+    url('/fonts/Cambria-Windows.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Canterbury';
+  src: url('/fonts/Canterbury.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 body {
   color: var(--foreground);
   background: var(--background);
