@@ -26,13 +26,25 @@ const Home = () => {
   const authenticate = useCallback(async () => {
     const url = `${API_URLS.ADMINS}/${code}`;
     const adminData = await fetchPatch<AdminDocument>(url, {});
+
     updateStateAdmin(adminData);
+    sessionStorage.setItem('constantina-admin', JSON.stringify(adminData));
+
     setIsAdminVerified(true);
   }, [code, fetchPatch, updateStateAdmin]);
 
   useEffect(() => {
     if (isInitialized) return;
     setIsInitialized(true);
+
+    if (!isAdminVerified) {
+      const savedAdmin = sessionStorage.getItem('constantina-admin');
+
+      if (savedAdmin) {
+        updateStateAdmin(JSON.parse(savedAdmin));
+        setIsAdminVerified(true);
+      }
+    }
 
     const getOfficiantList = async () => {
       const officiants = await fetchGetList<OfficiantDocument>(
@@ -43,7 +55,13 @@ const Home = () => {
     };
 
     getOfficiantList();
-  }, [isInitialized, fetchGetList, updateStateOfficiants]);
+  }, [
+    isAdminVerified,
+    isInitialized,
+    fetchGetList,
+    updateStateAdmin,
+    updateStateOfficiants,
+  ]);
 
   let description = 'Please enter your Admin code:';
 
@@ -51,12 +69,14 @@ const Home = () => {
     description = 'Code Invalid. Please try again:';
   }
 
+  if (!isInitialized) return <div>Loading...</div>;
+
   return (
     <div className={styles.launchpad}>
       {admin && (
         <>
           <h1>Hello {admin.name}</h1>
-          <h2>Select One</h2>
+          <p>What would you like to do today?</p>
           <div className={styles.links}>
             <Link className={styles.link} href="/create">
               Create New Record
@@ -69,7 +89,7 @@ const Home = () => {
       )}
       {!admin && (
         <>
-          <h1>Hello World!</h1>
+          <h1>HELLO</h1>
           <p>{description}</p>
           <input
             type="text"

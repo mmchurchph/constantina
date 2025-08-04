@@ -1,23 +1,25 @@
 'use client';
 
-import { redirect } from 'next/navigation';
+import { redirect, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { Record } from '@/components/Record';
 import { API_URLS } from '@/constants/api';
+import { MemberStatus } from '@/enums/member';
 import { RecordType } from '@/enums/records';
 import { useFetch, useData } from '@/hooks';
-import { formatDate } from '@/lib/helpers';
+import { formatDate, withAdminCheck } from '@/lib/helpers';
 import { MemberDocument } from '@/types/member';
 import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
 import styles from './Member.module.scss';
-import { MemberStatus } from '@/enums/member';
 
 const Member = () => {
+  const params = useParams();
+  const id = params.id as string;
+
   const { isLoading, fetchGet } = useFetch();
-  const { admin, member, officiants, registryNumber, updateStateMember } =
-    useData();
+  const { member, officiants, updateStateMember } = useData();
 
   const [baptism, setBaptism] = useState<BaptismDocument | null>(null);
   const [confirmation, setConfirmation] = useState<ConfirmationDocument | null>(
@@ -31,15 +33,13 @@ const Member = () => {
     setIsMemberVerified(true);
 
     const verifyMember = async () => {
-      if (!registryNumber) return;
-
       const memberData = await fetchGet<MemberDocument>(
-        `${API_URLS.MEMBERS}/${registryNumber}?by=registry`
+        `${API_URLS.MEMBERS}/${id}`
       );
 
       updateStateMember(memberData);
 
-      if (!memberData) return;
+      if (!memberData) return redirect('/');
 
       const baptism = await fetchGet<BaptismDocument>(
         `${API_URLS.RECORDS}/baptism/${memberData.memberId}`
@@ -55,17 +55,7 @@ const Member = () => {
     };
 
     verifyMember();
-  }, [
-    admin,
-    fetchGet,
-    isMemberVerified,
-    member,
-    registryNumber,
-    updateStateMember,
-  ]);
-
-  if (!admin) return redirect('/');
-  if (!registryNumber) return redirect('/members');
+  }, [fetchGet, id, isMemberVerified, member, updateStateMember]);
 
   if (!isMemberVerified || isLoading) return <div>Loading...</div>;
   if (!member) return redirect('/members');
@@ -134,4 +124,4 @@ const Member = () => {
   );
 };
 
-export default Member;
+export default withAdminCheck(Member);

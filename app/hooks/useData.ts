@@ -35,18 +35,10 @@ export const useData = () => {
     [dispatch]
   );
 
-  const updateStateRegistryNumber = useCallback(
-    (value: string | null) => {
-      dispatch({ type: 'SET_REGISTRY_NUMBER', payload: value });
-    },
-    [dispatch]
-  );
-
   return {
     ...state,
     updateStateAdmin,
     updateStateMember,
     updateStateOfficiants,
-    updateStateRegistryNumber,
   };
 };
