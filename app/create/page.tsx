@@ -4,14 +4,14 @@ import { redirect } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
 import { API_URLS } from '@/constants/api';
-import { useFetch, useData } from '@/hooks';
+import { withAdminCheck } from '@/lib/helpers';
+import { useFetch } from '@/hooks';
 import { MemberDocument } from '@/types/member';
 
 import styles from './Create.module.scss';
 
 const Create = () => {
   const { isLoading, fetchGet } = useFetch();
-  const { admin, updateStateRegistryNumber } = useData();
 
   const [isRegistryChecked, setIsRegistryChecked] = useState<boolean>(false);
   const [registryNumber, setRegistryNumber] = useState<string | null>(null);
@@ -32,13 +32,10 @@ const Create = () => {
 
     setMemberData(member);
     setIsRegistryChecked(true);
-    updateStateRegistryNumber(registryNumber);
-  }, [fetchGet, registryNumber, updateStateRegistryNumber]);
-
-  if (!admin) return redirect('/');
+  }, [fetchGet, registryNumber]);
 
   if (isRegistryChecked) {
-    if (!memberData) return redirect('/create/member');
+    if (!memberData) return redirect(`/create/member/${registryNumber}`);
     return redirect(`/members/${memberData.memberId}`);
   }
 
@@ -55,4 +52,4 @@ const Create = () => {
   );
 };
 
-export default Create;
+export default withAdminCheck(Create);

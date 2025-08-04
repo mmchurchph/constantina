@@ -17,11 +17,6 @@ export const appReducer = (state: AppState, action: AppAction): AppState => {
         ...state,
         officiants: action.payload,
       };
-    case 'SET_REGISTRY_NUMBER':
-      return {
-        ...state,
-        registryNumber: action.payload,
-      };
     default:
       return state;
   }

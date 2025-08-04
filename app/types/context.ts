@@ -12,7 +12,6 @@ export interface AppState {
   admin: AdminDocument | null;
   member: MemberDocument | null;
   officiants: OfficiantDocument[];
-  registryNumber: string | null;
 }
 
 export interface AppContextType {

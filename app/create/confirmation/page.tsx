@@ -8,13 +8,14 @@ import { OfficiantSelect } from '@/components/OfficiantSelect';
 
 import { API_URLS } from '@/constants/api';
 import { useFetch, useData } from '@/hooks';
+import { withAdminCheck } from '@/lib/helpers';
 import { ConfirmationDocument } from '@/types/records';
 
 import styles from './CreateConfirmation.module.scss';
 
 const CreateConfirmation = () => {
   const { isLoading, fetchPost } = useFetch();
-  const { admin, member, officiants, registryNumber } = useData();
+  const { admin, member, officiants } = useData();
 
   const [recordId, setRecordId] = useState<string | null>(null);
 
@@ -96,9 +97,9 @@ const CreateConfirmation = () => {
     if (confirmation) setRecordId(confirmation.recordId);
   }, [admin, fetchPost, formValues, member]);
 
-  if (!admin) return redirect('/');
-  if (!registryNumber || !member) return redirect('/create');
+  if (!member) return redirect('/create');
   if (isLoading) return <div>Loading...</div>;
+
   if (officiants.length === 0) return <div>Error: No Officiants Found.</div>;
   if (recordId) redirect(`/members/${member.memberId}`);
 
@@ -169,4 +170,4 @@ const CreateConfirmation = () => {
   );
 };
 
-export default CreateConfirmation;
+export default withAdminCheck(CreateConfirmation);
