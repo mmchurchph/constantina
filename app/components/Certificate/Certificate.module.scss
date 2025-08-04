@@ -1,7 +1,83 @@
 .print {
+  box-sizing: border-box;
   color: var(--black-true);
+  font-family: 'Cambria', serif;
+  font-size: 16px;
+  padding: 50px;
+  text-align: center;
 
   /* A4 Size */
   width: '210mm';
   height: '297mm';
+
+  h1 {
+    font-family: 'Canterbury', serif;
+  }
+
+  h3 {
+    font-size: 28px;
+    margin: 28px 0;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.title {
+  font-size: 40px;
+  margin: 32px 0 28px;
+}
+
+.birth {
+  margin-bottom: 28px;
+}
+
+.sacrament {
+  font-size: 32px;
+  margin: 28px 0;
+}
+
+.recordInfo {
+  margin: 28px 0;
+}
+
+.purpose {
+  align-items: flex-start;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 75px;
+
+  .details {
+    font-size: 12px;
+    min-height: 75px;
+    padding-left: 50px;
+    text-align: left;
+  }
+
+  .issued {
+    min-height: 20px;
+    padding-right: 50px;
+    text-align: left;
+  }
+}
+
+.seal {
+  align-items: flex-start;
+  display: flex;
+  margin-top: 100px;
+  justify-content: space-between;
+
+  div {
+    padding-right: 50px;
+  }
+
+  p {
+    padding-left: 50px;
+  }
+}
+
+.italic {
+  font-style: italic;
 }

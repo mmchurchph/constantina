@@ -1,19 +1,18 @@
-import Image from 'next/image';
+/* eslint-disable @next/next/no-img-element */
 import logo from '@/images/mm-logo-black.jpeg';
 
 import styles from './CertificateHeader.module.scss';
 
 export const CertificateHeader = () => (
-  <div>
-    <Image
+  <div className={styles.certificateHeader}>
+    <img
       alt="MM Logo"
       className={styles.logo}
-      height={100}
-      priority
-      src={logo}
-      width={100}
+      height={68}
+      src={logo.src}
+      width={75}
     />
-    <h1>MALAYANG MANANAMPALATAYA CHURCH, INC.</h1>
+    <p>MALAYANG MANANAMPALATAYA CHURCH, INC.</p>
     <p>47B Tupas St. Morong, Rizal, Philippines </p>
   </div>
 );

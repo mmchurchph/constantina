@@ -18,7 +18,7 @@ export const Record = ({ type, member, record, officiant }: RecordProps) => {
 
     html2pdf()
       .set({
-        filename: 'print.pdf',
+        filename: `${type}-${member.lastName.split(' ').join('-')}.pdf`,
         jsPDF: {
           unit: 'mm',
           format: [210, 297], // A4 in mm
