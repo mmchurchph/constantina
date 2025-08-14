@@ -3,6 +3,7 @@ import { useCallback, useContext } from 'react';
 import { AppContext } from '@/lib/context';
 import { AdminDocument } from '@/types/admin';
 import { MemberDocument } from '@/types/member';
+import { ModalState } from '@/types/modal';
 import { OfficiantDocument } from '@/types/officiant';
 
 export const useData = () => {
@@ -28,6 +29,13 @@ export const useData = () => {
     [dispatch]
   );
 
+  const updateStateModal = useCallback(
+    (modal: Partial<ModalState>) => {
+      dispatch({ type: 'SET_MODAL', payload: modal });
+    },
+    [dispatch]
+  );
+
   const updateStateOfficiants = useCallback(
     (officiants: OfficiantDocument[]) => {
       dispatch({ type: 'SET_OFFICIANTS', payload: officiants });
@@ -39,6 +47,7 @@ export const useData = () => {
     ...state,
     updateStateAdmin,
     updateStateMember,
+    updateStateModal,
     updateStateOfficiants,
   };
 };
