@@ -20,7 +20,8 @@ const Create = () => {
 
   const updateRegistryNumber = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      setRegistryNumber(e.target.value);
+      if (e.target.validity.valid) setRegistryNumber(e.target.value);
+      else setRegistryNumber(null);
     },
     []
   );
@@ -42,7 +43,12 @@ const Create = () => {
   return (
     <div className={styles.create}>
       <h1>Enter Registry Number:</h1>
-      <input type="text" onChange={updateRegistryNumber} />
+      <p>Please make sure you use the proper format: YYYY-XXXXX</p>
+      <input
+        type="text"
+        onChange={updateRegistryNumber}
+        pattern="\d{4}-\d{5}"
+      />
       <button
         onClick={checkRegistry}
         disabled={!registryNumber || registryNumber === '' || isLoading}>
