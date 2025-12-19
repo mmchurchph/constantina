@@ -12,7 +12,7 @@ export const useFetch = () => {
 
     try {
       const response = await fetch(url, { method: 'DELETE' });
-      if (!response.ok) throw new Error('Parthenon: DELETE Request Failed');
+      if (!response.ok) throw new Error('Constantina: DELETE Request Failed');
 
       const data = await response.json();
 
@@ -34,7 +34,7 @@ export const useFetch = () => {
 
     try {
       const response = await fetch(url);
-      if (!response.ok) throw new Error('Parthenon: GET Request Failed');
+      if (!response.ok) throw new Error('Constantina: GET Request Failed');
 
       const data = await response.json();
 
@@ -56,7 +56,7 @@ export const useFetch = () => {
 
     try {
       const response = await fetch(url);
-      if (!response.ok) throw new Error('Parthenon: GET Request Failed');
+      if (!response.ok) throw new Error('Constantina: GET Request Failed');
 
       const data = await response.json();
 
@@ -84,7 +84,7 @@ export const useFetch = () => {
           body: JSON.stringify(payload),
         });
 
-        if (!response.ok) throw new Error('Parthenon: PATCH Request Failed');
+        if (!response.ok) throw new Error('Constantina: PATCH Request Failed');
 
         const data = await response.json();
 
@@ -117,7 +117,7 @@ export const useFetch = () => {
           body: JSON.stringify(payload),
         });
 
-        if (!response.ok) throw new Error('Parthenon: POST Request Failed');
+        if (!response.ok) throw new Error('Constantina: POST Request Failed');
 
         const data = await response.json();
 
