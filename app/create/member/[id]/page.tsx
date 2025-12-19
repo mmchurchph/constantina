@@ -4,6 +4,7 @@ import { redirect, useParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
 import { DateSelect } from '@/components/DateSelect';
+import { MemberFormConfirmation } from '@/components/MemberFormConfirmation';
 import { SexSelect } from '@/components/SexSelect';
 import { SuffixSelect } from '@/components/SuffixSelect';
 
@@ -20,7 +21,7 @@ const CreateMember = () => {
   const registryNumber = params.id as string;
 
   const { isLoading, fetchPost } = useFetch();
-  const { admin, member, updateStateMember } = useData();
+  const { admin, member, updateStateMember, updateStateModal } = useData();
 
   const today = new Date();
 
@@ -76,15 +77,19 @@ const CreateMember = () => {
     return !!firstName && !!lastName && !!birthDate && !!sex;
   }, [formValues]);
 
-  const registerMember = useCallback(async () => {
-    if (!admin) return;
-
-    const updatedFormValues = {
+  const getFormData = useCallback(() => {
+    return {
       ...formValues,
       registryNumber: registryNumber ?? undefined,
       suffix:
         formValues.suffix !== MemberSuffix.NONE ? formValues.suffix : undefined,
     };
+  }, [formValues, registryNumber]);
+
+  const registerMember = useCallback(async () => {
+    if (!admin) return;
+
+    const updatedFormValues = getFormData();
 
     const member = await fetchPost<MemberDocument>(API_URLS.MEMBERS, {
       admin,
@@ -92,7 +97,21 @@ const CreateMember = () => {
     });
 
     updateStateMember(member);
-  }, [admin, fetchPost, formValues, registryNumber, updateStateMember]);
+  }, [admin, fetchPost, getFormData, updateStateMember]);
+
+  const confirmMemberRegistration = useCallback(async () => {
+    if (!admin) return;
+
+    const updatedFormValues = getFormData();
+
+    console.log('form values', updatedFormValues);
+
+    updateStateModal({
+      isOpen: true,
+      content: <MemberFormConfirmation data={updatedFormValues} />,
+      onConfirm: registerMember,
+    });
+  }, [admin, getFormData, registerMember, updateStateModal]);
 
   if (!registryNumber || !/^\d{4}-\d{5}$/.test(registryNumber)) {
     return redirect('/create');
@@ -177,7 +196,9 @@ const CreateMember = () => {
           />
         </div>
       </div>
-      <button onClick={registerMember} disabled={!isValid() || isLoading}>
+      <button
+        onClick={() => confirmMemberRegistration()}
+        disabled={!isValid() || isLoading}>
         Submit
       </button>
     </div>
