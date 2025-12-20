@@ -1,0 +1,61 @@
+import { RecordType } from '@/enums/records';
+import { formatDate } from '@/lib/helpers';
+import { BaptismDocument, ConfirmationDocument } from '@/types/records';
+
+import styles from './MemberRecordConfirmation.module.scss';
+
+export const MemberRecordConfirmation = ({
+  type,
+  data,
+  memberName,
+  officiantName,
+}: {
+  type: RecordType;
+  data: Partial<BaptismDocument | ConfirmationDocument>;
+  memberName: string;
+  officiantName: string;
+}) => {
+  return (
+    <div className={styles.memberRecordConfirmation}>
+      <h1>Review {type} Details:</h1>
+      <h2>{memberName}</h2>
+      <div className={styles.details}>
+        <section>
+          <p>
+            <span>Officiant:</span>
+            <span>{officiantName}</span>
+          </p>
+          <p>
+            <span>{type} Date:</span>
+            <span>{data.recordDate && formatDate(data.recordDate)}</span>
+          </p>
+        </section>
+        <section>
+          <p>
+            <span>Record Book Number:</span>
+            <span>{data.recordBook}</span>
+          </p>
+          <p>
+            <span>Record Book Page:</span>
+            <span>{data.recordBookPage}</span>
+          </p>
+          <p>
+            <span>Record Book Line:</span>
+            <span>{data.recordBookLine}</span>
+          </p>
+        </section>
+        <section>
+          {data.godparents &&
+            data.godparents.map((godparent, index) => {
+              return (
+                <p key={index}>
+                  <span>Godparent:</span>
+                  <span>{godparent}</span>
+                </p>
+              );
+            })}
+        </section>
+      </div>
+    </div>
+  );
+};

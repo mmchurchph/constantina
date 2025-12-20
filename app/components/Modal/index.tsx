@@ -18,7 +18,10 @@ export const Modal = () => {
           </button>
           <button
             className={styles.confirm}
-            onClick={() => modal.onConfirm && modal.onConfirm()}>
+            onClick={() => {
+              if (modal.onConfirm) modal.onConfirm();
+              updateStateModal({ isOpen: false, onConfirm: null });
+            }}>
             Confirm
           </button>
         </div>
