@@ -4,18 +4,25 @@ import { redirect } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
 import { DateSelect } from '@/components/DateSelect';
+import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 
 import { API_URLS } from '@/constants/api';
+import { RecordType } from '@/enums/records';
 import { useFetch, useData } from '@/hooks';
-import { withAdminCheck } from '@/lib/helpers';
 import { BaptismDocument } from '@/types/records';
+
+import {
+  formatMemberName,
+  formatOfficiantNameById,
+  withAdminCheck,
+} from '@/lib/helpers';
 
 import styles from './CreateBaptism.module.scss';
 
 const CreateBaptism = () => {
   const { isLoading, fetchPost } = useFetch();
-  const { admin, member, officiants } = useData();
+  const { admin, member, officiants, updateStateModal } = useData();
 
   const [recordId, setRecordId] = useState<string | null>(null);
 
@@ -78,13 +85,17 @@ const CreateBaptism = () => {
     return !!officiantId && !!recordDate;
   }, [formValues]);
 
-  const createBaptism = useCallback(async () => {
-    if (!admin) return;
-
-    const updatedFormValues = {
+  const getFormData = useCallback(() => {
+    return {
       ...formValues,
       memberId: member!.memberId,
     };
+  }, [formValues, member]);
+
+  const createBaptism = useCallback(async () => {
+    if (!admin) return;
+
+    const updatedFormValues = getFormData();
 
     const baptism = await fetchPost<BaptismDocument>(
       `${API_URLS.RECORDS}/baptism`,
@@ -92,7 +103,37 @@ const CreateBaptism = () => {
     );
 
     if (baptism) setRecordId(baptism.recordId);
-  }, [admin, fetchPost, formValues, member]);
+  }, [admin, fetchPost, getFormData]);
+
+  const confirmBaptismCreation = useCallback(async () => {
+    if (!admin) return;
+
+    const updatedFormValues = getFormData();
+
+    updateStateModal({
+      isOpen: true,
+      content: (
+        <MemberRecordConfirmation
+          type={RecordType.Baptism}
+          data={updatedFormValues}
+          memberName={formatMemberName(member!)}
+          officiantName={formatOfficiantNameById(
+            officiants,
+            formValues.officiantId!
+          )}
+        />
+      ),
+      onConfirm: createBaptism,
+    });
+  }, [
+    admin,
+    createBaptism,
+    getFormData,
+    formValues.officiantId,
+    member,
+    officiants,
+    updateStateModal,
+  ]);
 
   if (!member) return redirect('/create');
   if (isLoading) return <div>Loading...</div>;
@@ -160,7 +201,9 @@ const CreateBaptism = () => {
           </div>
         ))}
       </div>
-      <button onClick={createBaptism} disabled={!isValid() || isLoading}>
+      <button
+        onClick={confirmBaptismCreation}
+        disabled={!isValid() || isLoading}>
         Submit
       </button>
     </div>

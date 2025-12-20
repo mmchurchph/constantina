@@ -13,7 +13,6 @@ export const Record = ({ type, member, record, officiant }: RecordProps) => {
   const recordExtRef = useRef<HTMLDivElement>(null);
 
   const download = async (printRef: RefObject<HTMLDivElement | null>) => {
-    console.log('download', !!printRef.current);
     if (!printRef.current) return;
 
     html2pdf()

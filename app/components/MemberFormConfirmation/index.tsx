@@ -1,6 +1,7 @@
 import { MemberDocument } from '@/types/member';
-import styles from './MemberFormConfirmation.module.scss';
 import { formatDate } from '@/lib/helpers';
+
+import styles from './MemberFormConfirmation.module.scss';
 
 export const MemberFormConfirmation = ({
   data,

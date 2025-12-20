@@ -104,8 +104,6 @@ const CreateMember = () => {
 
     const updatedFormValues = getFormData();
 
-    console.log('form values', updatedFormValues);
-
     updateStateModal({
       isOpen: true,
       content: <MemberFormConfirmation data={updatedFormValues} />,

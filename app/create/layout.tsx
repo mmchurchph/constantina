@@ -10,8 +10,6 @@ export default function CreateLayout({
 }) {
   const { modal } = useData();
 
-  console.log('is modal open', modal.isOpen);
-
   return (
     <>
       {children}
