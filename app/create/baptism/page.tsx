@@ -1,7 +1,7 @@
 'use client';
 
-import { redirect } from 'next/navigation';
-import { useCallback, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 
 import { DateSelect } from '@/components/DateSelect';
 import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation';
@@ -21,6 +21,8 @@ import {
 import styles from './CreateBaptism.module.scss';
 
 const CreateBaptism = () => {
+  const router = useRouter();
+
   const { isLoading, fetchPost } = useFetch();
   const { admin, member, officiants, updateStateModal } = useData();
 
@@ -135,11 +137,13 @@ const CreateBaptism = () => {
     updateStateModal,
   ]);
 
-  if (!member) return redirect('/create');
-  if (isLoading) return <div>Loading...</div>;
+  useEffect(() => {
+    if (!member) return router.push('/create');
+    if (recordId) router.push(`/members/${member.memberId}`);
+  }, [recordId, member, router]);
 
+  if (!member || recordId || isLoading) return <div>Loading...</div>;
   if (officiants.length === 0) return <div>Error: No Officiants Found.</div>;
-  if (recordId) redirect(`/members/${member.memberId}`);
 
   return (
     <div className={styles.createBaptism}>

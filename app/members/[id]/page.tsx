@@ -1,6 +1,6 @@
 'use client';
 
-import { redirect, useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { Record } from '@/components/Record';
@@ -16,6 +16,8 @@ import styles from './Member.module.scss';
 
 const Member = () => {
   const params = useParams();
+  const router = useRouter();
+
   const id = params.id as string;
 
   const { isLoading, fetchGet } = useFetch();
@@ -30,6 +32,7 @@ const Member = () => {
 
   useEffect(() => {
     if (isMemberVerified) return;
+
     setIsMemberVerified(true);
 
     const verifyMember = async () => {
@@ -39,7 +42,7 @@ const Member = () => {
 
       updateStateMember(memberData);
 
-      if (!memberData) return redirect('/');
+      if (!memberData) return router.push('/');
 
       const baptism = await fetchGet<BaptismDocument>(
         `${API_URLS.RECORDS}/baptism/${memberData.memberId}`
@@ -55,10 +58,9 @@ const Member = () => {
     };
 
     verifyMember();
-  }, [fetchGet, id, isMemberVerified, member, updateStateMember]);
+  }, [fetchGet, id, isMemberVerified, member, router, updateStateMember]);
 
-  if (!isMemberVerified || isLoading) return <div>Loading...</div>;
-  if (!member) return redirect('/members');
+  if (!member || !isMemberVerified || isLoading) return <div>Loading...</div>;
 
   const baptismOfficiant = baptism
     ? officiants.find(

@@ -1,7 +1,7 @@
 'use client';
 
-import { redirect, useParams } from 'next/navigation';
-import { useCallback, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 
 import { DateSelect } from '@/components/DateSelect';
 import { MemberFormConfirmation } from '@/components/MemberFormConfirmation';
@@ -18,12 +18,15 @@ import styles from './CreateMember.module.scss';
 
 const CreateMember = () => {
   const params = useParams();
-  const registryNumber = params.id as string;
+  const router = useRouter();
 
   const { isLoading, fetchPost } = useFetch();
   const { admin, member, updateStateMember, updateStateModal } = useData();
 
+  const registryNumber = params.id as string;
   const today = new Date();
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [birthday, setBirthday] = useState({
     month: today.getMonth() + 1,
@@ -87,7 +90,9 @@ const CreateMember = () => {
   }, [formValues, registryNumber]);
 
   const registerMember = useCallback(async () => {
-    if (!admin) return;
+    if (!admin) return router.push('/');
+
+    setIsSubmitting(true);
 
     const updatedFormValues = getFormData();
 
@@ -96,8 +101,24 @@ const CreateMember = () => {
       payload: updatedFormValues,
     });
 
-    updateStateMember(member);
-  }, [admin, fetchPost, getFormData, updateStateMember]);
+    if (member) {
+      updateStateMember(member);
+      router.push(`/members/${member.memberId}`);
+    } else {
+      updateStateModal({
+        isOpen: true,
+        content: <div>Failed to register member. Please try again.</div>,
+        onConfirm: () => router.push('/create'),
+      });
+    }
+  }, [
+    admin,
+    fetchPost,
+    getFormData,
+    router,
+    updateStateMember,
+    updateStateModal,
+  ]);
 
   const confirmMemberRegistration = useCallback(async () => {
     if (!admin) return;
@@ -111,11 +132,19 @@ const CreateMember = () => {
     });
   }, [admin, getFormData, registerMember, updateStateModal]);
 
-  if (!registryNumber || !/^\d{4}-\d{5}$/.test(registryNumber)) {
-    return redirect('/create');
-  }
+  useEffect(() => {
+    if (member) return updateStateMember(null);
 
-  if (member) return redirect(`/members/${member.memberId}`);
+    if (!registryNumber || !/^\d{4}-\d{5}$/.test(registryNumber)) {
+      return router.push('/create');
+    }
+  }, [member, registryNumber, router, updateStateMember]);
+
+  if (isLoading || isSubmitting) return <div>Loading...</div>;
+
+  if (!registerMember || !/^\d{4}-\d{5}$/.test(registryNumber)) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className={styles.createMember}>
@@ -196,7 +225,7 @@ const CreateMember = () => {
       </div>
       <button
         onClick={() => confirmMemberRegistration()}
-        disabled={!isValid() || isLoading}>
+        disabled={!isValid() || isLoading || isSubmitting}>
         Submit
       </button>
     </div>
