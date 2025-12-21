@@ -8,7 +8,7 @@ import { API_URLS } from '@/constants/api';
 import { MemberStatus } from '@/enums/member';
 import { RecordType } from '@/enums/records';
 import { useFetch, useData } from '@/hooks';
-import { formatDate, withAdminCheck } from '@/lib/helpers';
+import { formatDate, formatMemberName, withAdminCheck } from '@/lib/helpers';
 import { MemberDocument } from '@/types/member';
 import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
@@ -84,10 +84,7 @@ const Member = () => {
     <div className={styles.member}>
       <section className={styles.details}>
         <section>
-          <h1>
-            {member.lastName}, {member.firstName} {member.middleName}{' '}
-            {member.suffix}
-          </h1>
+          <h1>{formatMemberName(member)}</h1>
           <p className={styles.id}>Member ID: {member.memberId}</p>
           <p>Registry Number: {member.registryNumber}</p>
           <p>Member Status: {memberStatus}</p>

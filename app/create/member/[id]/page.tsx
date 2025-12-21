@@ -90,7 +90,14 @@ const CreateMember = () => {
   }, [formValues, registryNumber]);
 
   const registerMember = useCallback(async () => {
-    if (!admin) return router.push('/');
+    if (!admin) {
+      return updateStateModal({
+        isOpen: true,
+        isError: true,
+        content: <p>Admin access is required.</p>,
+        onConfirm: () => router.push('/'),
+      });
+    }
 
     setIsSubmitting(true);
 
@@ -107,7 +114,8 @@ const CreateMember = () => {
     } else {
       updateStateModal({
         isOpen: true,
-        content: <div>Failed to register member. Please try again.</div>,
+        isError: true,
+        content: <div>Failed to register member. Please try again later.</div>,
         onConfirm: () => router.push('/create'),
       });
     }
@@ -121,16 +129,24 @@ const CreateMember = () => {
   ]);
 
   const confirmMemberRegistration = useCallback(async () => {
-    if (!admin) return;
+    if (!admin) {
+      return updateStateModal({
+        isOpen: true,
+        isError: true,
+        content: <p>Admin access is required.</p>,
+        onConfirm: () => router.push('/'),
+      });
+    }
 
     const updatedFormValues = getFormData();
 
     updateStateModal({
       isOpen: true,
+      isError: false,
       content: <MemberFormConfirmation data={updatedFormValues} />,
       onConfirm: registerMember,
     });
-  }, [admin, getFormData, registerMember, updateStateModal]);
+  }, [admin, getFormData, registerMember, router, updateStateModal]);
 
   useEffect(() => {
     if (member) return updateStateMember(null);

@@ -26,6 +26,7 @@ const CreateConfirmation = () => {
   const { isLoading, fetchPost } = useFetch();
   const { admin, member, officiants, updateStateModal } = useData();
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [recordId, setRecordId] = useState<string | null>(null);
 
   const today = new Date();
@@ -95,7 +96,16 @@ const CreateConfirmation = () => {
   }, [formValues, member]);
 
   const createConfirmation = useCallback(async () => {
-    if (!admin) return;
+    if (!admin) {
+      return updateStateModal({
+        isOpen: true,
+        isError: true,
+        content: <p>Admin access is required.</p>,
+        onConfirm: () => router.push('/'),
+      });
+    }
+
+    setIsSubmitting(true);
 
     const updatedFormValues = getFormData();
 
@@ -107,16 +117,35 @@ const CreateConfirmation = () => {
       }
     );
 
-    if (confirmation) setRecordId(confirmation.recordId);
-  }, [admin, fetchPost, getFormData]);
+    if (confirmation) {
+      setRecordId(confirmation.recordId);
+    } else {
+      updateStateModal({
+        isOpen: true,
+        isError: true,
+        content: (
+          <p>Failed to create Confirmation record. Please try again later.</p>
+        ),
+        onConfirm: () => router.push('/create'),
+      });
+    }
+  }, [admin, fetchPost, getFormData, router, updateStateModal]);
 
   const confirmConfirmationCreation = useCallback(async () => {
-    if (!admin) return;
+    if (!admin) {
+      return updateStateModal({
+        isOpen: true,
+        isError: true,
+        content: <p>Admin access is required.</p>,
+        onConfirm: () => router.push('/'),
+      });
+    }
 
     const updatedFormValues = getFormData();
 
     updateStateModal({
       isOpen: true,
+      isError: false,
       content: (
         <MemberRecordConfirmation
           type={RecordType.Confirmation}
@@ -137,6 +166,7 @@ const CreateConfirmation = () => {
     formValues.officiantId,
     member,
     officiants,
+    router,
     updateStateModal,
   ]);
 
@@ -145,16 +175,16 @@ const CreateConfirmation = () => {
     if (recordId) router.push(`/members/${member.memberId}`);
   }, [recordId, member, router]);
 
-  if (!member || recordId || isLoading) return <div>Loading...</div>;
+  if (!member || recordId || isLoading || isSubmitting) {
+    return <div>Loading...</div>;
+  }
+
   if (officiants.length === 0) return <div>Error: No Officiants Found.</div>;
 
   return (
     <div className={styles.createConfirmation}>
       <h1>Add Confirmation</h1>
-      <p>
-        For Member: {member.lastName}, {member.firstName} {member.middleName}{' '}
-        {member.suffix}
-      </p>
+      <p>For Member: {formatMemberName(member)}</p>
       <div className={styles.form}>
         <div className={styles.formGroup}>
           <label>Officiant *</label>
@@ -210,7 +240,7 @@ const CreateConfirmation = () => {
       </div>
       <button
         onClick={confirmConfirmationCreation}
-        disabled={!isValid() || isLoading}>
+        disabled={!isValid() || isLoading || isSubmitting}>
         Submit
       </button>
     </div>
