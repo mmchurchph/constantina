@@ -1,15 +1,17 @@
-// utils/withAdminCheck.tsx
 'use client';
 
-import { useData } from '@/hooks';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ComponentType, FC } from 'react';
+
+import { useData } from '@/hooks';
 
 export const withAdminCheck = <P extends object>(
   WrappedComponent: ComponentType<P>
 ): FC<P> => {
   const ProtectedComponent: FC<P> = props => {
+    const router = useRouter();
+
     const { admin, updateStateAdmin } = useData();
 
     const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
@@ -24,15 +26,19 @@ export const withAdminCheck = <P extends object>(
       const savedAdmin = sessionStorage.getItem('constantina-admin');
 
       if (!savedAdmin) {
-        redirect('/');
+        return router.push('/');
       } else {
         updateStateAdmin(admin);
         setIsAuthorized(true);
       }
-    }, [admin, isInitialized, updateStateAdmin]);
+    }, [admin, isInitialized, router, updateStateAdmin]);
 
     if (!isInitialized) return <div>Loading... </div>;
-    if (!isAuthorized) return redirect('/');
+
+    if (!isAuthorized) {
+      router.push('/');
+      return <div>Loading... </div>;
+    }
 
     return <WrappedComponent {...props} />;
   };

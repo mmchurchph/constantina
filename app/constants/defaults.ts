@@ -5,6 +5,7 @@ export const INITIAL_STATE: AppState = {
   member: null,
   modal: {
     isOpen: false,
+    isError: false,
     content: null,
     onConfirm: null,
   },

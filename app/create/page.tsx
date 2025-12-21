@@ -1,6 +1,6 @@
 'use client';
 
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
 import { API_URLS } from '@/constants/api';
@@ -11,12 +11,11 @@ import { MemberDocument } from '@/types/member';
 import styles from './Create.module.scss';
 
 const Create = () => {
+  const router = useRouter();
+
   const { isLoading, fetchGet } = useFetch();
-
-  const [isRegistryChecked, setIsRegistryChecked] = useState<boolean>(false);
   const [registryNumber, setRegistryNumber] = useState<string | null>(null);
-
-  const [memberData, setMemberData] = useState<MemberDocument | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const updateRegistryNumber = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -27,23 +26,22 @@ const Create = () => {
   );
 
   const checkRegistry = useCallback(async () => {
+    setIsSubmitting(true);
+
     const member = await fetchGet<MemberDocument>(
       `${API_URLS.MEMBERS}/${registryNumber}?by=registry`
     );
 
-    setMemberData(member);
-    setIsRegistryChecked(true);
-  }, [fetchGet, registryNumber]);
+    if (member) return router.push(`/members/${member.memberId}`);
+    router.push(`/create/member/${registryNumber}`);
+  }, [fetchGet, registryNumber, router]);
 
-  if (isRegistryChecked) {
-    if (!memberData) return redirect(`/create/member/${registryNumber}`);
-    return redirect(`/members/${memberData.memberId}`);
-  }
+  if (isLoading || isSubmitting) return <div>Loading...</div>;
 
   return (
     <div className={styles.create}>
       <h1>Enter Registry Number:</h1>
-      <p>Please make sure you use the proper format: YYYY-XXXXX</p>
+      <p>Please make sure you use the proper format: XXXX-XXXXX</p>
       <input
         type="text"
         onChange={updateRegistryNumber}
@@ -51,7 +49,9 @@ const Create = () => {
       />
       <button
         onClick={checkRegistry}
-        disabled={!registryNumber || registryNumber === '' || isLoading}>
+        disabled={
+          !registryNumber || registryNumber === '' || isLoading || isSubmitting
+        }>
         Submit
       </button>
     </div>

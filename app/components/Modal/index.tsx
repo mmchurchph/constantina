@@ -1,4 +1,6 @@
+import { INITIAL_STATE } from '@/constants/defaults';
 import { useData } from '@/hooks';
+
 import styles from './Modal.module.scss';
 
 export const Modal = () => {
@@ -9,20 +11,20 @@ export const Modal = () => {
       <div className={styles.content}>
         <div>{modal.content}</div>
         <div className={styles.buttonContainer}>
-          <button
-            className={styles.close}
-            onClick={() =>
-              updateStateModal({ isOpen: false, onConfirm: null })
-            }>
-            Cancel
-          </button>
+          {!modal.isError && (
+            <button
+              className={styles.close}
+              onClick={() => updateStateModal(INITIAL_STATE.modal)}>
+              Cancel
+            </button>
+          )}
           <button
             className={styles.confirm}
             onClick={() => {
               if (modal.onConfirm) modal.onConfirm();
-              updateStateModal({ isOpen: false, onConfirm: null });
+              updateStateModal(INITIAL_STATE.modal);
             }}>
-            Confirm
+            {modal.isError ? 'Close' : 'Confirm'}
           </button>
         </div>
       </div>
