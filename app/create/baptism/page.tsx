@@ -7,6 +7,7 @@ import { DateSelect } from '@/components/DateSelect';
 import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 
+import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { RecordType } from '@/enums/records';
 import { useFetch, useData } from '@/hooks';
@@ -173,7 +174,7 @@ const CreateBaptism = () => {
   }, [recordId, member, router]);
 
   if (!member || recordId || isLoading || isSubmitting) {
-    return <div>Loading...</div>;
+    return <Loading />;
   }
 
   if (officiants.length === 0) return <div>Error: No Officiants Found.</div>;

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ComponentType, FC } from 'react';
 
+import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { OfficiantDocument } from '@/types/officiant';
@@ -59,10 +60,10 @@ export const withAdminCheck = <P extends object>(
       updateStateOfficiants,
     ]);
 
-    if (!isInitialized) return <div>Loading... </div>;
+    if (!isInitialized) return <Loading />;
 
     if (!isAuthorized) {
-      return <div>Loading... </div>;
+      return <Loading />;
     }
 
     return <WrappedComponent {...props} />;

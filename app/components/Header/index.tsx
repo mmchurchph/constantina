@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { SignInButton, UserButton, useUser } from '@clerk/nextjs';
+
 import styles from './Header.module.scss';
 
 export const Header = () => {
-  const { isLoaded, user } = useUser();
-
-  if (!isLoaded) return <div>Loading...</div>;
+  const { user } = useUser();
 
   const email = user?.primaryEmailAddress?.emailAddress;
 

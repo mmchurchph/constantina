@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
+import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { withAdminCheck } from '@/lib/helpers';
 import { useFetch } from '@/hooks';
@@ -36,7 +37,7 @@ const Create = () => {
     router.push(`/create/member/${registryNumber}`);
   }, [fetchGet, registryNumber, router]);
 
-  if (isLoading || isSubmitting) return <div>Loading...</div>;
+  if (isLoading || isSubmitting) return <Loading />;
 
   return (
     <div className={styles.create}>

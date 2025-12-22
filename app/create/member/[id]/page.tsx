@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import { DateSelect } from '@/components/DateSelect';
+import { Loading } from '@/components/Loading';
 import { MemberFormConfirmation } from '@/components/MemberFormConfirmation';
 import { SexSelect } from '@/components/SexSelect';
 import { SuffixSelect } from '@/components/SuffixSelect';
@@ -156,10 +157,10 @@ const CreateMember = () => {
     }
   }, [member, registryNumber, router, updateStateMember]);
 
-  if (isLoading || isSubmitting) return <div>Loading...</div>;
+  if (isLoading || isSubmitting) return <Loading />;
 
   if (!registerMember || !/^\d{4}-\d{5}$/.test(registryNumber)) {
-    return <div>Loading...</div>;
+    return <Loading />;
   }
 
   return (
