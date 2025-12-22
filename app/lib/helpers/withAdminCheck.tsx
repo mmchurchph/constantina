@@ -26,7 +26,8 @@ export const withAdminCheck = <P extends object>(
       const savedAdmin = sessionStorage.getItem('constantina-admin');
 
       if (!savedAdmin) {
-        return router.push('/');
+        router.push('/');
+        return;
       } else {
         updateStateAdmin(admin);
         setIsAuthorized(true);
@@ -36,7 +37,6 @@ export const withAdminCheck = <P extends object>(
     if (!isInitialized) return <div>Loading... </div>;
 
     if (!isAuthorized) {
-      router.push('/');
       return <div>Loading... </div>;
     }
 

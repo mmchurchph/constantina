@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import html2pdf from 'html2pdf.js';
 import { RefObject, useRef } from 'react';
 
 import { Certificate } from '@/components/Certificate';
-import { formatDate } from '@/lib/helpers';
+import { formatDate, formatOfficiantName } from '@/lib/helpers';
 import { RecordProps } from '@/types/records';
 
 import styles from './Record.module.scss';
@@ -14,6 +13,8 @@ export const Record = ({ type, member, record, officiant }: RecordProps) => {
 
   const download = async (printRef: RefObject<HTMLDivElement | null>) => {
     if (!printRef.current) return;
+
+    const html2pdf = (await import('html2pdf.js')).default;
 
     html2pdf()
       .set({
@@ -32,23 +33,14 @@ export const Record = ({ type, member, record, officiant }: RecordProps) => {
       .save();
   };
 
-  let recordDate = null;
-  let officiantName = null;
-
-  if (record) recordDate = formatDate(record.recordDate, true);
-
-  if (officiant) {
-    officiantName = `${officiant.lastName}, ${officiant.firstName} ${officiant.middleName}`;
-  }
-
   return (
     <section className={styles.record}>
       <h3>{type.toUpperCase()}</h3>
       {record && (
         <div>
           <p className={styles.id}>Record ID: {record.recordId}</p>
-          {officiant && <p>Officiant: {officiantName}</p>}
-          {recordDate && <p>Record Date: {recordDate}</p>}
+          {officiant && <p>Officiant: {formatOfficiantName(officiant)}</p>}
+          {<p>Record Date: {formatDate(record.recordDate, true)}</p>}
           <p>
             Record Book {record.recordBook ?? 'n/a'} • Book Page{' '}
             {record.recordBookPage ?? 'n/a'} • Page Line{' '}

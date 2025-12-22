@@ -40,9 +40,9 @@ const Member = () => {
         `${API_URLS.MEMBERS}/${id}`
       );
 
-      updateStateMember(memberData);
-
       if (!memberData) return router.push('/');
+
+      updateStateMember(memberData);
 
       const baptism = await fetchGet<BaptismDocument>(
         `${API_URLS.RECORDS}/baptism/${memberData.memberId}`
