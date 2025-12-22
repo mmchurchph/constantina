@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+
+import { Loading } from '@/components/Loading';
 import { withAdminCheck } from '@/lib/helpers';
 
 const CreateMemberNoId = () => {
@@ -11,7 +13,7 @@ const CreateMemberNoId = () => {
     router.push('/create');
   }, [router]);
 
-  return <div>Loading...</div>;
+  return <Loading />;
 };
 
 export default withAdminCheck(CreateMemberNoId);

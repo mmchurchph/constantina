@@ -3,12 +3,16 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { Loading } from '@/components/Loading';
 import { Record } from '@/components/Record';
+
 import { API_URLS } from '@/constants/api';
 import { MemberStatus } from '@/enums/member';
 import { RecordType } from '@/enums/records';
+
 import { useFetch, useData } from '@/hooks';
 import { formatDate, formatMemberName, withAdminCheck } from '@/lib/helpers';
+
 import { MemberDocument } from '@/types/member';
 import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
@@ -60,7 +64,7 @@ const Member = () => {
     verifyMember();
   }, [fetchGet, id, isMemberVerified, member, router, updateStateMember]);
 
-  if (!member || !isMemberVerified || isLoading) return <div>Loading...</div>;
+  if (!member || !isMemberVerified || isLoading) return <Loading />;
 
   const baptismOfficiant = baptism
     ? officiants.find(

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import { DateSelect } from '@/components/DateSelect';
+import { Loading } from '@/components/Loading';
 import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 
@@ -176,7 +177,7 @@ const CreateConfirmation = () => {
   }, [recordId, member, router]);
 
   if (!member || recordId || isLoading || isSubmitting) {
-    return <div>Loading...</div>;
+    return <Loading />;
   }
 
   if (officiants.length === 0) return <div>Error: No Officiants Found.</div>;

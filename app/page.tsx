@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
+import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { useFetch, useData } from '@/hooks';
 import { AdminDocument } from '@/types/admin';
@@ -52,7 +53,7 @@ const Home = () => {
     description = 'Code Invalid. Please try again:';
   }
 
-  if (!isInitialized) return <div>Loading...</div>;
+  if (!isInitialized) return <Loading />;
 
   return (
     <div className={styles.launchpad}>
