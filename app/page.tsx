@@ -6,7 +6,6 @@ import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import { API_URLS } from '@/constants/api';
 import { useFetch, useData } from '@/hooks';
 import { AdminDocument } from '@/types/admin';
-import { OfficiantDocument } from '@/types/officiant';
 
 import styles from '@/styles/page.module.scss';
 
@@ -15,8 +14,8 @@ const Home = () => {
   const [isAdminVerified, setIsAdminVerified] = useState<boolean>(false);
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
-  const { isLoading, fetchGetList, fetchPatch } = useFetch();
-  const { admin, updateStateAdmin, updateStateOfficiants } = useData();
+  const { isLoading, fetchPatch } = useFetch();
+  const { admin, updateStateAdmin } = useData();
 
   const updateCode = (evt: ChangeEvent<HTMLInputElement>) => {
     if (isAdminVerified) setIsAdminVerified(false);
@@ -45,23 +44,7 @@ const Home = () => {
         setIsAdminVerified(true);
       }
     }
-
-    const getOfficiantList = async () => {
-      const officiants = await fetchGetList<OfficiantDocument>(
-        API_URLS.OFFICIANTS
-      );
-
-      updateStateOfficiants(officiants);
-    };
-
-    getOfficiantList();
-  }, [
-    isAdminVerified,
-    isInitialized,
-    fetchGetList,
-    updateStateAdmin,
-    updateStateOfficiants,
-  ]);
+  }, [isAdminVerified, isInitialized, updateStateAdmin]);
 
   let description = 'Please enter your Admin code:';
 

@@ -4,7 +4,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ComponentType, FC } from 'react';
 
-import { useData } from '@/hooks';
+import { API_URLS } from '@/constants/api';
+import { useData, useFetch } from '@/hooks';
+import { OfficiantDocument } from '@/types/officiant';
 
 export const withAdminCheck = <P extends object>(
   WrappedComponent: ComponentType<P>
@@ -12,7 +14,10 @@ export const withAdminCheck = <P extends object>(
   const ProtectedComponent: FC<P> = props => {
     const router = useRouter();
 
-    const { admin, updateStateAdmin } = useData();
+    const { admin, officiants, updateStateAdmin, updateStateOfficiants } =
+      useData();
+
+    const { fetchGetList } = useFetch();
 
     const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
     const [isInitialized, setIsInitialized] = useState<boolean>(false);
@@ -26,17 +31,37 @@ export const withAdminCheck = <P extends object>(
       const savedAdmin = sessionStorage.getItem('constantina-admin');
 
       if (!savedAdmin) {
-        return router.push('/');
-      } else {
-        updateStateAdmin(admin);
-        setIsAuthorized(true);
+        router.push('/');
+        return;
       }
-    }, [admin, isInitialized, router, updateStateAdmin]);
+
+      updateStateAdmin(JSON.parse(savedAdmin));
+      setIsAuthorized(true);
+
+      const getOfficiantList = async () => {
+        const officiants = await fetchGetList<OfficiantDocument>(
+          API_URLS.OFFICIANTS
+        );
+
+        updateStateOfficiants(officiants);
+      };
+
+      if (!officiants || officiants.length === 0) {
+        getOfficiantList();
+      }
+    }, [
+      admin,
+      fetchGetList,
+      isInitialized,
+      officiants,
+      router,
+      updateStateAdmin,
+      updateStateOfficiants,
+    ]);
 
     if (!isInitialized) return <div>Loading... </div>;
 
     if (!isAuthorized) {
-      router.push('/');
       return <div>Loading... </div>;
     }
 

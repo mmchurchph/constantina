@@ -2,11 +2,16 @@ import { forwardRef } from 'react';
 
 import { CertificateHeader } from '@/components/CertificateHeader';
 import { MemberSex } from '@/enums/member';
-import { formatDate, formatFancyDate, formatMemberName } from '@/lib/helpers';
 import { CertificateProps } from '@/types/certificate';
 
+import {
+  formatDate,
+  formatFancyDate,
+  formatMemberName,
+  formatOfficiantName,
+} from '@/lib/helpers';
+
 import styles from './Certificate.module.scss';
-import { formatOfficiantName } from '@/lib/helpers/formatOfficiantName';
 
 export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
   ({ member, record, type, officiant, purpose }, ref) => {
