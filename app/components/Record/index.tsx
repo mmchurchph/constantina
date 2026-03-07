@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { RefObject, useRef } from 'react';
+import { RefObject, useRef, useState } from 'react';
 
 import { Certificate } from '@/components/Certificate';
 import { formatDate } from '@/lib/helpers';
@@ -16,6 +16,8 @@ export const Record = ({
 }: RecordProps) => {
   const recordRef = useRef<HTMLDivElement>(null);
   const recordExtRef = useRef<HTMLDivElement>(null);
+
+  const [purpose, setPurpose] = useState('');
 
   const download = async (printRef: RefObject<HTMLDivElement | null>) => {
     if (!printRef.current) return;
@@ -37,6 +39,8 @@ export const Record = ({
       })
       .from(printRef.current)
       .save();
+
+    setPurpose('');
   };
 
   return (
@@ -56,17 +60,26 @@ export const Record = ({
           <p>{record.godparents.filter(Boolean).join(', ')}</p>
           <div className={styles.actions}>
             <button className={styles.link} onClick={() => download(recordRef)}>
-              Standard Certificate PDF
+              Download Standard PDF
             </button>
+            <Link className={styles.link} href={`/edit/${type.toLowerCase()}`}>
+              Edit {type}
+            </Link>
+          </div>
+          <div className={styles.actions}>
+            <input
+              type="text"
+              placeholder="Purpose (e.g. Travel)"
+              onChange={e => setPurpose(e.target.value)}
+              value={purpose}
+            />
             <button
               className={styles.link}
+              disabled={!purpose.trim()}
               onClick={() => download(recordExtRef)}>
-              Extended Certificate PDF
+              Download Extended PDF
             </button>
           </div>
-          <Link className={styles.link} href={`/edit/${type.toLowerCase()}`}>
-            Edit {type}
-          </Link>
           {officiant && (
             <div className={styles.hidden}>
               <Certificate
@@ -88,7 +101,7 @@ export const Record = ({
                 type={type}
                 officiant={officiant}
                 ref={recordExtRef}
-                purpose="Travel"
+                purpose={purpose}
               />
             </div>
           )}
