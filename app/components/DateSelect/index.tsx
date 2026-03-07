@@ -3,6 +3,7 @@ import styles from './DateSelect.module.scss';
 interface DateSelectProps {
   date: { month: number; day: number; year: number };
   setDate: (type: string, value: number) => void;
+  startYear?: number;
 }
 
 const months = [
@@ -20,17 +21,22 @@ const months = [
   'December',
 ];
 
-const startYear = 1955;
+const defaultYear = 1955;
 const currentYear = new Date().getFullYear();
-
-const years = Array.from(
-  { length: currentYear - startYear + 1 },
-  (_, i) => currentYear - i
-);
 
 const days = Array.from({ length: 31 }, (_, i) => i + 1);
 
-export const DateSelect = ({ date, setDate }: DateSelectProps) => {
+const getYears = (start: number, end: number) => {
+  return Array.from({ length: end - start + 1 }, (_, i) => end - i);
+};
+
+export const DateSelect = ({
+  date,
+  setDate,
+  startYear = defaultYear,
+}: DateSelectProps) => {
+  const years = getYears(startYear, currentYear);
+
   return (
     <div className={styles.date}>
       <select

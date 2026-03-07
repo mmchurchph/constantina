@@ -53,12 +53,12 @@ const CreateBaptism = () => {
         [type]: updatedValue !== '' ? updatedValue : undefined,
       }));
     },
-    []
+    [],
   );
 
   const updateGodparents = (
     index: number,
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const updatedGodparents = [...formValues.godparents!];
     updatedGodparents[index] = e.target.value.trim();
@@ -72,12 +72,12 @@ const CreateBaptism = () => {
       const updatedRecordDate = new Date(
         recordDate.year,
         recordDate.month - 1,
-        recordDate.day
+        recordDate.day,
       );
 
       setFormValues(prev => ({ ...prev, recordDate: updatedRecordDate }));
     },
-    [recordDate]
+    [recordDate],
   );
 
   const setOfficiantId = useCallback((officiantId: string) => {
@@ -112,7 +112,7 @@ const CreateBaptism = () => {
 
     const baptism = await fetchPost<BaptismDocument>(
       `${API_URLS.RECORDS}/baptism`,
-      { admin, payload: updatedFormValues }
+      { admin, payload: updatedFormValues },
     );
 
     if (baptism) {
@@ -151,7 +151,7 @@ const CreateBaptism = () => {
           memberName={formatMemberName(member!)}
           officiantName={formatOfficiantNameById(
             officiants,
-            formValues.officiantId!
+            formValues.officiantId!,
           )}
         />
       ),
@@ -194,7 +194,11 @@ const CreateBaptism = () => {
         </div>
         <div className={styles.formGroup}>
           <label>Baptism Date *</label>
-          <DateSelect date={recordDate} setDate={setBaptismDate} />
+          <DateSelect
+            date={recordDate}
+            setDate={setBaptismDate}
+            startYear={new Date(member.birthDate).getFullYear()}
+          />
         </div>
         <div className={styles.formGroup}>
           <label>Record Book No.</label>
