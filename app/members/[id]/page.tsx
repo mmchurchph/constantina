@@ -11,7 +11,12 @@ import { MemberStatus } from '@/enums/member';
 import { RecordType } from '@/enums/records';
 
 import { useFetch, useData } from '@/hooks';
-import { formatDate, formatMemberName, withAdminCheck } from '@/lib/helpers';
+import {
+  formatDate,
+  formatMemberName,
+  formatOfficiantNameById,
+  withAdminCheck,
+} from '@/lib/helpers';
 
 import { MemberDocument } from '@/types/member';
 import { BaptismDocument, ConfirmationDocument } from '@/types/records';
@@ -25,11 +30,11 @@ const Member = () => {
   const id = params.id as string;
 
   const { isLoading, fetchGet } = useFetch();
-  const { member, officiants, updateStateMember } = useData();
+  const { configs, member, officiants, updateStateMember } = useData();
 
   const [baptism, setBaptism] = useState<BaptismDocument | null>(null);
   const [confirmation, setConfirmation] = useState<ConfirmationDocument | null>(
-    null
+    null,
   );
 
   const [isMemberVerified, setIsMemberVerified] = useState<boolean>(false);
@@ -41,7 +46,7 @@ const Member = () => {
 
     const verifyMember = async () => {
       const memberData = await fetchGet<MemberDocument>(
-        `${API_URLS.MEMBERS}/${id}`
+        `${API_URLS.MEMBERS}/${id}`,
       );
 
       if (!memberData) return router.push('/');
@@ -49,13 +54,13 @@ const Member = () => {
       updateStateMember(memberData);
 
       const baptism = await fetchGet<BaptismDocument>(
-        `${API_URLS.RECORDS}/baptism/${memberData.memberId}`
+        `${API_URLS.RECORDS}/baptism/${memberData.memberId}`,
       );
 
       setBaptism(baptism);
 
       const confirmation = await fetchGet<ConfirmationDocument>(
-        `${API_URLS.RECORDS}/confirmation/${memberData.memberId}`
+        `${API_URLS.RECORDS}/confirmation/${memberData.memberId}`,
       );
 
       setConfirmation(confirmation);
@@ -67,16 +72,21 @@ const Member = () => {
   if (!member || !isMemberVerified || isLoading) return <Loading />;
 
   const baptismOfficiant = baptism
-    ? officiants.find(
-        officiant => officiant.officiantId === baptism.officiantId
-      ) ?? null
+    ? formatOfficiantNameById(officiants, baptism.officiantId)
     : null;
 
   const confirmationOfficiant = confirmation
-    ? officiants.find(
-        officiant => officiant.officiantId === confirmation.officiantId
-      ) ?? null
+    ? formatOfficiantNameById(officiants, confirmation.officiantId)
     : null;
+
+  const churchMinisterConfig = configs?.find(
+    config => config.key === 'church_minister',
+  );
+
+  const churchMinister = formatOfficiantNameById(
+    officiants,
+    churchMinisterConfig?.value || '',
+  );
 
   let memberStatus = MemberStatus.OK;
 
@@ -113,12 +123,14 @@ const Member = () => {
         <Record
           type={RecordType.Baptism}
           member={member}
+          minister={churchMinister}
           record={baptism}
           officiant={baptismOfficiant}
         />
         <Record
           type={RecordType.Confirmation}
           member={member}
+          minister={churchMinister}
           record={confirmation}
           officiant={confirmationOfficiant}
         />

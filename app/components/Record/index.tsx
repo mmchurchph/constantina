@@ -2,12 +2,18 @@ import Link from 'next/link';
 import { RefObject, useRef } from 'react';
 
 import { Certificate } from '@/components/Certificate';
-import { formatDate, formatOfficiantName } from '@/lib/helpers';
+import { formatDate } from '@/lib/helpers';
 import { RecordProps } from '@/types/records';
 
 import styles from './Record.module.scss';
 
-export const Record = ({ type, member, record, officiant }: RecordProps) => {
+export const Record = ({
+  member,
+  minister,
+  officiant,
+  record,
+  type,
+}: RecordProps) => {
   const recordRef = useRef<HTMLDivElement>(null);
   const recordExtRef = useRef<HTMLDivElement>(null);
 
@@ -39,7 +45,7 @@ export const Record = ({ type, member, record, officiant }: RecordProps) => {
       {record && (
         <div>
           <p className={styles.id}>Record ID: {record.recordId}</p>
-          {officiant && <p>Officiant: {formatOfficiantName(officiant)}</p>}
+          {officiant && <p>Officiant: {officiant}</p>}
           {<p>Record Date: {formatDate(record.recordDate, true)}</p>}
           <p>
             Record Book {record.recordBook ?? 'n/a'} • Book Page{' '}
@@ -65,6 +71,7 @@ export const Record = ({ type, member, record, officiant }: RecordProps) => {
             <div className={styles.hidden}>
               <Certificate
                 member={member}
+                minister={minister}
                 record={record}
                 type={type}
                 officiant={officiant}
@@ -76,6 +83,7 @@ export const Record = ({ type, member, record, officiant }: RecordProps) => {
             <div className={styles.hidden}>
               <Certificate
                 member={member}
+                minister={minister}
                 record={record}
                 type={type}
                 officiant={officiant}

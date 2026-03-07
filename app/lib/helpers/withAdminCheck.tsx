@@ -8,15 +8,22 @@ import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { OfficiantDocument } from '@/types/officiant';
+import { ConfigDocument } from '@/types/config';
 
 export const withAdminCheck = <P extends object>(
-  WrappedComponent: ComponentType<P>
+  WrappedComponent: ComponentType<P>,
 ): FC<P> => {
   const ProtectedComponent: FC<P> = props => {
     const router = useRouter();
 
-    const { admin, officiants, updateStateAdmin, updateStateOfficiants } =
-      useData();
+    const {
+      admin,
+      configs,
+      officiants,
+      updateStateAdmin,
+      updateStateConfigs,
+      updateStateOfficiants,
+    } = useData();
 
     const { fetchGetList } = useFetch();
 
@@ -39,12 +46,21 @@ export const withAdminCheck = <P extends object>(
       updateStateAdmin(JSON.parse(savedAdmin));
       setIsAuthorized(true);
 
+      const getConfigList = async () => {
+        const configList = await fetchGetList<ConfigDocument>(API_URLS.CONFIGS);
+        updateStateConfigs(configList);
+      };
+
+      if (!configs || configs.length === 0) {
+        getConfigList();
+      }
+
       const getOfficiantList = async () => {
-        const officiants = await fetchGetList<OfficiantDocument>(
-          API_URLS.OFFICIANTS
+        const officiantList = await fetchGetList<OfficiantDocument>(
+          API_URLS.OFFICIANTS,
         );
 
-        updateStateOfficiants(officiants);
+        updateStateOfficiants(officiantList);
       };
 
       if (!officiants || officiants.length === 0) {
@@ -52,11 +68,13 @@ export const withAdminCheck = <P extends object>(
       }
     }, [
       admin,
+      configs,
       fetchGetList,
       isInitialized,
       officiants,
       router,
       updateStateAdmin,
+      updateStateConfigs,
       updateStateOfficiants,
     ]);
 

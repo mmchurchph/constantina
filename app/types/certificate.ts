@@ -1,12 +1,12 @@
 import { RecordType } from '@/enums/records';
 import { MemberDocument } from '@/types/member';
-import { OfficiantDocument } from '@/types/officiant';
 import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
 export interface CertificateProps {
   member: MemberDocument;
+  minister: string;
   record: BaptismDocument | ConfirmationDocument;
   type: RecordType;
-  officiant: OfficiantDocument;
+  officiant: string;
   purpose?: string;
 }

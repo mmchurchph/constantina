@@ -4,17 +4,12 @@ import { CertificateHeader } from '@/components/CertificateHeader';
 import { MemberSex } from '@/enums/member';
 import { CertificateProps } from '@/types/certificate';
 
-import {
-  formatDate,
-  formatFancyDate,
-  formatMemberName,
-  formatOfficiantName,
-} from '@/lib/helpers';
+import { formatDate, formatFancyDate, formatMemberName } from '@/lib/helpers';
 
 import styles from './Certificate.module.scss';
 
 export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
-  ({ member, record, type, officiant, purpose }, ref) => {
+  ({ member, minister, record, type, officiant, purpose }, ref) => {
     return (
       <div className={styles.print} ref={ref}>
         <CertificateHeader />
@@ -48,8 +43,7 @@ export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
             {formatFancyDate(record.recordDate)}
           </p>
           <p>
-            <span className={styles.italic}>by</span> Pastor{' '}
-            {formatOfficiantName(officiant)}
+            <span className={styles.italic}>by</span> Pastor {officiant}
           </p>
         </div>
         <p>
@@ -60,10 +54,12 @@ export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
           <div className={styles.purpose}>
             <div className={styles.details}>
               <p>As recorded in {type} Records</p>
-              <p>
-                Record Book {record.recordBook}, Page {record.recordBookPage},
-                Line {record.recordBookLine}
-              </p>
+              {record.recordBook && (
+                <p>
+                  Record Book {record.recordBook}, Page {record.recordBookPage},
+                  Line {record.recordBookLine}
+                </p>
+              )}
               <p>Record ID: {record.recordId}</p>
             </div>
             <div className={styles.issued}>
@@ -75,13 +71,13 @@ export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
         <div className={styles.seal}>
           <p>Dry Seal of the Church</p>
           <div>
-            <p>Pastor Norberto C. Solano</p>
+            <p>Pastor {minister}</p>
             <p>Church Minister</p>
           </div>
         </div>
       </div>
     );
-  }
+  },
 );
 
 Certificate.displayName = 'Certificate';

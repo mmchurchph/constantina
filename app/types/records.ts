@@ -2,7 +2,6 @@ import { Document } from 'mongoose';
 
 import { RecordStatus, RecordType } from '@/enums/records';
 import { MemberDocument } from '@/types/member';
-import { OfficiantDocument } from '@/types/officiant';
 
 interface RecordDocument extends Document {
   recordId: string;
@@ -29,6 +28,7 @@ export interface ConfirmationDocument extends RecordDocument {
 export interface RecordProps {
   type: RecordType;
   member: MemberDocument;
+  minister: string;
   record: BaptismDocument | ConfirmationDocument | null;
-  officiant: OfficiantDocument | null;
+  officiant: string | null;
 }
