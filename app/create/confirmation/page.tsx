@@ -53,12 +53,12 @@ const CreateConfirmation = () => {
         [type]: updatedValue !== '' ? updatedValue : undefined,
       }));
     },
-    []
+    [],
   );
 
   const updateGodparents = (
     index: number,
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const updatedGodparents = [...formValues.godparents!];
     updatedGodparents[index] = e.target.value.trim();
@@ -72,12 +72,12 @@ const CreateConfirmation = () => {
       const updatedRecordDate = new Date(
         recordDate.year,
         recordDate.month - 1,
-        recordDate.day
+        recordDate.day,
       );
 
       setFormValues(prev => ({ ...prev, recordDate: updatedRecordDate }));
     },
-    [recordDate]
+    [recordDate],
   );
 
   const setOfficiantId = useCallback((officiantId: string) => {
@@ -115,7 +115,7 @@ const CreateConfirmation = () => {
       {
         admin,
         payload: updatedFormValues,
-      }
+      },
     );
 
     if (confirmation) {
@@ -154,7 +154,7 @@ const CreateConfirmation = () => {
           memberName={formatMemberName(member!)}
           officiantName={formatOfficiantNameById(
             officiants,
-            formValues.officiantId!
+            formValues.officiantId!,
           )}
         />
       ),
@@ -197,7 +197,11 @@ const CreateConfirmation = () => {
         </div>
         <div className={styles.formGroup}>
           <label>Confirmation Date *</label>
-          <DateSelect date={recordDate} setDate={setConfirmationDate} />
+          <DateSelect
+            date={recordDate}
+            setDate={setConfirmationDate}
+            startYear={new Date(member.birthDate).getFullYear()}
+          />
         </div>
         <div className={styles.formGroup}>
           <label>Record Book No.</label>
