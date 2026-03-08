@@ -24,7 +24,7 @@ export const useData = () => {
   );
 
   const updateStateConfigs = useCallback(
-    (configs: ConfigDocument[] | null) => {
+    (configs: ConfigDocument[]) => {
       dispatch({ type: 'SET_CONFIGS', payload: configs });
     },
     [dispatch],
