@@ -1,6 +1,6 @@
 {
   "name": "constantina",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "author": {
     "email": "nesceal@delizo.us",
@@ -13,22 +13,22 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@clerk/nextjs": "^6.28.1",
-    "html2pdf.js": "^0.10.3",
-    "mongoose": "^8.17.0",
-    "next": "^15.4.5",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "uuid": "^11.1.0"
+    "@clerk/nextjs": "^7.0.1",
+    "html2pdf.js": "^0.14.0",
+    "mongoose": "^9.2.4",
+    "next": "^16.1.6",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "uuid": "^13.0.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.1",
-    "@types/node": "^24.1.0",
-    "@types/react": "^19.1.9",
-    "@types/react-dom": "^19.1.7",
-    "eslint": "^9.32.0",
-    "eslint-config-next": "^15.4.5",
-    "sass": "^1.89.2",
-    "typescript": "^5.8.3"
+    "@eslint/eslintrc": "^3.3.5",
+    "@types/node": "^25.3.5",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^10.0.3",
+    "eslint-config-next": "^16.1.6",
+    "sass": "^1.97.3",
+    "typescript": "^5.9.3"
   }
 }
