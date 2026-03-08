@@ -7,7 +7,7 @@ import { OfficiantDocument } from '@/types/officiant';
  * @returns The Officiant document or NULL
  */
 export const getOfficiant = async (
-  id: string
+  id: string,
 ): Promise<OfficiantDocument | null> => {
   return await OfficiantModel.findOne({ officiantId: id });
 };
@@ -15,7 +15,7 @@ export const getOfficiant = async (
 /**
  * getOfficiants
  * This fetches the list of active officiants
- * @returns The Officiant documents or NULL
+ * @returns An array of Officiant documents
  */
 export const getOfficiants = async (): Promise<OfficiantDocument[]> => {
   return await OfficiantModel.find({ isActive: true });

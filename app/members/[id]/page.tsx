@@ -79,7 +79,7 @@ const Member = () => {
     ? formatOfficiantNameById(officiants, confirmation.officiantId)
     : null;
 
-  const churchMinisterConfig = configs?.find(
+  const churchMinisterConfig = configs.find(
     config => config.key === 'church_minister',
   );
 

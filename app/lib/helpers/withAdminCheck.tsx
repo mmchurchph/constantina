@@ -51,10 +51,6 @@ export const withAdminCheck = <P extends object>(
         updateStateConfigs(configList);
       };
 
-      if (!configs || configs.length === 0) {
-        getConfigList();
-      }
-
       const getOfficiantList = async () => {
         const officiantList = await fetchGetList<OfficiantDocument>(
           API_URLS.OFFICIANTS,
@@ -63,9 +59,8 @@ export const withAdminCheck = <P extends object>(
         updateStateOfficiants(officiantList);
       };
 
-      if (!officiants || officiants.length === 0) {
-        getOfficiantList();
-      }
+      if (configs.length === 0) getConfigList();
+      if (officiants.length === 0) getOfficiantList();
     }, [
       admin,
       configs,
@@ -78,11 +73,7 @@ export const withAdminCheck = <P extends object>(
       updateStateOfficiants,
     ]);
 
-    if (!isInitialized) return <Loading />;
-
-    if (!isAuthorized) {
-      return <Loading />;
-    }
+    if (!isInitialized || !isAuthorized) return <Loading />;
 
     return <WrappedComponent {...props} />;
   };

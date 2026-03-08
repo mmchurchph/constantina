@@ -13,7 +13,7 @@ export type AppAction =
 
 export interface AppState {
   admin: AdminDocument | null;
-  configs: ConfigDocument[] | null;
+  configs: ConfigDocument[];
   member: MemberDocument | null;
   modal: Partial<ModalState>;
   officiants: OfficiantDocument[];
