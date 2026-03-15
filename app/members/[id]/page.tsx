@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -104,7 +105,14 @@ const Member = () => {
           <p>Member Status: {memberStatus}</p>
         </section>
         <section>
-          <h2>Personal Information</h2>
+          <div className={styles.infoHeader}>
+            <h2>Personal Information</h2>
+            <Link
+              className={styles.link}
+              href={`/edit/member/${member.memberId}`}>
+              Edit
+            </Link>
+          </div>
           <div className={styles.info}>
             <div>
               <p>Sex: {member.sex}</p>
