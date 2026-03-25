@@ -70,3 +70,16 @@ export const getBaptisms = async (
     pages: Math.ceil(total / limit),
   };
 };
+
+export const updateBaptism = async (
+  memberId: string,
+  payload: Partial<BaptismDocument>
+): Promise<BaptismDocument | null> => {
+  const now = new Date();
+
+  return await BaptismModel.findOneAndUpdate(
+    { memberId },
+    { ...payload, updatedAt: now },
+    { new: true }
+  );
+};

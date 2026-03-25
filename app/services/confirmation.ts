@@ -70,3 +70,16 @@ export const getConfirmations = async (
     pages: Math.ceil(total / limit),
   };
 };
+
+export const updateConfirmation = async (
+  memberId: string,
+  payload: Partial<ConfirmationDocument>
+): Promise<ConfirmationDocument | null> => {
+  const now = new Date();
+
+  return await ConfirmationModel.findOneAndUpdate(
+    { memberId },
+    { ...payload, updatedAt: now },
+    { new: true }
+  );
+};
