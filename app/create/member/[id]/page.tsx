@@ -50,7 +50,7 @@ const CreateMember = () => {
         [type]: updatedValue !== '' ? updatedValue : undefined,
       }));
     },
-    []
+    [],
   );
 
   const setBirthDate = useCallback(
@@ -60,12 +60,12 @@ const CreateMember = () => {
       const updatedBirthDate = new Date(
         birthday.year,
         birthday.month - 1,
-        birthday.day
+        birthday.day,
       );
 
       setFormValues(prev => ({ ...prev, birthDate: updatedBirthDate }));
     },
-    [birthday]
+    [birthday],
   );
 
   const setSex = useCallback((sex: MemberSex) => {
@@ -119,6 +119,8 @@ const CreateMember = () => {
         content: <div>Failed to register member. Please try again later.</div>,
         onConfirm: () => router.push('/create'),
       });
+
+      setIsSubmitting(false);
     }
   }, [
     admin,

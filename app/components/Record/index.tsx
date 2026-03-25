@@ -45,31 +45,39 @@ export const Record = ({
 
   return (
     <section className={styles.record}>
-      <h3>{type.toUpperCase()}</h3>
+      <div className={styles.header}>
+        <h3>{type.toUpperCase()}</h3>
+        {record && (
+          <Link
+            className={styles.editLink}
+            href={`/edit/${type.toLowerCase()}/${record.recordId}`}>
+            Edit
+          </Link>
+        )}
+      </div>
       {record && (
         <div>
           <p className={styles.id}>Record ID: {record.recordId}</p>
           {officiant && <p>Officiant: {officiant}</p>}
-          {<p>Record Date: {formatDate(record.recordDate, true)}</p>}
-          <p>
+          {<p>Date: {formatDate(record.recordDate, true)}</p>}
+          <p className={styles.bookInfo}>
             Record Book {record.recordBook ?? 'n/a'} • Book Page{' '}
             {record.recordBookPage ?? 'n/a'} • Page Line{' '}
             {record.recordBookLine ?? 'n/a'}
           </p>
           <p className={styles.godparents}>Godparents:</p>
-          <p>{record.godparents.filter(Boolean).join(', ')}</p>
+          <p className={styles.godparentList}>
+            {record.godparents.filter(Boolean).join(', ')}
+          </p>
           <div className={styles.actions}>
             <button className={styles.link} onClick={() => download(recordRef)}>
-              Download Standard PDF
+              Download Standard
             </button>
-            <Link className={styles.link} href={`/edit/${type.toLowerCase()}`}>
-              Edit {type}
-            </Link>
           </div>
           <div className={styles.actions}>
             <input
               type="text"
-              placeholder="Purpose (e.g. Travel)"
+              placeholder="Enter Purpose (e.g. Travel)"
               onChange={e => setPurpose(e.target.value)}
               value={purpose}
             />
@@ -77,7 +85,7 @@ export const Record = ({
               className={styles.link}
               disabled={!purpose.trim()}
               onClick={() => download(recordExtRef)}>
-              Download Extended PDF
+              Download Extended
             </button>
           </div>
           {officiant && (

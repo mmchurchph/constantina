@@ -1,25 +1,50 @@
+.header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
 .id {
   font-size: 12px;
   margin-bottom: 11px;
+}
+
+.bookInfo {
+  font-size: 14px;
+  margin-top: 7px;
 }
 
 .godparents {
   margin-top: 11px;
 }
 
+.godparentList {
+  font-size: 14px;
+}
+
 .actions {
   margin: 17px 0;
 
   input {
+    font-size: 14px;
     margin-right: 11px;
-    width: 232px;
+    width: 320px;
   }
+}
+
+.editLink {
+  border: solid 1px var(--white);
+  border-radius: 5px;
+  display: inline-block;
+  font-size: 14px;
+  padding: 0 7px;
 }
 
 .link {
   border: solid 1px var(--white);
   border-radius: 5px;
   display: inline-block;
+  font-size: 14px;
   margin-right: 11px;
   padding: 7px 17px;
 
