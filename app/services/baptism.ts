@@ -11,7 +11,7 @@ import { BaptismDocument } from '@/types/records';
  * @returns The created Baptism document
  */
 export const createBaptism = async (
-  payload: Partial<BaptismDocument>
+  payload: Partial<BaptismDocument>,
 ): Promise<BaptismDocument> => {
   const now = new Date();
 
@@ -33,9 +33,15 @@ export const createBaptism = async (
  * @returns The Baptism document or NULL
  */
 export const getBaptism = async (
-  memberId: string
+  memberId: string,
 ): Promise<BaptismDocument | null> => {
   return await BaptismModel.findOne({ memberId });
+};
+
+export const getBaptismByRecordId = async (
+  recordId: string,
+): Promise<BaptismDocument | null> => {
+  return await BaptismModel.findOne({ recordId });
 };
 
 /**
@@ -47,7 +53,7 @@ export const getBaptism = async (
  */
 export const getBaptisms = async (
   page: number = 1,
-  limit: number = 100
+  limit: number = 100,
 ): Promise<{
   data: BaptismDocument[];
   total: number;
@@ -73,13 +79,26 @@ export const getBaptisms = async (
 
 export const updateBaptism = async (
   memberId: string,
-  payload: Partial<BaptismDocument>
+  payload: Partial<BaptismDocument>,
 ): Promise<BaptismDocument | null> => {
   const now = new Date();
 
   return await BaptismModel.findOneAndUpdate(
     { memberId },
     { ...payload, updatedAt: now },
-    { new: true }
+    { new: true },
+  );
+};
+
+export const updateBaptismByRecordId = async (
+  recordId: string,
+  payload: Partial<BaptismDocument>,
+): Promise<BaptismDocument | null> => {
+  const now = new Date();
+
+  return await BaptismModel.findOneAndUpdate(
+    { recordId },
+    { ...payload, updatedAt: now },
+    { new: true },
   );
 };

@@ -11,7 +11,7 @@ import { ConfirmationDocument } from '@/types/records';
  * @returns The created Confirmation document
  */
 export const createConfirmation = async (
-  payload: Partial<ConfirmationDocument>
+  payload: Partial<ConfirmationDocument>,
 ): Promise<ConfirmationDocument> => {
   const now = new Date();
 
@@ -33,9 +33,15 @@ export const createConfirmation = async (
  * @returns The Confirmation document or NULL
  */
 export const getConfirmation = async (
-  memberId: string
+  memberId: string,
 ): Promise<ConfirmationDocument | null> => {
   return await ConfirmationModel.findOne({ memberId });
+};
+
+export const getConfirmationByRecordId = async (
+  recordId: string,
+): Promise<ConfirmationDocument | null> => {
+  return await ConfirmationModel.findOne({ recordId });
 };
 
 /**
@@ -47,7 +53,7 @@ export const getConfirmation = async (
  */
 export const getConfirmations = async (
   page: number = 1,
-  limit: number = 100
+  limit: number = 100,
 ): Promise<{
   data: ConfirmationDocument[];
   total: number;
@@ -73,13 +79,26 @@ export const getConfirmations = async (
 
 export const updateConfirmation = async (
   memberId: string,
-  payload: Partial<ConfirmationDocument>
+  payload: Partial<ConfirmationDocument>,
 ): Promise<ConfirmationDocument | null> => {
   const now = new Date();
 
   return await ConfirmationModel.findOneAndUpdate(
     { memberId },
     { ...payload, updatedAt: now },
-    { new: true }
+    { new: true },
+  );
+};
+
+export const updateConfirmationByRecordId = async (
+  recordId: string,
+  payload: Partial<ConfirmationDocument>,
+): Promise<ConfirmationDocument | null> => {
+  const now = new Date();
+
+  return await ConfirmationModel.findOneAndUpdate(
+    { recordId },
+    { ...payload, updatedAt: now },
+    { new: true },
   );
 };

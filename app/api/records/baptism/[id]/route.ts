@@ -2,18 +2,32 @@ import { NextResponse } from 'next/server';
 
 import { connectDatabase } from '@/lib/database';
 import { withApiAuth } from '@/lib/server';
-import { getBaptism, updateBaptism } from '@/services/baptism';
+import {
+  getBaptism,
+  getBaptismByRecordId,
+  updateBaptismByRecordId,
+} from '@/services/baptism';
 
 /**
  * GET /api/records/baptism/:id
+ * Query params: ?by=memberId (default: recordId)
  */
 export const GET = withApiAuth(
-  async (_request: Request, context: { params: Promise<{ id: string }> }) => {
+  async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
 
     try {
       await connectDatabase();
-      const baptism = await getBaptism(id);
+
+      const { searchParams } = new URL(request.url);
+      const by = searchParams.get('by');
+
+      let baptism;
+      if (by === 'memberId') {
+        baptism = await getBaptism(id);
+      } else {
+        baptism = await getBaptismByRecordId(id);
+      }
 
       return NextResponse.json(baptism);
     } catch (error) {
@@ -33,7 +47,7 @@ export const PATCH = withApiAuth(
       await connectDatabase();
 
       const payload = await request.json();
-      const updated = await updateBaptism(id, payload);
+      const updated = await updateBaptismByRecordId(id, payload);
 
       if (updated) return NextResponse.json(updated);
 
