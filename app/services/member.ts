@@ -64,3 +64,20 @@ export const getMembersByName = async (
     ...(lastName && { lastName }),
   });
 };
+
+/**
+ * updateMember
+ * Updates a Member document by memberId
+ */
+export const updateMember = async (
+  memberId: string,
+  payload: Partial<MemberDocument>
+): Promise<MemberDocument | null> => {
+  const now = new Date();
+
+  return await MemberModel.findOneAndUpdate(
+    { memberId },
+    { ...payload, updatedAt: now },
+    { new: true }
+  );
+};
