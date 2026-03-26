@@ -193,7 +193,7 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="First Name"
-            value={formValues.firstName}
+            value={formValues.firstName || ''}
             onChange={e => {
               updateFormValues('firstName', e);
             }}
@@ -204,7 +204,7 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="Middle Name"
-            value={formValues.middleName}
+            value={formValues.middleName || ''}
             onChange={e => {
               updateFormValues('middleName', e);
             }}
@@ -215,7 +215,7 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="Last Name"
-            value={formValues.lastName}
+            value={formValues.lastName || ''}
             onChange={e => {
               updateFormValues('lastName', e);
             }}
@@ -234,7 +234,7 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="Birth Place"
-            value={formValues.birthPlace}
+            value={formValues.birthPlace || ''}
             onChange={e => {
               updateFormValues('birthPlace', e);
             }}
@@ -249,7 +249,7 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="Enter Full Name"
-            value={formValues.parent1}
+            value={formValues.parent1 || ''}
             onChange={e => {
               updateFormValues('parent1', e);
             }}
@@ -260,7 +260,7 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="Enter Full Name"
-            value={formValues.parent2}
+            value={formValues.parent2 || ''}
             onChange={e => {
               updateFormValues('parent2', e);
             }}

@@ -44,10 +44,17 @@ const EditConfirmation = () => {
   const updateFormValues = useCallback(
     (type: string, e: React.ChangeEvent<HTMLInputElement>) => {
       const updatedValue = e.target.value;
+      const isNumber = e.target.type === 'number';
+      const parsedValue =
+        updatedValue !== ''
+          ? isNumber
+            ? parseInt(updatedValue)
+            : updatedValue
+          : undefined;
 
       setFormValues(prev => ({
         ...prev,
-        [type]: updatedValue !== '' ? updatedValue : undefined,
+        [type]: parsedValue,
       }));
     },
     [],
@@ -153,6 +160,8 @@ const EditConfirmation = () => {
 
     setIsRecordVerified(true);
 
+    if (!member) return router.push('/');
+
     const verifyRecord = async () => {
       const recordData = await fetchGet<ConfirmationDocument>(
         `${API_URLS.RECORDS}/confirmation/${recordId}`,
@@ -182,7 +191,7 @@ const EditConfirmation = () => {
     verifyRecord();
   }, [fetchGet, isRecordVerified, recordId, router, member]);
 
-  if (!isRecordVerified || isLoading) return <Loading />;
+  if (!isRecordVerified || isLoading || isSubmitting) return <Loading />;
 
   return (
     <div className={styles.editConfirmation}>
@@ -197,7 +206,7 @@ const EditConfirmation = () => {
           <input
             type="number"
             placeholder="Record Book"
-            value={formValues.recordBook}
+            value={formValues.recordBook?.toString() || ''}
             onChange={e => {
               updateFormValues('recordBook', e);
             }}
@@ -208,7 +217,7 @@ const EditConfirmation = () => {
           <input
             type="number"
             placeholder="Record Book Page"
-            value={formValues.recordBookPage}
+            value={formValues.recordBookPage?.toString() || ''}
             onChange={e => {
               updateFormValues('recordBookPage', e);
             }}
@@ -219,7 +228,7 @@ const EditConfirmation = () => {
           <input
             type="number"
             placeholder="Record Book Line"
-            value={formValues.recordBookLine}
+            value={formValues.recordBookLine?.toString() || ''}
             onChange={e => {
               updateFormValues('recordBookLine', e);
             }}
@@ -247,9 +256,7 @@ const EditConfirmation = () => {
           </div>
         ))}
       </div>
-      <button
-        onClick={confirmRecordEdit}
-        disabled={!isValid() || isLoading || isSubmitting}>
+      <button onClick={confirmRecordEdit} disabled={!isValid()}>
         Update
       </button>
     </div>

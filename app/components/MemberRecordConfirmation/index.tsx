@@ -49,7 +49,7 @@ export const MemberRecordConfirmation = ({
             data.godparents.map((godparent, index) => {
               return (
                 <p key={index}>
-                  <span>Godparent:</span>
+                  {index === 0 ? <span>Godparents:</span> : <span>&nbsp;</span>}
                   <span>{godparent}</span>
                 </p>
               );
