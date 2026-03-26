@@ -78,6 +78,6 @@ export const updateMember = async (
   return await MemberModel.findOneAndUpdate(
     { memberId },
     { ...payload, updatedAt: now },
-    { new: true }
+    { returnDocument: 'after' }
   );
 };

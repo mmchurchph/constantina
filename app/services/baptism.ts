@@ -86,7 +86,7 @@ export const updateBaptism = async (
   return await BaptismModel.findOneAndUpdate(
     { memberId },
     { ...payload, updatedAt: now },
-    { new: true },
+    { returnDocument: 'after' },
   );
 };
 
@@ -99,6 +99,6 @@ export const updateBaptismByRecordId = async (
   return await BaptismModel.findOneAndUpdate(
     { recordId },
     { ...payload, updatedAt: now },
-    { new: true },
+    { returnDocument: 'after' },
   );
 };

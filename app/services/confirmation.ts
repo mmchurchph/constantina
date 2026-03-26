@@ -86,7 +86,7 @@ export const updateConfirmation = async (
   return await ConfirmationModel.findOneAndUpdate(
     { memberId },
     { ...payload, updatedAt: now },
-    { new: true },
+    { returnDocument: 'after' },
   );
 };
 
@@ -99,6 +99,6 @@ export const updateConfirmationByRecordId = async (
   return await ConfirmationModel.findOneAndUpdate(
     { recordId },
     { ...payload, updatedAt: now },
-    { new: true },
+    { returnDocument: 'after' },
   );
 };
