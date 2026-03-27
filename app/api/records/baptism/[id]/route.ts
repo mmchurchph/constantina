@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { connectDatabase } from '@/lib/database';
 import { withApiAuth } from '@/lib/server';
+
 import {
   getBaptism,
   getBaptismByRecordId,
