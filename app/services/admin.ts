@@ -24,6 +24,6 @@ export const updateAdmin = async (
   return await AdminModel.findOneAndUpdate(
     { code },
     { ...updates },
-    { new: true }
+    { returnDocument: 'after' }
   );
 };

@@ -55,13 +55,13 @@ const Member = () => {
       updateStateMember(memberData);
 
       const baptism = await fetchGet<BaptismDocument>(
-        `${API_URLS.RECORDS}/baptism/${memberData.memberId}`,
+        `${API_URLS.RECORDS}/baptism/${memberData.memberId}?by=memberId`,
       );
 
       setBaptism(baptism);
 
       const confirmation = await fetchGet<ConfirmationDocument>(
-        `${API_URLS.RECORDS}/confirmation/${memberData.memberId}`,
+        `${API_URLS.RECORDS}/confirmation/${memberData.memberId}?by=memberId`,
       );
 
       setConfirmation(confirmation);
