@@ -11,6 +11,16 @@ import { getAdminSession } from '@/lib/adminSession';
 import { ConfigDocument } from '@/types/config';
 import { OfficiantDocument } from '@/types/officiant';
 
+/**
+ * Higher-order component that guards a page behind admin authentication.
+ *
+ * On mount, checks context for an existing admin session, then falls back to
+ * `sessionStorage`. If no session is found the user is redirected to `/`.
+ * Also lazily fetches `configs` and `officiants` into context if not already loaded.
+ *
+ * @param WrappedComponent - The page component to protect.
+ * @returns A wrapped component that renders a `Loading` state until authorization is confirmed.
+ */
 export const withAdminCheck = <P extends object>(
   WrappedComponent: ComponentType<P>,
 ): FC<P> => {
