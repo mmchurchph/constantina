@@ -23,7 +23,7 @@ export const updateAdmin = async (
 ): Promise<AdminDocument | null> => {
   return await AdminModel.findOneAndUpdate(
     { code },
-    { ...updates },
+    updates,
     { returnDocument: 'after' }
   );
 };

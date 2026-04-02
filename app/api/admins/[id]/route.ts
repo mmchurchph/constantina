@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
+import { getRequestLocation, withApiAuth } from '@/lib/server';
 
 import { getAdmin, updateAdmin } from '@/services/admin';
 import { createAudit } from '@/services/audit';
@@ -40,10 +40,7 @@ export const PATCH = withApiAuth(
       const updated = await updateAdmin(id, { lastLoginAt: now });
 
       if (updated) {
-        const country = request.headers.get('x-vercel-ip-country') || 'Unknown';
-        const region = request.headers.get('x-vercel-ip-region') || 'Unknown';
-        const city = request.headers.get('x-vercel-ip-city') || 'Unknown';
-        const location = `${city}, ${region}, ${country}`;
+        const location = getRequestLocation(request);
 
         await createAudit(
           { id: updated.adminId, name: updated.name },

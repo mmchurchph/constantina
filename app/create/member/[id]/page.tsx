@@ -11,7 +11,7 @@ import { SuffixSelect } from '@/components/SuffixSelect';
 
 import { API_URLS } from '@/constants/api';
 import { MemberSex, MemberSuffix } from '@/enums/member';
-import { useData, useFetch } from '@/hooks';
+import { useData, useFetch, useModal } from '@/hooks';
 import { withAdminCheck } from '@/lib/helpers';
 import { MemberDocument } from '@/types/member';
 
@@ -22,7 +22,8 @@ const CreateMember = () => {
   const router = useRouter();
 
   const { isLoading, fetchPost } = useFetch();
-  const { admin, member, updateStateMember, updateStateModal } = useData();
+  const { admin, member, updateStateMember } = useData();
+  const { setModal } = useModal();
 
   const registryNumber = params.id as string;
   const today = new Date();
@@ -92,7 +93,7 @@ const CreateMember = () => {
 
   const registerMember = useCallback(async () => {
     if (!admin) {
-      return updateStateModal({
+      return setModal({
         isOpen: true,
         isError: true,
         content: <p>Admin access is required.</p>,
@@ -113,7 +114,7 @@ const CreateMember = () => {
       updateStateMember(member);
       router.push(`/members/${member.memberId}`);
     } else {
-      updateStateModal({
+      setModal({
         isOpen: true,
         isError: true,
         content: <div>Failed to register member. Please try again later.</div>,
@@ -128,12 +129,12 @@ const CreateMember = () => {
     getFormData,
     router,
     updateStateMember,
-    updateStateModal,
+    setModal,
   ]);
 
   const confirmMemberRegistration = useCallback(async () => {
     if (!admin) {
-      return updateStateModal({
+      return setModal({
         isOpen: true,
         isError: true,
         content: <p>Admin access is required.</p>,
@@ -143,13 +144,13 @@ const CreateMember = () => {
 
     const updatedFormValues = getFormData();
 
-    updateStateModal({
+    setModal({
       isOpen: true,
       isError: false,
       content: <MemberFormConfirmation data={updatedFormValues} />,
       onConfirm: registerMember,
     });
-  }, [admin, getFormData, registerMember, router, updateStateModal]);
+  }, [admin, getFormData, registerMember, router, setModal]);
 
   useEffect(() => {
     if (member) return updateStateMember(null);

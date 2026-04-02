@@ -10,7 +10,7 @@ import { OfficiantSelect } from '@/components/OfficiantSelect';
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { RecordType } from '@/enums/records';
-import { useFetch, useData } from '@/hooks';
+import { useFetch, useData, useModal } from '@/hooks';
 import { BaptismDocument } from '@/types/records';
 
 import {
@@ -25,7 +25,8 @@ const CreateBaptism = () => {
   const router = useRouter();
 
   const { isLoading, fetchPost } = useFetch();
-  const { admin, member, officiants, updateStateModal } = useData();
+  const { admin, member, officiants } = useData();
+  const { setModal } = useModal();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [recordId, setRecordId] = useState<string | null>(null);
@@ -98,7 +99,7 @@ const CreateBaptism = () => {
 
   const createBaptism = useCallback(async () => {
     if (!admin) {
-      return updateStateModal({
+      return setModal({
         isOpen: true,
         isError: true,
         content: <p>Admin access is required.</p>,
@@ -118,7 +119,7 @@ const CreateBaptism = () => {
     if (baptism) {
       setRecordId(baptism.recordId);
     } else {
-      updateStateModal({
+      setModal({
         isOpen: true,
         isError: true,
         content: (
@@ -127,11 +128,11 @@ const CreateBaptism = () => {
         onConfirm: () => router.push('/create'),
       });
     }
-  }, [admin, fetchPost, getFormData, router, updateStateModal]);
+  }, [admin, fetchPost, getFormData, router, setModal]);
 
   const confirmBaptismCreation = useCallback(async () => {
     if (!admin) {
-      return updateStateModal({
+      return setModal({
         isOpen: true,
         isError: true,
         content: <p>Admin access is required.</p>,
@@ -141,7 +142,7 @@ const CreateBaptism = () => {
 
     const updatedFormValues = getFormData();
 
-    updateStateModal({
+    setModal({
       isOpen: true,
       isError: false,
       content: (
@@ -165,7 +166,7 @@ const CreateBaptism = () => {
     member,
     officiants,
     router,
-    updateStateModal,
+    setModal,
   ]);
 
   useEffect(() => {

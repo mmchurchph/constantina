@@ -1,10 +1,8 @@
 import { model, models, Schema } from 'mongoose';
 
 import { RECORDS_SCHEMA } from '@/constants/records';
-import { getCollectionENV } from '@/lib/env';
+import { COLLECTION_NAMES } from '@/lib/env';
 import { ConfirmationDocument } from '@/types/records';
-
-const { MONGODB_COLLECTION_CONFIRMATION } = getCollectionENV();
 
 const ConfirmationSchema = new Schema<ConfirmationDocument>(
   {
@@ -12,7 +10,7 @@ const ConfirmationSchema = new Schema<ConfirmationDocument>(
     memberId: { type: String, required: true },
     godparents: { type: [String] },
   },
-  { collection: MONGODB_COLLECTION_CONFIRMATION, versionKey: false }
+  { collection: COLLECTION_NAMES.CONFIRMATION, timestamps: true, versionKey: false }
 );
 
 export const ConfirmationModel =

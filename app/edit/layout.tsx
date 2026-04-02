@@ -1,14 +1,14 @@
 'use client';
 
 import { Modal } from '@/components/Modal';
-import { useData } from '@/hooks';
+import { useModal } from '@/hooks';
 
 export default function CreateLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { modal } = useData();
+  const { modal } = useModal();
 
   return (
     <>

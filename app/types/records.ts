@@ -1,5 +1,12 @@
 import { Document } from 'mongoose';
 
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
 import { RecordStatus, RecordType } from '@/enums/records';
 import { MemberDocument } from '@/types/member';
 

@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { AUDIT_ACTIONS } from '@/constants/audit';
 
 import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
+import { getRequestLocation, withApiAuth } from '@/lib/server';
 
 import { createAudit } from '@/services/audit';
 import { createBaptism, getBaptisms } from '@/services/baptism';
@@ -16,7 +16,9 @@ export const GET = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
-    const { page, limit } = await request.json();
+    const { searchParams } = new URL(request.url);
+    const page = Number(searchParams.get('page') ?? 1);
+    const limit = Number(searchParams.get('limit') ?? 20);
     const baptisms = await getBaptisms(page, limit);
 
     return NextResponse.json(baptisms);
@@ -37,10 +39,7 @@ export const POST = withApiAuth(async (request: Request) => {
     const baptism = await createBaptism(payload);
 
     if (baptism) {
-      const country = request.headers.get('x-vercel-ip-country') || 'Unknown';
-      const region = request.headers.get('x-vercel-ip-region') || 'Unknown';
-      const city = request.headers.get('x-vercel-ip-city') || 'Unknown';
-      const location = `${city}, ${region}, ${country}`;
+      const location = getRequestLocation(request);
 
       await createAudit(
         { id: admin.adminId, name: admin.name },

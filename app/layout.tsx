@@ -5,6 +5,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { auth } from '@clerk/nextjs/server';
 
 import { AppProvider } from '@/lib/context';
+import { ModalProvider } from '@/lib/modalContext';
 
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
@@ -34,18 +35,20 @@ export default async function RootLayout({
       <AppProvider>
         <html lang="en">
           <body className={`${poppins.className} ${styles.app}`}>
-            <Header />
-            <main>
-              {!userId ? (
-                <>
-                  <h1 className={styles.title}>Welcome!</h1>
-                  <p className={styles.description}>Please sign in.</p>
-                </>
-              ) : (
-                <>{children}</>
-              )}
-            </main>
-            <Footer />
+            <ModalProvider>
+              <Header />
+              <main>
+                {!userId ? (
+                  <>
+                    <h1 className={styles.title}>Welcome!</h1>
+                    <p className={styles.description}>Please sign in.</p>
+                  </>
+                ) : (
+                  <>{children}</>
+                )}
+              </main>
+              <Footer />
+            </ModalProvider>
           </body>
         </html>
       </AppProvider>

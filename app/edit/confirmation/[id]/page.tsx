@@ -11,7 +11,7 @@ import { OfficiantSelect } from '@/components/OfficiantSelect';
 import { API_URLS } from '@/constants/api';
 import { RecordType } from '@/enums/records';
 import { formatMemberName, formatOfficiantNameById } from '@/lib/helpers';
-import { useData, useFetch } from '@/hooks';
+import { useData, useFetch, useModal } from '@/hooks';
 import { withAdminCheck } from '@/lib/helpers';
 import { ConfirmationDocument } from '@/types/records';
 
@@ -25,7 +25,8 @@ const EditConfirmation = () => {
   const today = new Date();
 
   const { fetchGet, fetchPatch, isLoading } = useFetch();
-  const { admin, member, officiants, updateStateModal } = useData();
+  const { admin, member, officiants } = useData();
+  const { setModal } = useModal();
 
   const [isRecordVerified, setIsRecordVerified] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -95,7 +96,7 @@ const EditConfirmation = () => {
 
   const saveEditedRecord = useCallback(async () => {
     if (!admin) {
-      return updateStateModal({
+      return setModal({
         isOpen: true,
         isError: true,
         content: <p>Admin access is required.</p>,
@@ -113,7 +114,7 @@ const EditConfirmation = () => {
     if (record) {
       router.push(`/members/${record.memberId}`);
     } else {
-      updateStateModal({
+      setModal({
         isOpen: true,
         isError: true,
         content: (
@@ -125,11 +126,11 @@ const EditConfirmation = () => {
       });
       setIsSubmitting(false);
     }
-  }, [admin, fetchPatch, recordId, router, updateStateModal, formValues]);
+  }, [admin, fetchPatch, recordId, router, setModal, formValues]);
 
   const confirmRecordEdit = useCallback(async () => {
     if (!admin) {
-      return updateStateModal({
+      return setModal({
         isOpen: true,
         isError: true,
         content: <p>Admin access is required.</p>,
@@ -137,7 +138,7 @@ const EditConfirmation = () => {
       });
     }
 
-    updateStateModal({
+    setModal({
       isOpen: true,
       isError: false,
       content: (
@@ -153,7 +154,7 @@ const EditConfirmation = () => {
       ),
       onConfirm: saveEditedRecord,
     });
-  }, [admin, saveEditedRecord, router, updateStateModal]);
+  }, [admin, saveEditedRecord, router, setModal]);
 
   useEffect(() => {
     if (isRecordVerified) return;
