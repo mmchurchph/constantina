@@ -13,8 +13,7 @@ export const createAudit = async (
   action: string,
   location: string
 ): Promise<AuditDocument> => {
-  const now = new Date();
-  const expiresAt = new Date(now);
+  const expiresAt = new Date();
   expiresAt.setFullYear(expiresAt.getFullYear() + 2);
 
   const data: Partial<AuditDocument> = {
@@ -22,7 +21,6 @@ export const createAudit = async (
     adminName: payload.name,
     location,
     action,
-    createdAt: now,
     expiresAt,
   };
 

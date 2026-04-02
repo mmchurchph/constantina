@@ -1,10 +1,8 @@
 import { model, models, Schema } from 'mongoose';
 
 import { MemberSex, MemberStatus, MemberSuffix } from '@/enums/member';
-import { getCollectionENV } from '@/lib/env';
+import { COLLECTION_NAMES } from '@/lib/env';
 import { MemberDocument } from '@/types/member';
-
-const { MONGODB_COLLECTION_MEMBERS } = getCollectionENV();
 
 const MemberSchema = new Schema<MemberDocument>(
   {
@@ -20,10 +18,8 @@ const MemberSchema = new Schema<MemberDocument>(
     parent1: { type: String },
     parent2: { type: String },
     status: { type: String, enum: Object.values(MemberStatus) },
-    createdAt: { type: Date },
-    updatedAt: { type: Date },
   },
-  { collection: MONGODB_COLLECTION_MEMBERS, versionKey: false }
+  { collection: COLLECTION_NAMES.MEMBERS, timestamps: true, versionKey: false }
 );
 
 export const MemberModel =

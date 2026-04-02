@@ -8,6 +8,4 @@ export const RECORDS_SCHEMA = {
   recordBookPage: { type: Number },
   recordBookLine: { type: Number },
   status: { type: String, enum: Object.values(RecordStatus) },
-  createdAt: { type: Date },
-  updatedAt: { type: Date },
 };

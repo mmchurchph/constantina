@@ -13,14 +13,10 @@ import { MemberDocument } from '@/types/member';
 export const createMember = async (
   payload: Partial<MemberDocument>
 ): Promise<MemberDocument> => {
-  const now = new Date();
-
   const data: Partial<MemberDocument> = {
     ...payload,
     memberId: uuidv4(),
     status: MemberStatus.OK,
-    createdAt: now,
-    updatedAt: now,
   };
 
   return await MemberModel.create(data);
@@ -56,8 +52,8 @@ export const getMemberByRegistryNumber = async (
  * @returns The Member document or NULL
  */
 export const getMembersByName = async (
-  firstName: string | null,
-  lastName: string | null
+  firstName: string,
+  lastName: string
 ): Promise<MemberDocument[]> => {
   return await MemberModel.find({
     ...(firstName && { firstName }),
@@ -73,11 +69,9 @@ export const updateMember = async (
   memberId: string,
   payload: Partial<MemberDocument>
 ): Promise<MemberDocument | null> => {
-  const now = new Date();
-
   return await MemberModel.findOneAndUpdate(
     { memberId },
-    { ...payload, updatedAt: now },
+    payload,
     { returnDocument: 'after' }
   );
 };

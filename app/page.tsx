@@ -6,6 +6,7 @@ import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { useFetch, useData } from '@/hooks';
+import { getAdminSession, setAdminSession } from '@/lib/adminSession';
 import { AdminDocument } from '@/types/admin';
 
 import styles from '@/styles/page.module.scss';
@@ -28,7 +29,7 @@ const Home = () => {
     const adminData = await fetchPatch<AdminDocument>(url, {});
 
     updateStateAdmin(adminData);
-    sessionStorage.setItem('constantina-admin', JSON.stringify(adminData));
+    setAdminSession(adminData);
 
     setIsAdminVerified(true);
   }, [code, fetchPatch, updateStateAdmin]);
@@ -38,10 +39,10 @@ const Home = () => {
     setIsInitialized(true);
 
     if (!isAdminVerified) {
-      const savedAdmin = sessionStorage.getItem('constantina-admin');
+      const savedAdmin = getAdminSession();
 
       if (savedAdmin) {
-        updateStateAdmin(JSON.parse(savedAdmin));
+        updateStateAdmin(savedAdmin);
         setIsAdminVerified(true);
       }
     }

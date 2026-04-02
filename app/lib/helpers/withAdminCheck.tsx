@@ -7,8 +7,9 @@ import type { ComponentType, FC } from 'react';
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
-import { OfficiantDocument } from '@/types/officiant';
+import { getAdminSession } from '@/lib/adminSession';
 import { ConfigDocument } from '@/types/config';
+import { OfficiantDocument } from '@/types/officiant';
 
 export const withAdminCheck = <P extends object>(
   WrappedComponent: ComponentType<P>,
@@ -36,14 +37,14 @@ export const withAdminCheck = <P extends object>(
 
       if (admin) return setIsAuthorized(true);
 
-      const savedAdmin = sessionStorage.getItem('constantina-admin');
+      const savedAdmin = getAdminSession();
 
       if (!savedAdmin) {
         router.push('/');
         return;
       }
 
-      updateStateAdmin(JSON.parse(savedAdmin));
+      updateStateAdmin(savedAdmin);
       setIsAuthorized(true);
 
       const getConfigList = async () => {

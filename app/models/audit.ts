@@ -1,9 +1,7 @@
 import { model, models, Schema } from 'mongoose';
 
-import { getCollectionENV } from '@/lib/env';
+import { COLLECTION_NAMES } from '@/lib/env';
 import { AuditDocument } from '@/types/audit';
-
-const { MONGODB_COLLECTION_LOGS } = getCollectionENV();
 
 const AuditSchema = new Schema<AuditDocument>(
   {
@@ -11,10 +9,9 @@ const AuditSchema = new Schema<AuditDocument>(
     adminName: { type: String, required: true },
     location: { type: String, required: true },
     action: { type: String, required: true },
-    createdAt: { type: Date },
     expiresAt: { type: Date, index: { expires: 0 } },
   },
-  { collection: MONGODB_COLLECTION_LOGS, versionKey: false }
+  { collection: COLLECTION_NAMES.LOGS, timestamps: true, versionKey: false }
 );
 
 export const AuditModel =
