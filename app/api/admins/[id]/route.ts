@@ -9,7 +9,11 @@ import { AUDIT_ACTIONS } from '@/constants/audit';
 
 /**
  * GET /api/admins/:id
- * @param id The admin code
+ *
+ * Fetches an admin document by their numeric code.
+ *
+ * @param id - The admin's numeric access code.
+ * @returns The matching `AdminDocument`, or `null` if not found.
  */
 export const GET = withApiAuth(
   async (_request: Request, context: { params: Promise<{ id: string }> }) => {
@@ -28,7 +32,11 @@ export const GET = withApiAuth(
 
 /**
  * PATCH /api/admins/:id
- * @param id The admin code
+ *
+ * Updates `lastLoginAt` on the admin document and creates an audit entry.
+ *
+ * @param id - The admin's numeric access code.
+ * @returns The updated `AdminDocument`, or `null` if not found.
  */
 export const PATCH = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {

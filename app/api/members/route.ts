@@ -9,7 +9,12 @@ import { AUDIT_ACTIONS } from '@/constants/audit';
 
 /**
  * GET /api/members
- * @param request The payload for the Member
+ *
+ * Searches for members by name.
+ *
+ * @param request.query.firstName - First name to filter by (optional).
+ * @param request.query.lastName - Last name to filter by (optional).
+ * @returns An array of matching `MemberDocument` records.
  */
 export const GET = withApiAuth(async (request: Request) => {
   try {
@@ -28,7 +33,12 @@ export const GET = withApiAuth(async (request: Request) => {
 
 /**
  * POST /api/members
- * @param request The payload for the new Member
+ *
+ * Creates a new member and logs an audit entry.
+ *
+ * @param request.body.admin - The admin performing the action.
+ * @param request.body.payload - The member fields to persist.
+ * @returns The created `MemberDocument`.
  */
 export const POST = withApiAuth(async (request: Request) => {
   try {

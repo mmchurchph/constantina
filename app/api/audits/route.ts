@@ -6,7 +6,12 @@ import { createAudit } from '@/services/audit';
 
 /**
  * POST /api/audits
- * @param request The payload for the new Audit
+ *
+ * Creates an audit log entry.
+ *
+ * @param request.body.payload - The admin identity `{ id, name }` performing the action.
+ * @param request.body.action - A string describing the action (use `AUDIT_ACTIONS` constants).
+ * @returns The created `AuditDocument`.
  */
 export const POST = withApiAuth(async (request: Request) => {
   try {

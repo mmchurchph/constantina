@@ -11,6 +11,12 @@ import {
 
 /**
  * GET /api/records/confirmation/:id
+ *
+ * Fetches a confirmation record by record UUID or member UUID.
+ *
+ * @param id - The record UUID (default) or member UUID.
+ * @param request.query.by - Pass `memberId` to look up by member UUID instead of record UUID.
+ * @returns The matching `ConfirmationDocument`, or `null` if not found.
  */
 export const GET = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
@@ -37,6 +43,12 @@ export const GET = withApiAuth(
 
 /**
  * PATCH /api/records/confirmation/:id
+ *
+ * Applies a partial update to a confirmation record.
+ *
+ * @param id - The confirmation record's UUID.
+ * @param request.body - The fields to update.
+ * @returns The updated `ConfirmationDocument`, or a 404 if not found.
  */
 export const PATCH = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
