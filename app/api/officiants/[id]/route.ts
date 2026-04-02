@@ -5,7 +5,12 @@ import { withApiAuth } from '@/lib/server';
 import { getOfficiant } from '@/services/officiant';
 
 /**
- * GET /api/officiant/:id
+ * GET /api/officiants/:id
+ *
+ * Fetches a single officiant by their UUID.
+ *
+ * @param id - The officiant's UUID.
+ * @returns The matching `OfficiantDocument`, or `null` if not found.
  */
 export const GET = withApiAuth(
   async (_request: Request, context: { params: Promise<{ id: string }> }) => {

@@ -10,7 +10,12 @@ import { createConfirmation, getConfirmations } from '@/services/confirmation';
 
 /**
  * GET /api/records/confirmation
- * @param request The payload for fetching the Confirmation document
+ *
+ * Fetches a paginated list of all confirmation records.
+ *
+ * @param request.query.page - Page number (1-indexed, defaults to `1`).
+ * @param request.query.limit - Records per page (defaults to `20`).
+ * @returns A `PaginatedResponse` containing `ConfirmationDocument` records.
  */
 export const GET = withApiAuth(async (request: Request) => {
   try {
@@ -29,7 +34,12 @@ export const GET = withApiAuth(async (request: Request) => {
 
 /**
  * POST /api/records/confirmation
- * @param request The payload for the new Confirmation
+ *
+ * Creates a new confirmation record and logs an audit entry.
+ *
+ * @param request.body.admin - The admin performing the action.
+ * @param request.body.payload - The confirmation fields to persist.
+ * @returns The created `ConfirmationDocument`.
  */
 export const POST = withApiAuth(async (request: Request) => {
   try {

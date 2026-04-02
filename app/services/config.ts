@@ -2,8 +2,9 @@ import { ConfigModel } from '@/models/config';
 import { ConfigDocument } from '@/types/config';
 
 /**
- * Retrieves all config documents.
- * @returns An array of config documents.
+ * Fetches all config documents.
+ *
+ * @returns An array of all `ConfigDocument` records.
  */
 export const getConfigs = async (): Promise<ConfigDocument[]> => {
   return await ConfigModel.find({});

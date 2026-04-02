@@ -10,7 +10,12 @@ import { createBaptism, getBaptisms } from '@/services/baptism';
 
 /**
  * GET /api/records/baptism
- * @param request The payload for fetching the Baptism document
+ *
+ * Fetches a paginated list of all baptism records.
+ *
+ * @param request.query.page - Page number (1-indexed, defaults to `1`).
+ * @param request.query.limit - Records per page (defaults to `20`).
+ * @returns A `PaginatedResponse` containing `BaptismDocument` records.
  */
 export const GET = withApiAuth(async (request: Request) => {
   try {
@@ -29,7 +34,12 @@ export const GET = withApiAuth(async (request: Request) => {
 
 /**
  * POST /api/records/baptism
- * @param request The payload for the new Baptism
+ *
+ * Creates a new baptism record and logs an audit entry.
+ *
+ * @param request.body.admin - The admin performing the action.
+ * @param request.body.payload - The baptism fields to persist.
+ * @returns The created `BaptismDocument`.
  */
 export const POST = withApiAuth(async (request: Request) => {
   try {

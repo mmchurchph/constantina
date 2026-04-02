@@ -5,8 +5,11 @@ import { withApiAuth } from '@/lib/server';
 import { getConfigs } from '@/services/config';
 
 /**
- * Retrieves all configs.
- * @returns NextResponse with array of configs or error.
+ * GET /api/configs
+ *
+ * Fetches all config documents.
+ *
+ * @returns An array of all `ConfigDocument` records.
  */
 export const GET = withApiAuth(async () => {
   try {

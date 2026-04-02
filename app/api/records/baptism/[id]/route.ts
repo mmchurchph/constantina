@@ -11,7 +11,12 @@ import {
 
 /**
  * GET /api/records/baptism/:id
- * Query params: ?by=memberId (default: recordId)
+ *
+ * Fetches a baptism record by record UUID or member UUID.
+ *
+ * @param id - The record UUID (default) or member UUID.
+ * @param request.query.by - Pass `memberId` to look up by member UUID instead of record UUID.
+ * @returns The matching `BaptismDocument`, or `null` if not found.
  */
 export const GET = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
@@ -39,6 +44,12 @@ export const GET = withApiAuth(
 
 /**
  * PATCH /api/records/baptism/:id
+ *
+ * Applies a partial update to a baptism record.
+ *
+ * @param id - The baptism record's UUID.
+ * @param request.body - The fields to update.
+ * @returns The updated `BaptismDocument`, or a 404 if not found.
  */
 export const PATCH = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {

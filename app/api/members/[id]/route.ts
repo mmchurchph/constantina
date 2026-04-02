@@ -11,6 +11,12 @@ import {
 
 /**
  * GET /api/members/:id
+ *
+ * Fetches a member by UUID or registry number.
+ *
+ * @param id - The member's UUID (default) or registry number.
+ * @param request.query.by - Pass `registry` to look up by registry number instead of UUID.
+ * @returns The matching `MemberDocument`, or `null` if not found.
  */
 export const GET = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
@@ -37,6 +43,12 @@ export const GET = withApiAuth(
 
 /**
  * PATCH /api/members/:id
+ *
+ * Applies a partial update to a member document.
+ *
+ * @param id - The member's UUID.
+ * @param request.body - The fields to update.
+ * @returns The updated `MemberDocument`, or a 404 if not found.
  */
 export const PATCH = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {

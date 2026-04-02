@@ -1,3 +1,9 @@
+/**
+ * Formats a date into an ordinal long-form string.
+ *
+ * @param value - The date to format.
+ * @returns The formatted date string (e.g. `17th day of August 2025`).
+ */
 export const formatFancyDate = (value: Date): string => {
   const date = new Date(value);
   const day = date.getDate();
