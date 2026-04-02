@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
+import { getRequestLocation, withApiAuth } from '@/lib/server';
 import { createAudit } from '@/services/audit';
 
 /**
@@ -14,10 +14,7 @@ export const POST = withApiAuth(async (request: Request) => {
 
     const { payload, action } = await request.json();
 
-    const country = request.headers.get('x-vercel-ip-country') || 'Unknown';
-    const region = request.headers.get('x-vercel-ip-region') || 'Unknown';
-    const city = request.headers.get('x-vercel-ip-city') || 'Unknown';
-    const location = `${city}, ${region}, ${country}`;
+    const location = getRequestLocation(request);
 
     const audit = await createAudit(payload, action, location);
 

@@ -1,14 +1,21 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
+
+export const getRequestLocation = (request: Request): string => {
+  const country = request.headers.get('x-vercel-ip-country') || 'Unknown';
+  const region = request.headers.get('x-vercel-ip-region') || 'Unknown';
+  const city = request.headers.get('x-vercel-ip-city') || 'Unknown';
+  return `${city}, ${region}, ${country}`;
+};
 
 export const withApiAuth = <TParams extends object = object>(
   handler: (
-    req: NextRequest,
+    req: Request,
     context: { params: Promise<TParams> }
   ) => Promise<NextResponse>
 ) => {
   return async (
-    req: NextRequest,
+    req: Request,
     context: { params: Promise<TParams> }
   ) => {
     const { userId } = await auth();

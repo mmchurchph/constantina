@@ -1,4 +1,4 @@
-import { useCallback, useContext } from 'react';
+import { useContext } from 'react';
 
 import { AppContext } from '@/lib/context';
 import { AdminDocument } from '@/types/admin';
@@ -15,33 +15,17 @@ export const useData = () => {
 
   const { state, dispatch } = context;
 
-  const updateStateAdmin = useCallback(
-    (admin: AdminDocument | null) => {
-      dispatch({ type: 'SET_ADMIN', payload: admin });
-    },
-    [dispatch],
-  );
+  const updateStateAdmin = (admin: AdminDocument | null) =>
+    dispatch({ type: 'SET_ADMIN', payload: admin });
 
-  const updateStateConfigs = useCallback(
-    (configs: ConfigDocument[]) => {
-      dispatch({ type: 'SET_CONFIGS', payload: configs });
-    },
-    [dispatch],
-  );
+  const updateStateConfigs = (configs: ConfigDocument[]) =>
+    dispatch({ type: 'SET_CONFIGS', payload: configs });
 
-  const updateStateMember = useCallback(
-    (member: MemberDocument | null) => {
-      dispatch({ type: 'SET_MEMBER', payload: member });
-    },
-    [dispatch],
-  );
+  const updateStateMember = (member: MemberDocument | null) =>
+    dispatch({ type: 'SET_MEMBER', payload: member });
 
-  const updateStateOfficiants = useCallback(
-    (officiants: OfficiantDocument[]) => {
-      dispatch({ type: 'SET_OFFICIANTS', payload: officiants });
-    },
-    [dispatch],
-  );
+  const updateStateOfficiants = (officiants: OfficiantDocument[]) =>
+    dispatch({ type: 'SET_OFFICIANTS', payload: officiants });
 
   return {
     ...state,

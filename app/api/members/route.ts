@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
+import { getRequestLocation, withApiAuth } from '@/lib/server';
 
 import { createMember, getMembersByName } from '@/services/member';
 import { createAudit } from '@/services/audit';
@@ -15,7 +15,9 @@ export const GET = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
-    const { firstName, lastName } = await request.json();
+    const { searchParams } = new URL(request.url);
+    const firstName = searchParams.get('firstName') ?? '';
+    const lastName = searchParams.get('lastName') ?? '';
     const members = await getMembersByName(firstName, lastName);
 
     return NextResponse.json(members);
@@ -40,10 +42,7 @@ export const POST = withApiAuth(async (request: Request) => {
       const suffix = member.suffix ? ` ${member.suffix}` : '';
       const fullName = `${member.lastName}, ${member.firstName}${middleName}${suffix}`;
 
-      const country = request.headers.get('x-vercel-ip-country') || 'Unknown';
-      const region = request.headers.get('x-vercel-ip-region') || 'Unknown';
-      const city = request.headers.get('x-vercel-ip-city') || 'Unknown';
-      const location = `${city}, ${region}, ${country}`;
+      const location = getRequestLocation(request);
 
       await createAudit(
         { id: admin.adminId, name: admin.name },
