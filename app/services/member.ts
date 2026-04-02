@@ -5,10 +5,10 @@ import { MemberModel } from '@/models/member';
 import { MemberDocument } from '@/types/member';
 
 /**
- * createMember
- * This creates a new Member document
- * @param payload The object for Member information
- * @returns The created Member document
+ * Creates a new member document with a generated UUID and default status.
+ *
+ * @param payload - The member fields to persist.
+ * @returns The created `MemberDocument`.
  */
 export const createMember = async (
   payload: Partial<MemberDocument>
@@ -23,10 +23,10 @@ export const createMember = async (
 };
 
 /**
- * getMember
- * This fetches a Member document
- * @param memberId The UUID of the member
- * @returns The Member document or NULL
+ * Fetches a member by their UUID.
+ *
+ * @param memberId - The member's UUID.
+ * @returns The matching `MemberDocument`, or `null` if not found.
  */
 export const getMember = async (
   memberId: string
@@ -35,10 +35,10 @@ export const getMember = async (
 };
 
 /**
- * getMember
- * This fetches a Member document
- * @param registryNumber The registry number of the member
- * @returns The Member document or NULL
+ * Fetches a member by their registry number.
+ *
+ * @param registryNumber - The member's church registry number.
+ * @returns The matching `MemberDocument`, or `null` if not found.
  */
 export const getMemberByRegistryNumber = async (
   registryNumber: string
@@ -47,9 +47,12 @@ export const getMemberByRegistryNumber = async (
 };
 
 /**
- * getMembersByName
- * This fetches a Member document
- * @returns The Member document or NULL
+ * Searches for members by first and/or last name. Omitting a parameter
+ * skips that field in the query.
+ *
+ * @param firstName - First name to filter by, or an empty string to skip.
+ * @param lastName - Last name to filter by, or an empty string to skip.
+ * @returns An array of matching `MemberDocument` records.
  */
 export const getMembersByName = async (
   firstName: string,
@@ -62,8 +65,11 @@ export const getMembersByName = async (
 };
 
 /**
- * updateMember
- * Updates a Member document by memberId
+ * Applies a partial update to a member document.
+ *
+ * @param memberId - The member's UUID.
+ * @param payload - The fields to update.
+ * @returns The updated `MemberDocument`, or `null` if not found.
  */
 export const updateMember = async (
   memberId: string,
