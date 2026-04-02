@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 
-export const withApiAuth = (
+export const withApiAuth = <TParams extends object = object>(
   handler: (
     req: NextRequest,
-    context: { params: Promise<{ id: string }> }
+    context: { params: Promise<TParams> }
   ) => Promise<NextResponse>
 ) => {
   return async (
     req: NextRequest,
-    context: { params: Promise<{ id: string }> }
+    context: { params: Promise<TParams> }
   ) => {
     const { userId } = await auth();
 

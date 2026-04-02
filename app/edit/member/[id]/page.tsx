@@ -11,7 +11,7 @@ import { SuffixSelect } from '@/components/SuffixSelect';
 
 import { API_URLS } from '@/constants/api';
 import { MemberSex, MemberSuffix } from '@/enums/member';
-import { useData, useFetch } from '@/hooks';
+import { useData, useFetch, useModal } from '@/hooks';
 import { withAdminCheck } from '@/lib/helpers';
 import { MemberDocument } from '@/types/member';
 
@@ -25,7 +25,8 @@ const EditMember = () => {
   const today = new Date();
 
   const { fetchGet, fetchPatch, isLoading } = useFetch();
-  const { admin, member, updateStateMember, updateStateModal } = useData();
+  const { admin, member, updateStateMember } = useData();
+  const { setModal } = useModal();
 
   const [isMemberVerified, setIsMemberVerified] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -87,7 +88,7 @@ const EditMember = () => {
 
   const saveEditedMember = useCallback(async () => {
     if (!admin) {
-      return updateStateModal({
+      return setModal({
         isOpen: true,
         isError: true,
         content: <p>Admin access is required.</p>,
@@ -106,7 +107,7 @@ const EditMember = () => {
       updateStateMember(member);
       router.push(`/members/${member.memberId}`);
     } else {
-      updateStateModal({
+      setModal({
         isOpen: true,
         isError: true,
         content: <div>Failed to update member. Please try again later.</div>,
@@ -120,13 +121,13 @@ const EditMember = () => {
     memberId,
     router,
     updateStateMember,
-    updateStateModal,
+    setModal,
     formValues,
   ]);
 
   const confirmMemberEdit = useCallback(async () => {
     if (!admin) {
-      return updateStateModal({
+      return setModal({
         isOpen: true,
         isError: true,
         content: <p>Admin access is required.</p>,
@@ -134,13 +135,13 @@ const EditMember = () => {
       });
     }
 
-    updateStateModal({
+    setModal({
       isOpen: true,
       isError: false,
       content: <MemberFormConfirmation data={formValues} />,
       onConfirm: saveEditedMember,
     });
-  }, [admin, formValues, saveEditedMember, router, updateStateModal]);
+  }, [admin, formValues, saveEditedMember, router, setModal]);
 
   useEffect(() => {
     if (isMemberVerified) return;

@@ -1,10 +1,10 @@
-import { INITIAL_STATE } from '@/constants/defaults';
-import { useData } from '@/hooks';
+import { MODAL_INITIAL_STATE } from '@/lib/modalContext';
+import { useModal } from '@/hooks';
 
 import styles from './Modal.module.scss';
 
 export const Modal = () => {
-  const { modal, updateStateModal } = useData();
+  const { modal, setModal } = useModal();
 
   return (
     <div className={styles.container}>
@@ -14,7 +14,7 @@ export const Modal = () => {
           {!modal.isError && (
             <button
               className={styles.close}
-              onClick={() => updateStateModal(INITIAL_STATE.modal)}>
+              onClick={() => setModal(MODAL_INITIAL_STATE)}>
               Cancel
             </button>
           )}
@@ -22,7 +22,7 @@ export const Modal = () => {
             className={styles.confirm}
             onClick={() => {
               if (modal.onConfirm) modal.onConfirm();
-              updateStateModal(INITIAL_STATE.modal);
+              setModal(MODAL_INITIAL_STATE);
             }}>
             {modal.isError ? 'Close' : 'Confirm'}
           </button>

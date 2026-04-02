@@ -10,7 +10,7 @@ import { OfficiantSelect } from '@/components/OfficiantSelect';
 
 import { API_URLS } from '@/constants/api';
 import { RecordType } from '@/enums/records';
-import { useFetch, useData } from '@/hooks';
+import { useFetch, useData, useModal } from '@/hooks';
 import { ConfirmationDocument } from '@/types/records';
 
 import {
@@ -25,7 +25,8 @@ const CreateConfirmation = () => {
   const router = useRouter();
 
   const { isLoading, fetchPost } = useFetch();
-  const { admin, member, officiants, updateStateModal } = useData();
+  const { admin, member, officiants } = useData();
+  const { setModal } = useModal();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [recordId, setRecordId] = useState<string | null>(null);
@@ -98,7 +99,7 @@ const CreateConfirmation = () => {
 
   const createConfirmation = useCallback(async () => {
     if (!admin) {
-      return updateStateModal({
+      return setModal({
         isOpen: true,
         isError: true,
         content: <p>Admin access is required.</p>,
@@ -121,7 +122,7 @@ const CreateConfirmation = () => {
     if (confirmation) {
       setRecordId(confirmation.recordId);
     } else {
-      updateStateModal({
+      setModal({
         isOpen: true,
         isError: true,
         content: (
@@ -130,11 +131,11 @@ const CreateConfirmation = () => {
         onConfirm: () => router.push('/create'),
       });
     }
-  }, [admin, fetchPost, getFormData, router, updateStateModal]);
+  }, [admin, fetchPost, getFormData, router, setModal]);
 
   const confirmConfirmationCreation = useCallback(async () => {
     if (!admin) {
-      return updateStateModal({
+      return setModal({
         isOpen: true,
         isError: true,
         content: <p>Admin access is required.</p>,
@@ -144,7 +145,7 @@ const CreateConfirmation = () => {
 
     const updatedFormValues = getFormData();
 
-    updateStateModal({
+    setModal({
       isOpen: true,
       isError: false,
       content: (
@@ -168,7 +169,7 @@ const CreateConfirmation = () => {
     member,
     officiants,
     router,
-    updateStateModal,
+    setModal,
   ]);
 
   useEffect(() => {
