@@ -1,4 +1,4 @@
-import { AdminDocument } from '@/types/admin';
+import { AdminDocument } from '@mmchurchph/models';
 import { ConfigDocument } from '@/types/config';
 import { MemberDocument } from '@/types/member';
 import { OfficiantDocument } from '@/types/officiant';

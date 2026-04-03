@@ -1,4 +1,4 @@
-import { AdminDocument } from '@/types/admin';
+import { AdminDocument } from '@mmchurchph/models';
 
 const SESSION_KEY = 'constantina-admin';
 

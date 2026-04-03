@@ -45,13 +45,13 @@ export const PATCH = withApiAuth(
 
     try {
       await connectDatabase();
-      const updated = await updateAdmin(id, { lastLoginAt: now });
+      const updated = await updateAdmin(id, { last_login: now });
 
       if (updated) {
         const location = getRequestLocation(request);
 
         await createAudit(
-          { id: updated.adminId, name: updated.name },
+          { id: updated.admin_id, name: updated.name },
           AUDIT_ACTIONS.ADMIN_AUTH,
           location
         );

@@ -491,6 +491,16 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
+"@mmchurchph/models@^0.1.0":
+  version "0.1.0"
+  resolved "https://npm.pkg.github.com/download/@mmchurchph/models/0.1.0/a4e137a11b7954cf2480752b66d9eaa22d9f3713#a4e137a11b7954cf2480752b66d9eaa22d9f3713"
+  integrity sha512-Q2qvCfLkyGoScqVHdizto1cixQ2Qsl1qPAG/Nu9jjWJeQNiDur7DZi1BSOUPnbE/jJWUcw3JBY4G8Jjy/EiNlQ==
+
+"@mmchurchph/types@^0.1.0":
+  version "0.1.0"
+  resolved "https://npm.pkg.github.com/download/@mmchurchph/types/0.1.0/5379134f75a44f71d89e5a87740ae7ccbc0e3816#5379134f75a44f71d89e5a87740ae7ccbc0e3816"
+  integrity sha512-a0wRyiEO5Moxi0VcPhvXo32BryYt+Qj/Y/V4n9GxymOPxbDT7C965j0H7t2Q81qRO1Dtl4V1K2Usm5oczHtS8g==
+
 "@mongodb-js/saslprep@^1.3.0":
   version "1.4.6"
   resolved "https://registry.yarnpkg.com/@mongodb-js/saslprep/-/saslprep-1.4.6.tgz#2edf5819fa0e69d86059f44d1fe57ae9d7817c12"
