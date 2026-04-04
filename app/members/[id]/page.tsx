@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { MemberDocument } from '@mmchurchph/models';
+
 import { Loading } from '@/components/Loading';
 import { Record } from '@/components/Record';
 
@@ -12,15 +14,14 @@ import { MemberStatus } from '@/enums/member';
 import { RecordType } from '@/enums/records';
 
 import { useFetch, useData } from '@/hooks';
+import { BaptismDocument, ConfirmationDocument } from '@/types/records';
+
 import {
   formatDate,
   formatMemberName,
   formatOfficiantNameById,
   withAdminCheck,
 } from '@/lib/helpers';
-
-import { MemberDocument } from '@/types/member';
-import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
 import styles from './Member.module.scss';
 
@@ -55,13 +56,13 @@ const Member = () => {
       updateStateMember(memberData);
 
       const baptism = await fetchGet<BaptismDocument>(
-        `${API_URLS.RECORDS}/baptism/${memberData.memberId}?by=memberId`,
+        `${API_URLS.RECORDS}/baptism/${memberData.member_id}?by=memberId`,
       );
 
       setBaptism(baptism);
 
       const confirmation = await fetchGet<ConfirmationDocument>(
-        `${API_URLS.RECORDS}/confirmation/${memberData.memberId}?by=memberId`,
+        `${API_URLS.RECORDS}/confirmation/${memberData.member_id}?by=memberId`,
       );
 
       setConfirmation(confirmation);
@@ -92,16 +93,16 @@ const Member = () => {
   let memberStatus = MemberStatus.OK;
 
   if (!member.sex) memberStatus = MemberStatus.NS;
-  if (!member.birthDate) memberStatus = MemberStatus.NB;
-  if (!member.firstName || !member.lastName) memberStatus = MemberStatus.NN;
+  if (!member.birth_date) memberStatus = MemberStatus.NB;
+  if (!member.first_name || !member.last_name) memberStatus = MemberStatus.NN;
 
   return (
     <div className={styles.member}>
       <section className={styles.details}>
         <section>
           <h1>{formatMemberName(member)}</h1>
-          <p className={styles.id}>Member ID: {member.memberId}</p>
-          <p>Registry Number: {member.registryNumber}</p>
+          <p className={styles.id}>Member ID: {member.member_id}</p>
+          <p>Registry Number: {member.registry_number}</p>
           <p>Member Status: {memberStatus}</p>
         </section>
         <section>
@@ -109,19 +110,19 @@ const Member = () => {
             <h2>Personal Information</h2>
             <Link
               className={styles.link}
-              href={`/edit/member/${member.memberId}`}>
+              href={`/edit/member/${member.member_id}`}>
               Edit
             </Link>
           </div>
           <div className={styles.info}>
             <div>
               <p>Sex: {member.sex}</p>
-              <p>Birthday: {formatDate(member.birthDate)}</p>
-              {member.birthPlace && <p>Birth Place: {member.birthPlace}</p>}
+              <p>Birthday: {formatDate(member.birth_date)}</p>
+              {member.birth_place && <p>Birth Place: {member.birth_place}</p>}
             </div>
             <div>
-              {member.parent1 && <p>Parent: {member.parent1}</p>}
-              {member.parent2 && <p>Parent: {member.parent2}</p>}
+              {member.parents?.[0] && <p>Parent: {member.parents[0]}</p>}
+              {member.parents?.[1] && <p>Parent: {member.parents[1]}</p>}
             </div>
           </div>
         </section>

@@ -1,4 +1,6 @@
 import { Document } from 'mongoose';
+import { MemberDocument } from '@mmchurchph/models';
+import { RecordStatus, RecordType } from '@/enums/records';
 
 export interface PaginatedResponse<T> {
   data: T[];
@@ -6,9 +8,6 @@ export interface PaginatedResponse<T> {
   page: number;
   pages: number;
 }
-
-import { RecordStatus, RecordType } from '@/enums/records';
-import { MemberDocument } from '@/types/member';
 
 interface RecordDocument extends Document {
   recordId: string;

@@ -3,6 +3,8 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
+import { MemberDocument } from '@mmchurchph/models';
+
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
 import { MemberFormConfirmation } from '@/components/MemberFormConfirmation';
@@ -13,7 +15,6 @@ import { API_URLS } from '@/constants/api';
 import { MemberSex, MemberSuffix } from '@/enums/member';
 import { useData, useFetch, useModal } from '@/hooks';
 import { withAdminCheck } from '@/lib/helpers';
-import { MemberDocument } from '@/types/member';
 
 import styles from './EditMember.module.scss';
 
@@ -39,7 +40,7 @@ const EditMember = () => {
 
   const [formValues, setFormValues] = useState<Partial<MemberDocument>>({
     suffix: MemberSuffix.NONE,
-    birthDate: new Date(birthday.year, birthday.month - 1, birthday.day),
+    birth_date: new Date(birthday.year, birthday.month - 1, birthday.day),
     sex: MemberSex.F,
   });
 
@@ -64,7 +65,10 @@ const EditMember = () => {
         updatedBirthday.day,
       );
 
-      setFormValues(prevForm => ({ ...prevForm, birthDate: updatedBirthDate }));
+      setFormValues(prevForm => ({
+        ...prevForm,
+        birth_date: updatedBirthDate,
+      }));
 
       return updatedBirthday;
     });
@@ -82,8 +86,8 @@ const EditMember = () => {
   }, []);
 
   const isValid = useCallback(() => {
-    const { firstName, lastName, birthDate, sex } = formValues;
-    return !!firstName && !!lastName && !!birthDate && !!sex;
+    const { first_name, last_name, birth_date, sex } = formValues;
+    return !!first_name && !!last_name && !!birth_date && !!sex;
   }, [formValues]);
 
   const saveEditedMember = useCallback(async () => {
@@ -105,7 +109,7 @@ const EditMember = () => {
 
     if (member) {
       updateStateMember(member);
-      router.push(`/members/${member.memberId}`);
+      router.push(`/members/${member.member_id}`);
     } else {
       setModal({
         isOpen: true,
@@ -157,7 +161,7 @@ const EditMember = () => {
 
       updateStateMember(memberData);
 
-      const birthDate = new Date(memberData.birthDate);
+      const birthDate = new Date(memberData.birth_date);
 
       setBirthday({
         month: birthDate.getMonth() + 1,
@@ -167,16 +171,15 @@ const EditMember = () => {
 
       setFormValues(prev => ({
         ...prev,
-        registryNumber: memberData.registryNumber,
-        firstName: memberData.firstName,
-        middleName: memberData.middleName,
-        lastName: memberData.lastName,
+        registry_number: memberData.registry_number,
+        first_name: memberData.first_name,
+        middle_name: memberData.middle_name,
+        last_name: memberData.last_name,
         suffix: memberData.suffix,
-        birthDate: birthDate,
-        birthPlace: memberData.birthPlace,
+        birth_date: birthDate,
+        birth_place: memberData.birth_place,
         sex: memberData.sex,
-        parent1: memberData.parent1,
-        parent2: memberData.parent2,
+        parents: memberData.parents,
       }));
     };
 
@@ -194,9 +197,9 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="First Name"
-            value={formValues.firstName || ''}
+            value={formValues.first_name || ''}
             onChange={e => {
-              updateFormValues('firstName', e);
+              updateFormValues('first_name', e);
             }}
           />
         </div>
@@ -205,9 +208,9 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="Middle Name"
-            value={formValues.middleName || ''}
+            value={formValues.middle_name || ''}
             onChange={e => {
-              updateFormValues('middleName', e);
+              updateFormValues('middle_name', e);
             }}
           />
         </div>
@@ -216,15 +219,18 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="Last Name"
-            value={formValues.lastName || ''}
+            value={formValues.last_name || ''}
             onChange={e => {
-              updateFormValues('lastName', e);
+              updateFormValues('last_name', e);
             }}
           />
         </div>
         <div className={styles.formGroup}>
           <label>Suffix</label>
-          <SuffixSelect suffix={formValues.suffix!} setSuffix={setSuffix} />
+          <SuffixSelect
+            suffix={formValues.suffix as MemberSuffix}
+            setSuffix={setSuffix}
+          />
         </div>
         <div className={styles.formGroup}>
           <label>Birthday *</label>
@@ -235,24 +241,28 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="Birth Place"
-            value={formValues.birthPlace || ''}
+            value={formValues.birth_place || ''}
             onChange={e => {
-              updateFormValues('birthPlace', e);
+              updateFormValues('birth_place', e);
             }}
           />
         </div>
         <div className={styles.formGroup}>
           <label>Sex *</label>
-          <SexSelect sex={formValues.sex!} setSex={setSex} />
+          <SexSelect sex={formValues.sex as MemberSex} setSex={setSex} />
         </div>
         <div className={styles.formGroup}>
           <label>Parent</label>
           <input
             type="text"
             placeholder="Enter Full Name"
-            value={formValues.parent1 || ''}
+            value={formValues.parents?.[0] || ''}
             onChange={e => {
-              updateFormValues('parent1', e);
+              const value = e.target.value;
+              setFormValues(prev => ({
+                ...prev,
+                parents: [value, prev.parents?.[1] ?? ''],
+              }));
             }}
           />
         </div>
@@ -261,9 +271,13 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="Enter Full Name"
-            value={formValues.parent2 || ''}
+            value={formValues.parents?.[1] || ''}
             onChange={e => {
-              updateFormValues('parent2', e);
+              const value = e.target.value;
+              setFormValues(prev => ({
+                ...prev,
+                parents: [prev.parents?.[0] ?? '', value],
+              }));
             }}
           />
         </div>

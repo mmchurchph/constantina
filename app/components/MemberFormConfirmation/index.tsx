@@ -1,4 +1,4 @@
-import { MemberDocument } from '@/types/member';
+import { MemberDocument } from '@mmchurchph/models';
 import { formatDate } from '@/lib/helpers';
 
 import styles from './MemberFormConfirmation.module.scss';
@@ -12,20 +12,20 @@ export const MemberFormConfirmation = ({
     <div className={styles.memberFormConfirmation}>
       <h1>Review Details:</h1>
       <h2>
-        {data.firstName} {data.middleName} {data.lastName} {data.suffix}
+        {data.first_name} {data.middle_name} {data.last_name} {data.suffix}
       </h2>
       <div className={styles.details}>
         <p>
           <span>Registry Number:</span>
-          <span>{data.registryNumber}</span>
+          <span>{data.registry_number}</span>
         </p>
         <p>
           <span>Birthday:</span>
-          <span>{data.birthDate && formatDate(data.birthDate)}</span>
+          <span>{data.birth_date && formatDate(data.birth_date)}</span>
         </p>
         <p>
           <span>Birth Place:</span>
-          <span>{data.birthPlace}</span>
+          <span>{data.birth_place}</span>
         </p>
         <p>
           <span>Sex:</span>
@@ -33,11 +33,11 @@ export const MemberFormConfirmation = ({
         </p>
         <p>
           <span>Parent:</span>
-          <span>{data.parent1}</span>
+          <span>{data.parents?.[0]}</span>
         </p>
         <p>
           <span>Parent:</span>
-          <span>{data.parent2}</span>
+          <span>{data.parents?.[1]}</span>
         </p>
       </div>
     </div>

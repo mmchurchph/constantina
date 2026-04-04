@@ -1,5 +1,4 @@
-import { AdminDocument } from '@/types/admin';
-import { AdminModel } from '@/models/admin';
+import { AdminDocument, AdminModel } from '@mmchurchph/models';
 
 /**
  * Fetches an admin document by their numeric code.
@@ -8,7 +7,7 @@ import { AdminModel } from '@/models/admin';
  * @returns The matching `AdminDocument`, or `null` if not found.
  */
 export const getAdmin = async (code: string): Promise<AdminDocument | null> => {
-  return await AdminModel.findOne({ code });
+  return await AdminModel.findOne({ password: code });
 };
 
 /**
@@ -23,7 +22,7 @@ export const updateAdmin = async (
   updates: Partial<AdminDocument>
 ): Promise<AdminDocument | null> => {
   return await AdminModel.findOneAndUpdate(
-    { code },
+    { password: code },
     updates,
     { returnDocument: 'after' }
   );

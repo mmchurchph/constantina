@@ -93,7 +93,7 @@ const CreateConfirmation = () => {
   const getFormData = useCallback(() => {
     return {
       ...formValues,
-      memberId: member!.memberId,
+      memberId: member!.member_id,
     };
   }, [formValues, member]);
 
@@ -174,7 +174,7 @@ const CreateConfirmation = () => {
 
   useEffect(() => {
     if (!member) return router.push('/create');
-    if (recordId) router.push(`/members/${member.memberId}`);
+    if (recordId) router.push(`/members/${member.member_id}`);
   }, [recordId, member, router]);
 
   if (!member || recordId || isLoading || isSubmitting) {
@@ -201,7 +201,7 @@ const CreateConfirmation = () => {
           <DateSelect
             date={recordDate}
             setDate={setConfirmationDate}
-            startYear={new Date(member.birthDate).getFullYear()}
+            startYear={new Date(member.birth_date).getFullYear()}
           />
         </div>
         <div className={styles.formGroup}>
