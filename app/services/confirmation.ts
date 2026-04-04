@@ -59,12 +59,10 @@ export const getConfirmations = async (
 ): Promise<PaginatedResponse<ConfirmationDocument>> => {
   const skip = (page - 1) * limit;
 
-  const data = await ConfirmationModel.find({})
-    .skip(skip)
-    .limit(limit)
-    .sort({ createdAt: -1 });
-
-  const total = await ConfirmationModel.countDocuments();
+  const [data, total] = await Promise.all([
+    ConfirmationModel.find({}).skip(skip).limit(limit).sort({ createdAt: -1 }),
+    ConfirmationModel.countDocuments(),
+  ]);
 
   return { data, total, page, pages: Math.ceil(total / limit) };
 };

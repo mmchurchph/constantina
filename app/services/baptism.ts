@@ -59,12 +59,10 @@ export const getBaptisms = async (
 ): Promise<PaginatedResponse<BaptismDocument>> => {
   const skip = (page - 1) * limit;
 
-  const data = await BaptismModel.find({})
-    .skip(skip)
-    .limit(limit)
-    .sort({ createdAt: -1 });
-
-  const total = await BaptismModel.countDocuments();
+  const [data, total] = await Promise.all([
+    BaptismModel.find({}).skip(skip).limit(limit).sort({ createdAt: -1 }),
+    BaptismModel.countDocuments(),
+  ]);
 
   return { data, total, page, pages: Math.ceil(total / limit) };
 };
