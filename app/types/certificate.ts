@@ -1,5 +1,5 @@
+import { MemberDocument } from '@mmchurchph/models';
 import { RecordType } from '@/enums/records';
-import { MemberDocument } from '@/types/member';
 import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
 export interface CertificateProps {

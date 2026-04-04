@@ -4,10 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
 import { DateSelect } from '@/components/DateSelect';
+import { Loading } from '@/components/Loading';
 import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 
-import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { RecordType } from '@/enums/records';
 import { useFetch, useData, useModal } from '@/hooks';
@@ -93,7 +93,7 @@ const CreateBaptism = () => {
   const getFormData = useCallback(() => {
     return {
       ...formValues,
-      memberId: member!.memberId,
+      memberId: member!.member_id,
     };
   }, [formValues, member]);
 
@@ -171,7 +171,7 @@ const CreateBaptism = () => {
 
   useEffect(() => {
     if (!member) return router.push('/create');
-    if (recordId) router.push(`/members/${member.memberId}`);
+    if (recordId) router.push(`/members/${member.member_id}`);
   }, [recordId, member, router]);
 
   if (!member || recordId || isLoading || isSubmitting) {
@@ -198,7 +198,7 @@ const CreateBaptism = () => {
           <DateSelect
             date={recordDate}
             setDate={setBaptismDate}
-            startYear={new Date(member.birthDate).getFullYear()}
+            startYear={new Date(member.birth_date).getFullYear()}
           />
         </div>
         <div className={styles.formGroup}>

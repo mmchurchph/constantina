@@ -26,7 +26,7 @@ export const Record = ({
 
     html2pdf()
       .set({
-        filename: `${type}-${member.lastName.split(' ').join('-')}.pdf`,
+        filename: `${type}-${member.last_name.split(' ').join('-')}.pdf`,
         jsPDF: {
           unit: 'mm',
           format: [210, 297], // A4 in mm

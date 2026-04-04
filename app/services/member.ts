@@ -1,8 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
-
+import { MemberDocument, MemberModel } from '@mmchurchph/models';
 import { MemberStatus } from '@/enums/member';
-import { MemberModel } from '@/models/member';
-import { MemberDocument } from '@/types/member';
 
 /**
  * Creates a new member document with a generated UUID and default status.
@@ -11,11 +9,11 @@ import { MemberDocument } from '@/types/member';
  * @returns The created `MemberDocument`.
  */
 export const createMember = async (
-  payload: Partial<MemberDocument>
+  payload: Partial<MemberDocument>,
 ): Promise<MemberDocument> => {
   const data: Partial<MemberDocument> = {
     ...payload,
-    memberId: uuidv4(),
+    member_id: uuidv4(),
     status: MemberStatus.OK,
   };
 
@@ -29,9 +27,9 @@ export const createMember = async (
  * @returns The matching `MemberDocument`, or `null` if not found.
  */
 export const getMember = async (
-  memberId: string
+  memberId: string,
 ): Promise<MemberDocument | null> => {
-  return await MemberModel.findOne({ memberId });
+  return await MemberModel.findOne({ member_id: memberId });
 };
 
 /**
@@ -41,9 +39,9 @@ export const getMember = async (
  * @returns The matching `MemberDocument`, or `null` if not found.
  */
 export const getMemberByRegistryNumber = async (
-  registryNumber: string
+  registryNumber: string,
 ): Promise<MemberDocument | null> => {
-  return await MemberModel.findOne({ registryNumber });
+  return await MemberModel.findOne({ registry_number: registryNumber });
 };
 
 /**
@@ -56,11 +54,11 @@ export const getMemberByRegistryNumber = async (
  */
 export const getMembersByName = async (
   firstName: string,
-  lastName: string
+  lastName: string,
 ): Promise<MemberDocument[]> => {
   return await MemberModel.find({
-    ...(firstName && { firstName }),
-    ...(lastName && { lastName }),
+    ...(firstName && { first_name: firstName }),
+    ...(lastName && { last_name: lastName }),
   });
 };
 
@@ -73,11 +71,9 @@ export const getMembersByName = async (
  */
 export const updateMember = async (
   memberId: string,
-  payload: Partial<MemberDocument>
+  payload: Partial<MemberDocument>,
 ): Promise<MemberDocument | null> => {
-  return await MemberModel.findOneAndUpdate(
-    { memberId },
-    payload,
-    { returnDocument: 'after' }
-  );
+  return await MemberModel.findOneAndUpdate({ member_id: memberId }, payload, {
+    returnDocument: 'after',
+  });
 };

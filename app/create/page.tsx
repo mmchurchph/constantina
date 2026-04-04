@@ -3,11 +3,12 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
+import { MemberDocument } from '@mmchurchph/models';
+
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { withAdminCheck } from '@/lib/helpers';
 import { useFetch } from '@/hooks';
-import { MemberDocument } from '@/types/member';
 
 import styles from './Create.module.scss';
 
@@ -23,17 +24,17 @@ const Create = () => {
       if (e.target.validity.valid) setRegistryNumber(e.target.value);
       else setRegistryNumber(null);
     },
-    []
+    [],
   );
 
   const checkRegistry = useCallback(async () => {
     setIsSubmitting(true);
 
     const member = await fetchGet<MemberDocument>(
-      `${API_URLS.MEMBERS}/${registryNumber}?by=registry`
+      `${API_URLS.MEMBERS}/${registryNumber}?by=registry`,
     );
 
-    if (member) return router.push(`/members/${member.memberId}`);
+    if (member) return router.push(`/members/${member.member_id}`);
     router.push(`/create/member/${registryNumber}`);
   }, [fetchGet, registryNumber, router]);
 

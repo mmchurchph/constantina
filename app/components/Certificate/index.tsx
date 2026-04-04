@@ -3,7 +3,6 @@ import { forwardRef } from 'react';
 import { CertificateHeader } from '@/components/CertificateHeader';
 import { MemberSex } from '@/enums/member';
 import { CertificateProps } from '@/types/certificate';
-
 import { formatDate, formatFancyDate, formatMemberName } from '@/lib/helpers';
 
 import styles from './Certificate.module.scss';
@@ -17,19 +16,19 @@ export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
         <p className={styles.italic}>This certifies that</p>
         <h3>{formatMemberName(member)}</h3>
         <div className={styles.birth}>
-          {member.parent1 && (
+          {member.parents?.[0] && (
             <p>
               <span className={styles.italic}>
                 the {member.sex === MemberSex.F ? 'daughter' : 'son'} of
               </span>{' '}
-              {member.parent1}
-              {member.parent2 ? ` and ${member.parent2}` : ''}
+              {member.parents[0]}
+              {member.parents[1] ? ` and ${member.parents[1]}` : ''}
             </p>
           )}
           <p>
             <span className={styles.italic}>born on</span>{' '}
-            {formatDate(member.birthDate)}
-            {member.birthPlace ? ` in ${member.birthPlace}` : ''}
+            {formatDate(member.birth_date)}
+            {member.birth_place ? ` in ${member.birth_place}` : ''}
           </p>
         </div>
         <p className={styles.italic}>Received</p>

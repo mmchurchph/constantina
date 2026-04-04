@@ -1,4 +1,4 @@
-import { MemberDocument } from '@/types/member';
+import { MemberDocument } from '@mmchurchph/models';
 
 /**
  * Formats a member's full name including optional middle name and suffix.
@@ -7,7 +7,7 @@ import { MemberDocument } from '@/types/member';
  * @returns The full name string.
  */
 export const formatMemberName = (member: MemberDocument): string => {
-  return `${member.firstName}${
-    member.middleName ? ` ${member.middleName}` : ''
-  } ${member.lastName}${member.suffix ? ` ${member.suffix}` : ''}`;
+  return `${member.first_name}${
+    member.middle_name ? ` ${member.middle_name}` : ''
+  } ${member.last_name}${member.suffix ? ` ${member.suffix}` : ''}`;
 };
