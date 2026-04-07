@@ -63,6 +63,33 @@ export const getMembersByName = async (
 };
 
 /**
+ * Searches for members by any combination of first name, last name,
+ * date of birth, or registry number. Name fields use case-insensitive
+ * partial matching; birthDate and registryNumber are exact.
+ *
+ * @param params.firstName - First name substring to filter by.
+ * @param params.lastName - Last name substring to filter by.
+ * @param params.birthDate - ISO date string to filter by.
+ * @param params.registryNumber - Exact registry number to match.
+ * @returns An array of matching `MemberDocument` records.
+ */
+export const searchMembers = async (params: {
+  firstName?: string;
+  lastName?: string;
+  birthDate?: string;
+  registryNumber?: string;
+}): Promise<MemberDocument[]> => {
+  const { firstName, lastName, birthDate, registryNumber } = params;
+
+  return await MemberModel.find({
+    ...(firstName && { first_name: { $regex: firstName, $options: 'i' } }),
+    ...(lastName && { last_name: { $regex: lastName, $options: 'i' } }),
+    ...(registryNumber && { registry_number: registryNumber }),
+    ...(birthDate && { birth_date: new Date(birthDate) }),
+  });
+};
+
+/**
  * Applies a partial update to a member document.
  *
  * @param memberId - The member's UUID.

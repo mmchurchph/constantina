@@ -5,7 +5,7 @@ import { AUDIT_ACTIONS } from '@/constants/audit';
 import { connectDatabase } from '@/lib/database';
 import { getRequestLocation, withApiAuth } from '@/lib/server';
 
-import { createMember, getMembersByName } from '@/services/member';
+import { createMember, searchMembers } from '@/services/member';
 import { createAudit } from '@/services/audit';
 
 /**
@@ -22,9 +22,12 @@ export const GET = withApiAuth(async (request: Request) => {
     await connectDatabase();
 
     const { searchParams } = new URL(request.url);
-    const firstName = searchParams.get('firstName') ?? '';
-    const lastName = searchParams.get('lastName') ?? '';
-    const members = await getMembersByName(firstName, lastName);
+    const members = await searchMembers({
+      firstName: searchParams.get('firstName') ?? undefined,
+      lastName: searchParams.get('lastName') ?? undefined,
+      birthDate: searchParams.get('birthDate') ?? undefined,
+      registryNumber: searchParams.get('registryNumber') ?? undefined,
+    });
 
     return NextResponse.json(members);
   } catch (error) {
