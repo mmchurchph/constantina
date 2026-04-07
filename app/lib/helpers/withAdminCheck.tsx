@@ -45,16 +45,14 @@ export const withAdminCheck = <P extends object>(
       if (isInitialized) return;
       setIsInitialized(true);
 
-      if (admin) return setIsAuthorized(true);
+      const resolvedAdmin = admin ?? getAdminSession();
 
-      const savedAdmin = getAdminSession();
-
-      if (!savedAdmin) {
+      if (!resolvedAdmin) {
         router.push('/');
         return;
       }
 
-      updateStateAdmin(savedAdmin);
+      if (!admin) updateStateAdmin(resolvedAdmin);
       setIsAuthorized(true);
 
       const getConfigList = async () => {
