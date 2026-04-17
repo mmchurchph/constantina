@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useCallback, useContext } from 'react';
 import type { Admin, Officiant } from '@mmchurchph/types';
 
 import { AppContext } from '@/lib/context';
@@ -21,17 +21,20 @@ export const useData = () => {
 
   const { state, dispatch } = context;
 
-  /** Sets or clears the active admin. */
-  const updateStateAdmin = (admin: Admin | null) =>
-    dispatch({ type: 'SET_ADMIN', payload: admin });
+  const updateStateAdmin = useCallback(
+    (admin: Admin | null) => dispatch({ type: 'SET_ADMIN', payload: admin }),
+    [dispatch],
+  );
 
-  /** Replaces the full list of config documents. */
-  const updateStateConfigs = (configs: ConfigDocument[]) =>
-    dispatch({ type: 'SET_CONFIGS', payload: configs });
+  const updateStateConfigs = useCallback(
+    (configs: ConfigDocument[]) => dispatch({ type: 'SET_CONFIGS', payload: configs }),
+    [dispatch],
+  );
 
-  /** Replaces the full list of officiant documents. */
-  const updateStateOfficiants = (officiants: Officiant[]) =>
-    dispatch({ type: 'SET_OFFICIANTS', payload: officiants });
+  const updateStateOfficiants = useCallback(
+    (officiants: Officiant[]) => dispatch({ type: 'SET_OFFICIANTS', payload: officiants }),
+    [dispatch],
+  );
 
   return {
     ...state,

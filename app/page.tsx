@@ -5,7 +5,6 @@ import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
 import type { Admin } from '@mmchurchph/types';
 
-import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { useFetch, useData } from '@/hooks';
 import { getAdminSession, setAdminSession } from '@/lib/adminSession';
@@ -14,14 +13,19 @@ import styles from '@/styles/page.module.scss';
 
 const Home = () => {
   const [code, setCode] = useState<string>('');
-  const [isAdminVerified, setIsAdminVerified] = useState<boolean>(false);
-  const [isInitialized, setIsInitialized] = useState<boolean>(false);
+  const [isAdminVerified, setIsAdminVerified] = useState<boolean>(() => !!getAdminSession());
+  const [hasAttempted, setHasAttempted] = useState<boolean>(false);
 
   const { isLoading, fetchPatch } = useFetch();
   const { admin, updateStateAdmin } = useData();
 
+  useEffect(() => {
+    const savedAdmin = getAdminSession();
+    if (savedAdmin) updateStateAdmin(savedAdmin);
+  }, [updateStateAdmin]);
+
   const updateCode = (evt: ChangeEvent<HTMLInputElement>) => {
-    if (isAdminVerified) setIsAdminVerified(false);
+    if (hasAttempted) setHasAttempted(false);
     setCode(evt.target.value.toUpperCase());
   };
 
@@ -31,31 +35,15 @@ const Home = () => {
 
     updateStateAdmin(adminData);
     setAdminSession(adminData);
-
-    setIsAdminVerified(true);
+    setHasAttempted(true);
+    if (adminData) setIsAdminVerified(true);
   }, [code, fetchPatch, updateStateAdmin]);
-
-  useEffect(() => {
-    if (isInitialized) return;
-    setIsInitialized(true);
-
-    if (!isAdminVerified) {
-      const savedAdmin = getAdminSession();
-
-      if (savedAdmin) {
-        updateStateAdmin(savedAdmin);
-        setIsAdminVerified(true);
-      }
-    }
-  }, [isAdminVerified, isInitialized, updateStateAdmin]);
 
   let description = 'Please enter your Admin code:';
 
-  if (!isLoading && isAdminVerified && admin === null) {
+  if (!isLoading && hasAttempted && !admin) {
     description = 'Code Invalid. Please try again:';
   }
-
-  if (!isInitialized) return <Loading />;
 
   return (
     <div className={styles.launchpad}>
