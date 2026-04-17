@@ -19,11 +19,6 @@ export const appReducer = (state: AppState, action: AppAction): AppState => {
         ...state,
         configs: action.payload,
       };
-    case 'SET_MEMBER':
-      return {
-        ...state,
-        member: action.payload,
-      };
     case 'SET_OFFICIANTS':
       return {
         ...state,

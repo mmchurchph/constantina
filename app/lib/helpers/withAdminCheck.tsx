@@ -9,7 +9,7 @@ import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { getAdminSession } from '@/lib/adminSession';
 import { ConfigDocument } from '@/types/config';
-import { OfficiantDocument } from '@/types/officiant';
+import type { Officiant } from '@mmchurchph/types';
 
 /**
  * Higher-order component that guards a page behind admin authentication.
@@ -39,12 +39,8 @@ export const withAdminCheck = <P extends object>(
     const { fetchGetList } = useFetch();
 
     const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
-    const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
     useEffect(() => {
-      if (isInitialized) return;
-      setIsInitialized(true);
-
       const resolvedAdmin = admin ?? getAdminSession();
 
       if (!resolvedAdmin) {
@@ -55,34 +51,17 @@ export const withAdminCheck = <P extends object>(
       if (!admin) updateStateAdmin(resolvedAdmin);
       setIsAuthorized(true);
 
-      const getConfigList = async () => {
-        const configList = await fetchGetList<ConfigDocument>(API_URLS.CONFIGS);
-        updateStateConfigs(configList);
-      };
+      if (configs.length === 0) {
+        fetchGetList<ConfigDocument>(API_URLS.CONFIGS).then(updateStateConfigs);
+      }
 
-      const getOfficiantList = async () => {
-        const officiantList = await fetchGetList<OfficiantDocument>(
-          API_URLS.OFFICIANTS,
-        );
+      if (officiants.length === 0) {
+        fetchGetList<Officiant>(API_URLS.OFFICIANTS).then(updateStateOfficiants);
+      }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
-        updateStateOfficiants(officiantList);
-      };
-
-      if (configs.length === 0) getConfigList();
-      if (officiants.length === 0) getOfficiantList();
-    }, [
-      admin,
-      configs,
-      fetchGetList,
-      isInitialized,
-      officiants,
-      router,
-      updateStateAdmin,
-      updateStateConfigs,
-      updateStateOfficiants,
-    ]);
-
-    if (!isInitialized || !isAuthorized) return <Loading />;
+    if (!isAuthorized) return <Loading />;
 
     return <WrappedComponent {...props} />;
   };

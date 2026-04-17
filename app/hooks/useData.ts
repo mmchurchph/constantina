@@ -1,9 +1,8 @@
-import { useContext } from 'react';
-import { AdminDocument, MemberDocument } from '@mmchurchph/models';
+import { useCallback, useContext } from 'react';
+import type { Admin, Officiant } from '@mmchurchph/types';
 
 import { AppContext } from '@/lib/context';
 import { ConfigDocument } from '@/types/config';
-import { OfficiantDocument } from '@/types/officiant';
 
 /**
  * Provides access to the app-wide domain state and its update functions.
@@ -22,27 +21,25 @@ export const useData = () => {
 
   const { state, dispatch } = context;
 
-  /** Sets or clears the active admin. */
-  const updateStateAdmin = (admin: AdminDocument | null) =>
-    dispatch({ type: 'SET_ADMIN', payload: admin });
+  const updateStateAdmin = useCallback(
+    (admin: Admin | null) => dispatch({ type: 'SET_ADMIN', payload: admin }),
+    [dispatch],
+  );
 
-  /** Replaces the full list of config documents. */
-  const updateStateConfigs = (configs: ConfigDocument[]) =>
-    dispatch({ type: 'SET_CONFIGS', payload: configs });
+  const updateStateConfigs = useCallback(
+    (configs: ConfigDocument[]) => dispatch({ type: 'SET_CONFIGS', payload: configs }),
+    [dispatch],
+  );
 
-  /** Sets or clears the currently selected member. */
-  const updateStateMember = (member: MemberDocument | null) =>
-    dispatch({ type: 'SET_MEMBER', payload: member });
-
-  /** Replaces the full list of officiant documents. */
-  const updateStateOfficiants = (officiants: OfficiantDocument[]) =>
-    dispatch({ type: 'SET_OFFICIANTS', payload: officiants });
+  const updateStateOfficiants = useCallback(
+    (officiants: Officiant[]) => dispatch({ type: 'SET_OFFICIANTS', payload: officiants }),
+    [dispatch],
+  );
 
   return {
     ...state,
     updateStateAdmin,
     updateStateConfigs,
-    updateStateMember,
     updateStateOfficiants,
   };
 };

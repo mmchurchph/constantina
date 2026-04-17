@@ -1,5 +1,5 @@
 import { Document } from 'mongoose';
-import { MemberDocument } from '@mmchurchph/models';
+import type { Member } from '@mmchurchph/types';
 import { RecordStatus, RecordType } from '@/enums/records';
 
 export interface PaginatedResponse<T> {
@@ -33,7 +33,7 @@ export interface ConfirmationDocument extends RecordDocument {
 
 export interface RecordProps {
   type: RecordType;
-  member: MemberDocument;
+  member: Member;
   minister: string;
   record: BaptismDocument | ConfirmationDocument | null;
   officiant: string | null;

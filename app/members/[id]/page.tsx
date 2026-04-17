@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { MemberDocument } from '@mmchurchph/models';
+import type { Member } from '@mmchurchph/types';
 
 import { Loading } from '@/components/Loading';
 import { Record } from '@/components/Record';
@@ -32,8 +32,9 @@ const Member = () => {
   const id = params.id as string;
 
   const { isLoading, fetchGet } = useFetch();
-  const { configs, member, officiants, updateStateMember } = useData();
+  const { configs, officiants } = useData();
 
+  const [member, setMember] = useState<Member | null>(null);
   const [baptism, setBaptism] = useState<BaptismDocument | null>(null);
   const [confirmation, setConfirmation] = useState<ConfirmationDocument | null>(
     null,
@@ -47,13 +48,13 @@ const Member = () => {
     setIsMemberVerified(true);
 
     const verifyMember = async () => {
-      const memberData = await fetchGet<MemberDocument>(
+      const memberData = await fetchGet<Member>(
         `${API_URLS.MEMBERS}/${id}`,
       );
 
       if (!memberData) return router.push('/');
 
-      updateStateMember(memberData);
+      setMember(memberData);
 
       const baptism = await fetchGet<BaptismDocument>(
         `${API_URLS.RECORDS}/baptism/${memberData.member_id}?by=memberId`,
@@ -69,7 +70,7 @@ const Member = () => {
     };
 
     verifyMember();
-  }, [fetchGet, id, isMemberVerified, member, router, updateStateMember]);
+  }, [fetchGet, id, isMemberVerified, router]);
 
   if (!member || !isMemberVerified || isLoading) return <Loading />;
 

@@ -1,16 +1,16 @@
-import { AdminDocument } from '@mmchurchph/models';
+import type { Admin } from '@mmchurchph/types';
 
 const SESSION_KEY = 'constantina-admin';
 
 /**
  * Reads the admin session from `sessionStorage`.
  *
- * @returns The stored `AdminDocument`, or `null` if absent or unreadable.
+ * @returns The stored `Admin`, or `null` if absent or unreadable.
  */
-export const getAdminSession = (): AdminDocument | null => {
+export const getAdminSession = (): Admin | null => {
   try {
     const saved = sessionStorage.getItem(SESSION_KEY);
-    return saved ? (JSON.parse(saved) as AdminDocument) : null;
+    return saved ? (JSON.parse(saved) as Admin) : null;
   } catch {
     return null;
   }
@@ -21,7 +21,7 @@ export const getAdminSession = (): AdminDocument | null => {
  *
  * @param admin - The admin document to persist, or `null` to remove the session.
  */
-export const setAdminSession = (admin: AdminDocument | null): void => {
+export const setAdminSession = (admin: Admin | null): void => {
   if (admin === null) {
     sessionStorage.removeItem(SESSION_KEY);
   } else {
