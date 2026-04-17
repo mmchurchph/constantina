@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
-import { AdminDocument } from '@mmchurchph/models';
+import type { Admin } from '@mmchurchph/types';
 
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
@@ -27,7 +27,7 @@ const Home = () => {
 
   const authenticate = useCallback(async () => {
     const url = `${API_URLS.ADMINS}/${code}`;
-    const adminData = await fetchPatch<AdminDocument>(url, {});
+    const adminData = await fetchPatch<Admin>(url, {});
 
     updateStateAdmin(adminData);
     setAdminSession(adminData);

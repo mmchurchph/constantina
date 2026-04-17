@@ -1,4 +1,4 @@
-import { MemberDocument } from '@mmchurchph/models';
+import type { Member } from '@mmchurchph/types';
 import { formatDate } from '@/lib/helpers';
 
 import styles from './MemberFormConfirmation.module.scss';
@@ -6,7 +6,7 @@ import styles from './MemberFormConfirmation.module.scss';
 export const MemberFormConfirmation = ({
   data,
 }: {
-  data: Partial<MemberDocument>;
+  data: Partial<Member>;
 }) => {
   return (
     <div className={styles.memberFormConfirmation}>

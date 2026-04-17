@@ -3,7 +3,7 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import { MemberDocument } from '@mmchurchph/models';
+import type { Member } from '@mmchurchph/types';
 
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
@@ -26,7 +26,7 @@ const EditMember = () => {
   const today = new Date();
 
   const { fetchGet, fetchPatch, isLoading } = useFetch();
-  const { admin, member, updateStateMember } = useData();
+  const { admin } = useData();
   const { setModal } = useModal();
 
   const [isMemberVerified, setIsMemberVerified] = useState<boolean>(false);
@@ -38,7 +38,7 @@ const EditMember = () => {
     year: today.getFullYear(),
   });
 
-  const [formValues, setFormValues] = useState<Partial<MemberDocument>>({
+  const [formValues, setFormValues] = useState<Partial<Member>>({
     suffix: MemberSuffix.NONE,
     birth_date: new Date(birthday.year, birthday.month - 1, birthday.day),
     sex: MemberSex.F,
@@ -102,13 +102,12 @@ const EditMember = () => {
 
     setIsSubmitting(true);
 
-    const member = await fetchPatch<MemberDocument>(
+    const member = await fetchPatch<Member>(
       `${API_URLS.MEMBERS}/${memberId}`,
       formValues,
     );
 
     if (member) {
-      updateStateMember(member);
       router.push(`/members/${member.member_id}`);
     } else {
       setModal({
@@ -119,15 +118,7 @@ const EditMember = () => {
       });
       setIsSubmitting(false);
     }
-  }, [
-    admin,
-    fetchPatch,
-    memberId,
-    router,
-    updateStateMember,
-    setModal,
-    formValues,
-  ]);
+  }, [admin, fetchPatch, memberId, router, setModal, formValues]);
 
   const confirmMemberEdit = useCallback(async () => {
     if (!admin) {
@@ -153,13 +144,11 @@ const EditMember = () => {
     setIsMemberVerified(true);
 
     const verifyMember = async () => {
-      const memberData = await fetchGet<MemberDocument>(
+      const memberData = await fetchGet<Member>(
         `${API_URLS.MEMBERS}/${memberId}`,
       );
 
       if (!memberData) return router.push('/');
-
-      updateStateMember(memberData);
 
       const birthDate = new Date(memberData.birth_date);
 
@@ -184,7 +173,7 @@ const EditMember = () => {
     };
 
     verifyMember();
-  }, [fetchGet, isMemberVerified, member, memberId, router, updateStateMember]);
+  }, [fetchGet, isMemberVerified, memberId, router]);
 
   if (!isMemberVerified || isLoading || isSubmitting) return <Loading />;
 

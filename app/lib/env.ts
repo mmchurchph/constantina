@@ -13,11 +13,8 @@ const requireEnv = (key: string): string => {
 
 /** MongoDB collection names resolved from environment variables. */
 export const COLLECTION_NAMES = {
-  ADMINS: requireEnv('MONGODB_COLLECTION_ADMINS'),
   BAPTISM: requireEnv('MONGODB_COLLECTION_BAPTISM'),
   CONFIGS: requireEnv('MONGODB_COLLECTION_CONFIGS'),
   CONFIRMATION: requireEnv('MONGODB_COLLECTION_CONFIRMATION'),
   LOGS: requireEnv('MONGODB_COLLECTION_LOGS'),
-  MEMBERS: requireEnv('MONGODB_COLLECTION_MEMBERS'),
-  OFFICIANTS: requireEnv('MONGODB_COLLECTION_OFFICIANTS'),
 };

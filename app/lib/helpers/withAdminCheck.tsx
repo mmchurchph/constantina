@@ -9,7 +9,7 @@ import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { getAdminSession } from '@/lib/adminSession';
 import { ConfigDocument } from '@/types/config';
-import { OfficiantDocument } from '@/types/officiant';
+import type { Officiant } from '@mmchurchph/types';
 
 /**
  * Higher-order component that guards a page behind admin authentication.
@@ -61,7 +61,7 @@ export const withAdminCheck = <P extends object>(
       };
 
       const getOfficiantList = async () => {
-        const officiantList = await fetchGetList<OfficiantDocument>(
+        const officiantList = await fetchGetList<Officiant>(
           API_URLS.OFFICIANTS,
         );
 

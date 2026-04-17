@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
-import { MemberDocument } from '@mmchurchph/models';
+import type { Member } from '@mmchurchph/types';
 
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
@@ -30,7 +30,7 @@ const Create = () => {
   const checkRegistry = useCallback(async () => {
     setIsSubmitting(true);
 
-    const member = await fetchGet<MemberDocument>(
+    const member = await fetchGet<Member>(
       `${API_URLS.MEMBERS}/${registryNumber}?by=registry`,
     );
 

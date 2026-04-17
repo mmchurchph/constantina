@@ -1,7 +1,9 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+
+import type { Member } from '@mmchurchph/types';
 
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
@@ -23,11 +25,15 @@ import styles from './CreateBaptism.module.scss';
 
 const CreateBaptism = () => {
   const router = useRouter();
+  const params = useParams();
 
-  const { isLoading, fetchPost } = useFetch();
-  const { admin, member, officiants } = useData();
+  const id = params.id as string;
+
+  const { isLoading, fetchGet, fetchPost } = useFetch();
+  const { admin, officiants } = useData();
   const { setModal } = useModal();
 
+  const [member, setMember] = useState<Member | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [recordId, setRecordId] = useState<string | null>(null);
 
@@ -40,15 +46,22 @@ const CreateBaptism = () => {
   });
 
   const [formValues, setFormValues] = useState<Partial<BaptismDocument>>({
-    ...(officiants[0] && { officiantId: officiants[0].officiantId }),
+    ...(officiants[0] && { officiantId: officiants[0].officiant_id }),
     recordDate: new Date(recordDate.year, recordDate.month - 1, recordDate.day),
     godparents: Array(4).fill(''),
   });
 
+  useEffect(() => {
+    if (member) return;
+    fetchGet<Member>(`${API_URLS.MEMBERS}/${id}`).then(data => {
+      if (!data) return router.push('/create');
+      setMember(data);
+    });
+  }, [fetchGet, member, id, router]);
+
   const updateFormValues = useCallback(
     (type: string, e: React.ChangeEvent<HTMLInputElement>) => {
       const updatedValue = e.target.value;
-
       setFormValues(prev => ({
         ...prev,
         [type]: updatedValue !== '' ? updatedValue : undefined,
@@ -91,10 +104,7 @@ const CreateBaptism = () => {
   }, [formValues]);
 
   const getFormData = useCallback(() => {
-    return {
-      ...formValues,
-      memberId: member!.member_id,
-    };
+    return { ...formValues, memberId: member!.member_id };
   }, [formValues, member]);
 
   const createBaptism = useCallback(async () => {
@@ -109,11 +119,9 @@ const CreateBaptism = () => {
 
     setIsSubmitting(true);
 
-    const updatedFormValues = getFormData();
-
     const baptism = await fetchPost<BaptismDocument>(
       `${API_URLS.RECORDS}/baptism`,
-      { admin, payload: updatedFormValues },
+      { admin, payload: getFormData() },
     );
 
     if (baptism) {
@@ -140,15 +148,13 @@ const CreateBaptism = () => {
       });
     }
 
-    const updatedFormValues = getFormData();
-
     setModal({
       isOpen: true,
       isError: false,
       content: (
         <MemberRecordConfirmation
           type={RecordType.Baptism}
-          data={updatedFormValues}
+          data={getFormData()}
           memberName={formatMemberName(member!)}
           officiantName={formatOfficiantNameById(
             officiants,
@@ -170,13 +176,10 @@ const CreateBaptism = () => {
   ]);
 
   useEffect(() => {
-    if (!member) return router.push('/create');
-    if (recordId) router.push(`/members/${member.member_id}`);
+    if (recordId && member) router.push(`/members/${member.member_id}`);
   }, [recordId, member, router]);
 
-  if (!member || recordId || isLoading || isSubmitting) {
-    return <Loading />;
-  }
+  if (!member || recordId || isLoading || isSubmitting) return <Loading />;
 
   if (officiants.length === 0) return <div>Error: No Officiants Found.</div>;
 
@@ -189,7 +192,7 @@ const CreateBaptism = () => {
           <label>Officiant *</label>
           <OfficiantSelect
             officiants={officiants}
-            selected={formValues.officiantId || officiants[0].officiantId}
+            selected={formValues.officiantId || officiants[0].officiant_id}
             setOfficiant={setOfficiantId}
           />
         </div>
@@ -205,27 +208,21 @@ const CreateBaptism = () => {
           <label>Record Book No.</label>
           <input
             type="number"
-            onChange={e => {
-              updateFormValues('recordBook', e);
-            }}
+            onChange={e => updateFormValues('recordBook', e)}
           />
         </div>
         <div className={styles.formGroup}>
           <label>Record Book Page</label>
           <input
             type="number"
-            onChange={e => {
-              updateFormValues('recordBookPage', e);
-            }}
+            onChange={e => updateFormValues('recordBookPage', e)}
           />
         </div>
         <div className={styles.formGroup}>
           <label>Record Book Line</label>
           <input
             type="number"
-            onChange={e => {
-              updateFormValues('recordBookLine', e);
-            }}
+            onChange={e => updateFormValues('recordBookLine', e)}
           />
         </div>
         {formValues.godparents!.map((_g, index) => (
@@ -234,9 +231,7 @@ const CreateBaptism = () => {
             <input
               type="text"
               placeholder="Enter Full Name"
-              onChange={e => {
-                updateGodparents(index, e);
-              }}
+              onChange={e => updateGodparents(index, e)}
             />
           </div>
         ))}

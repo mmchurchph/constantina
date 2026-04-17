@@ -122,7 +122,7 @@ export const Record = ({
           <div className={styles.actions}>
             <Link
               className={styles.link}
-              href={`/create/${type.toLowerCase()}`}>
+              href={`/create/${type.toLowerCase()}/${member.member_id}`}>
               Add {type}
             </Link>
           </div>

@@ -3,7 +3,7 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import { MemberDocument } from '@mmchurchph/models';
+import type { Member } from '@mmchurchph/types';
 
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
@@ -23,7 +23,7 @@ const CreateMember = () => {
   const router = useRouter();
 
   const { isLoading, fetchPost } = useFetch();
-  const { admin, member, updateStateMember } = useData();
+  const { admin } = useData();
   const { setModal } = useModal();
 
   const registryNumber = params.id as string;
@@ -37,7 +37,7 @@ const CreateMember = () => {
     year: today.getFullYear(),
   });
 
-  const [formValues, setFormValues] = useState<Partial<MemberDocument>>({
+  const [formValues, setFormValues] = useState<Partial<Member>>({
     suffix: MemberSuffix.NONE,
     birth_date: new Date(birthday.year, birthday.month - 1, birthday.day),
     sex: MemberSex.F,
@@ -106,13 +106,12 @@ const CreateMember = () => {
 
     const updatedFormValues = getFormData();
 
-    const member = await fetchPost<MemberDocument>(API_URLS.MEMBERS, {
+    const member = await fetchPost<Member>(API_URLS.MEMBERS, {
       admin,
       payload: updatedFormValues,
     });
 
     if (member) {
-      updateStateMember(member);
       router.push(`/members/${member.member_id}`);
     } else {
       setModal({
@@ -124,7 +123,7 @@ const CreateMember = () => {
 
       setIsSubmitting(false);
     }
-  }, [admin, fetchPost, getFormData, router, updateStateMember, setModal]);
+  }, [admin, fetchPost, getFormData, router, setModal]);
 
   const confirmMemberRegistration = useCallback(async () => {
     if (!admin) {
@@ -147,12 +146,10 @@ const CreateMember = () => {
   }, [admin, getFormData, registerMember, router, setModal]);
 
   useEffect(() => {
-    if (member) return updateStateMember(null);
-
     if (!registryNumber || !/^\d{4}-\d{5}$/.test(registryNumber)) {
-      return router.push('/create');
+      router.push('/create');
     }
-  }, [member, registryNumber, router, updateStateMember]);
+  }, [registryNumber, router]);
 
   if (isLoading || isSubmitting) return <Loading />;
 

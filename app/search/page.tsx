@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
 
-import { MemberDocument } from '@mmchurchph/models';
+import type { Member } from '@mmchurchph/types';
 
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
@@ -20,7 +20,7 @@ const Search = () => {
   const [birthDate, setBirthDate] = useState('');
   const [registryNumber, setRegistryNumber] = useState('');
 
-  const [results, setResults] = useState<MemberDocument[] | null>(null);
+  const [results, setResults] = useState<Member[] | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
 
   const hasInput = firstName || lastName || birthDate || registryNumber;
@@ -32,7 +32,7 @@ const Search = () => {
     if (birthDate) params.set('birthDate', birthDate);
     if (registryNumber) params.set('registryNumber', registryNumber);
 
-    const members = await fetchGetList<MemberDocument>(
+    const members = await fetchGetList<Member>(
       `${API_URLS.MEMBERS}?${params.toString()}`,
     );
 

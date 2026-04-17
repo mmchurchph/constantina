@@ -1,13 +1,7 @@
-import { OfficiantDocument } from '@/types/officiant';
+import type { Officiant } from '@mmchurchph/types';
 
-/**
- * Formats an officiant's full name including optional middle name.
- *
- * @param officiant - The officiant document.
- * @returns The full name string.
- */
-export const formatOfficiantName = (officiant: OfficiantDocument): string => {
-  return `${officiant.firstName}${
-    officiant.middleName ? ` ${officiant.middleName}` : ''
-  } ${officiant.lastName}`;
+export const formatOfficiantName = (officiant: Officiant): string => {
+  return `${officiant.first_name}${
+    officiant.middle_name ? ` ${officiant.middle_name}` : ''
+  } ${officiant.last_name}`;
 };
