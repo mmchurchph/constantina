@@ -10,8 +10,7 @@ export const useFetch = () => {
       const response = await fetch(url, { method: 'DELETE' });
       if (!response.ok) throw new Error('Constantina: DELETE Request Failed');
       return await response.json() as T;
-    } catch (error) {
-      console.error(error);
+    } catch {
       return null;
     } finally {
       setLoadingCount(c => c - 1);
@@ -25,8 +24,7 @@ export const useFetch = () => {
       if (response.status === 404) return null;
       if (!response.ok) throw new Error('Constantina: GET Request Failed');
       return await response.json() as T;
-    } catch (error) {
-      console.error(error);
+    } catch {
       return null;
     } finally {
       setLoadingCount(c => c - 1);
@@ -39,8 +37,7 @@ export const useFetch = () => {
       const response = await fetch(url);
       if (!response.ok) throw new Error('Constantina: GET Request Failed');
       return await response.json() as T[];
-    } catch (error) {
-      console.error(error);
+    } catch {
       return [];
     } finally {
       setLoadingCount(c => c - 1);
@@ -58,8 +55,7 @@ export const useFetch = () => {
         });
         if (!response.ok) throw new Error('Constantina: PATCH Request Failed');
         return await response.json() as T;
-      } catch (error) {
-        console.error(error);
+      } catch {
         return null;
       } finally {
         setLoadingCount(c => c - 1);
@@ -79,8 +75,7 @@ export const useFetch = () => {
         });
         if (!response.ok) throw new Error('Constantina: POST Request Failed');
         return await response.json() as T;
-      } catch (error) {
-        console.error(error);
+      } catch {
         return null;
       } finally {
         setLoadingCount(c => c - 1);
