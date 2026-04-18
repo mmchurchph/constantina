@@ -27,21 +27,21 @@ export const MemberRecordConfirmation = ({
           </p>
           <p>
             <span>{type} Date:</span>
-            <span>{data.recordDate && formatDate(data.recordDate)}</span>
+            <span>{data.record_date && formatDate(data.record_date)}</span>
           </p>
         </section>
         <section>
           <p>
             <span>Record Book Number:</span>
-            <span>{data.recordBook}</span>
+            <span>{data.record_book}</span>
           </p>
           <p>
             <span>Record Book Page:</span>
-            <span>{data.recordBookPage}</span>
+            <span>{data.record_book_page}</span>
           </p>
           <p>
             <span>Record Book Line:</span>
-            <span>{data.recordBookLine}</span>
+            <span>{data.record_book_line}</span>
           </p>
         </section>
         <section>

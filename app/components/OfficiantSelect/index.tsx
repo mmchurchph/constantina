@@ -1,4 +1,5 @@
 import type { Officiant } from '@mmchurchph/types';
+import { formatOfficiantNameLastFirst } from '@/lib/helpers';
 
 interface OfficiantSelectProps {
   officiants: Officiant[];
@@ -13,9 +14,9 @@ export const OfficiantSelect = ({
 }: OfficiantSelectProps) => {
   return (
     <select value={selected} onChange={e => setOfficiant(e.target.value)}>
-      {officiants.map((officiant, index) => (
-        <option key={index} value={officiant.officiant_id}>
-          {officiant.last_name}, {officiant.first_name} {officiant.middle_name}
+      {officiants.map(officiant => (
+        <option key={officiant.officiant_id} value={officiant.officiant_id}>
+          {formatOfficiantNameLastFirst(officiant)}
         </option>
       ))}
     </select>

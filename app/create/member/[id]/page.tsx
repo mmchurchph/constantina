@@ -55,20 +55,16 @@ const CreateMember = () => {
     [],
   );
 
-  const setBirthDate = useCallback(
-    async (type: string, value: number) => {
-      await setBirthday(prev => ({ ...prev, [type]: value }));
-
-      const updatedBirthDate = new Date(
-        birthday.year,
-        birthday.month - 1,
-        birthday.day,
-      );
-
-      setFormValues(prev => ({ ...prev, birth_date: updatedBirthDate }));
-    },
-    [birthday],
-  );
+  const setBirthDate = useCallback((type: string, value: number) => {
+    setBirthday(prev => {
+      const updated = { ...prev, [type]: value };
+      setFormValues(f => ({
+        ...f,
+        birth_date: new Date(updated.year, updated.month - 1, updated.day),
+      }));
+      return updated;
+    });
+  }, []);
 
   const setSex = useCallback((sex: MemberSex) => {
     setFormValues(prev => ({ ...prev, sex }));
@@ -153,7 +149,7 @@ const CreateMember = () => {
 
   if (isLoading || isSubmitting) return <Loading />;
 
-  if (!registerMember || !/^\d{4}-\d{5}$/.test(registryNumber)) {
+  if (!registryNumber || !/^\d{4}-\d{5}$/.test(registryNumber)) {
     return <Loading />;
   }
 
@@ -166,9 +162,7 @@ const CreateMember = () => {
           <input
             type="text"
             placeholder="First Name"
-            onChange={e => {
-              updateFormValues('first_name', e);
-            }}
+            onChange={e => updateFormValues('first_name', e)}
           />
         </div>
         <div className={styles.formGroup}>
@@ -176,9 +170,7 @@ const CreateMember = () => {
           <input
             type="text"
             placeholder="Middle Name"
-            onChange={e => {
-              updateFormValues('middle_name', e);
-            }}
+            onChange={e => updateFormValues('middle_name', e)}
           />
         </div>
         <div className={styles.formGroup}>
@@ -186,9 +178,7 @@ const CreateMember = () => {
           <input
             type="text"
             placeholder="Last Name"
-            onChange={e => {
-              updateFormValues('last_name', e);
-            }}
+            onChange={e => updateFormValues('last_name', e)}
           />
         </div>
         <div className={styles.formGroup}>
@@ -207,9 +197,7 @@ const CreateMember = () => {
           <input
             type="text"
             placeholder="Birth Place"
-            onChange={e => {
-              updateFormValues('birth_place', e);
-            }}
+            onChange={e => updateFormValues('birth_place', e)}
           />
         </div>
         <div className={styles.formGroup}>
@@ -246,7 +234,7 @@ const CreateMember = () => {
         </div>
       </div>
       <button
-        onClick={() => confirmMemberRegistration()}
+        onClick={confirmMemberRegistration}
         disabled={!isValid() || isLoading || isSubmitting}>
         Submit
       </button>

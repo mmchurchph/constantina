@@ -3,7 +3,7 @@
 import { Modal } from '@/components/Modal';
 import { useModal } from '@/hooks';
 
-export default function CreateLayout({
+export default function EditLayout({
   children,
 }: {
   children: React.ReactNode;

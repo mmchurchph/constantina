@@ -15,17 +15,16 @@ export const Header = () => {
       <h1>
         <Link href="/">Constantina</Link>
       </h1>
-      {!user && (
-        <div className={styles.user}>
+      <div className={styles.user}>
+        {user ? (
+          <>
+            {email && <p>{email}</p>}
+            <UserButton />
+          </>
+        ) : (
           <SignInButton />
-        </div>
-      )}
-      {user && (
-        <div className={styles.user}>
-          {email && <p>{email}</p>}
-          <UserButton />
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 };

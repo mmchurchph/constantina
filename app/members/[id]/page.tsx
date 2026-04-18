@@ -57,13 +57,13 @@ const Member = () => {
       setMember(memberData);
 
       const baptism = await fetchGet<BaptismDocument>(
-        `${API_URLS.RECORDS}/baptism/${memberData.member_id}?by=memberId`,
+        `${API_URLS.RECORDS}/baptism/${memberData.member_id}?by=member_id`,
       );
 
       setBaptism(baptism);
 
       const confirmation = await fetchGet<ConfirmationDocument>(
-        `${API_URLS.RECORDS}/confirmation/${memberData.member_id}?by=memberId`,
+        `${API_URLS.RECORDS}/confirmation/${memberData.member_id}?by=member_id`,
       );
 
       setConfirmation(confirmation);
@@ -75,11 +75,11 @@ const Member = () => {
   if (!member || !isMemberVerified || isLoading) return <Loading />;
 
   const baptismOfficiant = baptism
-    ? formatOfficiantNameById(officiants, baptism.officiantId)
+    ? formatOfficiantNameById(officiants, baptism.officiant_id)
     : null;
 
   const confirmationOfficiant = confirmation
-    ? formatOfficiantNameById(officiants, confirmation.officiantId)
+    ? formatOfficiantNameById(officiants, confirmation.officiant_id)
     : null;
 
   const churchMinisterConfig = configs.find(

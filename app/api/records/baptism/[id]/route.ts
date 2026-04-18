@@ -1,23 +1,17 @@
 import { NextResponse } from 'next/server';
 
-import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
+import { AUDIT_ACTIONS } from '@/constants/audit';
 
+import { connectDatabase } from '@/lib/database';
+import { getRequestLocation, withApiAuth } from '@/lib/server';
+
+import { createAudit } from '@/services/audit';
 import {
   getBaptism,
   getBaptismByRecordId,
   updateBaptismByRecordId,
 } from '@/services/baptism';
 
-/**
- * GET /api/records/baptism/:id
- *
- * Fetches a baptism record by record UUID or member UUID.
- *
- * @param id - The record UUID (default) or member UUID.
- * @param request.query.by - Pass `memberId` to look up by member UUID instead of record UUID.
- * @returns The matching `BaptismDocument`, or `null` if not found.
- */
 export const GET = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
@@ -28,13 +22,13 @@ export const GET = withApiAuth(
       const { searchParams } = new URL(request.url);
       const by = searchParams.get('by');
 
-      let baptism;
-      if (by === 'memberId') {
-        baptism = await getBaptism(id);
-      } else {
-        baptism = await getBaptismByRecordId(id);
+      if (by === 'member_id') {
+        const baptism = await getBaptism(id);
+        return NextResponse.json(baptism);
       }
 
+      const baptism = await getBaptismByRecordId(id);
+      if (!baptism) return NextResponse.json({ error: 'Baptism not found' }, { status: 404 });
       return NextResponse.json(baptism);
     } catch (error) {
       return NextResponse.json({ error }, { status: 500 });
@@ -42,15 +36,6 @@ export const GET = withApiAuth(
   },
 );
 
-/**
- * PATCH /api/records/baptism/:id
- *
- * Applies a partial update to a baptism record.
- *
- * @param id - The baptism record's UUID.
- * @param request.body - The fields to update.
- * @returns The updated `BaptismDocument`, or a 404 if not found.
- */
 export const PATCH = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
@@ -58,12 +43,20 @@ export const PATCH = withApiAuth(
     try {
       await connectDatabase();
 
-      const payload = await request.json();
+      const { admin, payload } = await request.json();
       const updated = await updateBaptismByRecordId(id, payload);
 
-      if (updated) return NextResponse.json(updated);
+      if (!updated) {
+        return NextResponse.json({ error: 'Baptism not found' }, { status: 404 });
+      }
 
-      return NextResponse.json({ error: 'Baptism not found' }, { status: 404 });
+      await createAudit(
+        { id: admin.admin_id, name: admin.name },
+        `${AUDIT_ACTIONS.RECORD_BAPTISM_PATCH} ${updated.record_id}`,
+        getRequestLocation(request),
+      );
+
+      return NextResponse.json(updated);
     } catch (error) {
       return NextResponse.json({ error }, { status: 500 });
     }

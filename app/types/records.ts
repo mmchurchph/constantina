@@ -1,34 +1,15 @@
-import { Document } from 'mongoose';
 import type { Member } from '@mmchurchph/types';
-import { RecordStatus, RecordType } from '@/enums/records';
+import type { BaptismDocument, ConfirmationDocument } from '@mmchurchph/models';
+
+import { RecordType } from '@/enums/records';
+
+export type { BaptismDocument, ConfirmationDocument } from '@mmchurchph/models';
 
 export interface PaginatedResponse<T> {
   data: T[];
   total: number;
   page: number;
   pages: number;
-}
-
-interface RecordDocument extends Document {
-  recordId: string;
-  officiantId: string;
-  recordDate: Date;
-  recordBook?: number;
-  recordBookPage?: number;
-  recordBookLine?: number;
-  status: RecordStatus;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface BaptismDocument extends RecordDocument {
-  memberId: string;
-  godparents: string[];
-}
-
-export interface ConfirmationDocument extends RecordDocument {
-  memberId: string;
-  godparents: string[];
 }
 
 export interface RecordProps {

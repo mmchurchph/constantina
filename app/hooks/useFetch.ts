@@ -1,24 +1,11 @@
 import { useCallback, useState } from 'react';
 
-/**
- * Provides typed fetch wrappers for all HTTP methods used in the app.
- *
- * Manages a shared `isLoading` state across all requests. On failure, errors
- * are logged to the console and the method returns `null` or `[]`.
- *
- * @returns An object containing `isLoading` and the fetch methods.
- */
 export const useFetch = () => {
-  const [isLoading, setIsLoading] = useState(false);
+  const [loadingCount, setLoadingCount] = useState(0);
+  const isLoading = loadingCount > 0;
 
-  /**
-   * Sends a DELETE request.
-   *
-   * @param url - The endpoint URL.
-   * @returns The parsed response body, or `null` on failure.
-   */
   const fetchDelete = useCallback(async <T>(url: string): Promise<T | null> => {
-    setIsLoading(true);
+    setLoadingCount(c => c + 1);
     try {
       const response = await fetch(url, { method: 'DELETE' });
       if (!response.ok) throw new Error('Constantina: DELETE Request Failed');
@@ -27,38 +14,27 @@ export const useFetch = () => {
       console.error(error);
       return null;
     } finally {
-      setIsLoading(false);
+      setLoadingCount(c => c - 1);
     }
   }, []);
 
-  /**
-   * Sends a GET request and returns a single resource.
-   *
-   * @param url - The endpoint URL.
-   * @returns The parsed response body, or `null` on failure.
-   */
   const fetchGet = useCallback(async <T>(url: string): Promise<T | null> => {
-    setIsLoading(true);
+    setLoadingCount(c => c + 1);
     try {
       const response = await fetch(url);
+      if (response.status === 404) return null;
       if (!response.ok) throw new Error('Constantina: GET Request Failed');
       return await response.json() as T;
     } catch (error) {
       console.error(error);
       return null;
     } finally {
-      setIsLoading(false);
+      setLoadingCount(c => c - 1);
     }
   }, []);
 
-  /**
-   * Sends a GET request and returns a list of resources.
-   *
-   * @param url - The endpoint URL.
-   * @returns The parsed response array, or `[]` on failure.
-   */
   const fetchGetList = useCallback(async <T>(url: string): Promise<T[]> => {
-    setIsLoading(true);
+    setLoadingCount(c => c + 1);
     try {
       const response = await fetch(url);
       if (!response.ok) throw new Error('Constantina: GET Request Failed');
@@ -67,20 +43,13 @@ export const useFetch = () => {
       console.error(error);
       return [];
     } finally {
-      setIsLoading(false);
+      setLoadingCount(c => c - 1);
     }
   }, []);
 
-  /**
-   * Sends a PATCH request with a JSON body.
-   *
-   * @param url - The endpoint URL.
-   * @param payload - The partial update payload or a string body.
-   * @returns The parsed response body, or `null` on failure.
-   */
   const fetchPatch = useCallback(
-    async <T>(url: string, payload: Partial<T> | string): Promise<T | null> => {
-      setIsLoading(true);
+    async <T>(url: string, payload: unknown): Promise<T | null> => {
+      setLoadingCount(c => c + 1);
       try {
         const response = await fetch(url, {
           method: 'PATCH',
@@ -93,22 +62,15 @@ export const useFetch = () => {
         console.error(error);
         return null;
       } finally {
-        setIsLoading(false);
+        setLoadingCount(c => c - 1);
       }
     },
     []
   );
 
-  /**
-   * Sends a POST request with a JSON body.
-   *
-   * @param url - The endpoint URL.
-   * @param payload - The request body to serialize.
-   * @returns The parsed response body, or `null` on failure.
-   */
   const fetchPost = useCallback(
     async <T>(url: string, payload: unknown): Promise<T | null> => {
-      setIsLoading(true);
+      setLoadingCount(c => c + 1);
       try {
         const response = await fetch(url, {
           method: 'POST',
@@ -121,7 +83,7 @@ export const useFetch = () => {
         console.error(error);
         return null;
       } finally {
-        setIsLoading(false);
+        setLoadingCount(c => c - 1);
       }
     },
     []

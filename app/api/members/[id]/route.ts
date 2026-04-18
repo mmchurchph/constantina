@@ -1,23 +1,17 @@
 import { NextResponse } from 'next/server';
 
-import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
+import { AUDIT_ACTIONS } from '@/constants/audit';
 
+import { connectDatabase } from '@/lib/database';
+import { getRequestLocation, withApiAuth } from '@/lib/server';
+
+import { createAudit } from '@/services/audit';
 import {
   getMember,
   getMemberByRegistryNumber,
   updateMember,
 } from '@/services/member';
 
-/**
- * GET /api/members/:id
- *
- * Fetches a member by UUID or registry number.
- *
- * @param id - The member's UUID (default) or registry number.
- * @param request.query.by - Pass `registry` to look up by registry number instead of UUID.
- * @returns The matching `MemberDocument`, or `null` if not found.
- */
 export const GET = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
@@ -41,15 +35,6 @@ export const GET = withApiAuth(
   },
 );
 
-/**
- * PATCH /api/members/:id
- *
- * Applies a partial update to a member document.
- *
- * @param id - The member's UUID.
- * @param request.body - The fields to update.
- * @returns The updated `MemberDocument`, or a 404 if not found.
- */
 export const PATCH = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
@@ -57,14 +42,24 @@ export const PATCH = withApiAuth(
     try {
       await connectDatabase();
 
-      const payload = await request.json();
+      const { admin, payload } = await request.json();
       const updatedMember = await updateMember(id, payload);
 
-      if (updatedMember) {
-        return NextResponse.json(updatedMember);
+      if (!updatedMember) {
+        return NextResponse.json({ error: 'Member not found' }, { status: 404 });
       }
 
-      return NextResponse.json({ error: 'Member not found' }, { status: 404 });
+      const middleName = updatedMember.middle_name ? ` ${updatedMember.middle_name}` : '';
+      const suffix = updatedMember.suffix ? ` ${updatedMember.suffix}` : '';
+      const fullName = `${updatedMember.last_name}, ${updatedMember.first_name}${middleName}${suffix}`;
+
+      await createAudit(
+        { id: admin.admin_id, name: admin.name },
+        `${AUDIT_ACTIONS.MEMBER_PATCH} ${fullName}`,
+        getRequestLocation(request),
+      );
+
+      return NextResponse.json(updatedMember);
     } catch (error) {
       return NextResponse.json({ error }, { status: 500 });
     }

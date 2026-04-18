@@ -3,6 +3,8 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
+import type { Member } from '@mmchurchph/types';
+
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
 import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation';
@@ -10,9 +12,8 @@ import { OfficiantSelect } from '@/components/OfficiantSelect';
 
 import { API_URLS } from '@/constants/api';
 import { RecordType } from '@/enums/records';
-import { formatMemberName, formatOfficiantNameById } from '@/lib/helpers';
+import { formatMemberName, formatOfficiantNameById, parseInputValue, withAdminCheck } from '@/lib/helpers';
 import { useData, useFetch, useModal } from '@/hooks';
-import { withAdminCheck } from '@/lib/helpers';
 import { ConfirmationDocument } from '@/types/records';
 
 import styles from '../EditConfirmation.module.scss';
@@ -22,41 +23,32 @@ const EditConfirmation = () => {
   const router = useRouter();
 
   const recordId = params.id as string;
-  const today = new Date();
 
   const { fetchGet, fetchPatch, isLoading } = useFetch();
-  const { admin, member, officiants } = useData();
+  const { admin, officiants } = useData();
   const { setModal } = useModal();
 
+  const [member, setMember] = useState<Member | null>(null);
   const [isRecordVerified, setIsRecordVerified] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [recordDate, setRecordDate] = useState({
-    month: today.getMonth() + 1,
-    day: today.getDate(),
-    year: today.getFullYear(),
-  });
-
   const [formValues, setFormValues] = useState<Partial<ConfirmationDocument>>({
-    recordDate: new Date(recordDate.year, recordDate.month - 1, recordDate.day),
+    record_date: new Date(),
     godparents: [],
   });
 
+  const currentDate = formValues.record_date ? new Date(formValues.record_date) : new Date();
+  const recordDate = {
+    month: currentDate.getMonth() + 1,
+    day: currentDate.getDate(),
+    year: currentDate.getFullYear(),
+  };
+
+  const isValid = !!formValues.officiant_id && !!formValues.record_date;
+
   const updateFormValues = useCallback(
     (type: string, e: React.ChangeEvent<HTMLInputElement>) => {
-      const updatedValue = e.target.value;
-      const isNumber = e.target.type === 'number';
-      const parsedValue =
-        updatedValue !== ''
-          ? isNumber
-            ? parseInt(updatedValue)
-            : updatedValue
-          : undefined;
-
-      setFormValues(prev => ({
-        ...prev,
-        [type]: parsedValue,
-      }));
+      setFormValues(prev => ({ ...prev, [type]: parseInputValue(e) }));
     },
     [],
   );
@@ -66,78 +58,51 @@ const EditConfirmation = () => {
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const updatedGodparents = [...formValues.godparents!];
-    updatedGodparents[index] = e.target.value.trim();
+    updatedGodparents[index] = e.target.value;
     setFormValues(prev => ({ ...prev, godparents: updatedGodparents }));
   };
 
   const setRecordDateCallback = useCallback((type: string, value: number) => {
-    setRecordDate(prev => {
-      const updatedRecordDate = { ...prev, [type]: value };
-      const updatedDate = new Date(
-        updatedRecordDate.year,
-        updatedRecordDate.month - 1,
-        updatedRecordDate.day,
-      );
-
-      setFormValues(prevForm => ({ ...prevForm, recordDate: updatedDate }));
-
-      return updatedRecordDate;
+    setFormValues(prev => {
+      const current = prev.record_date ? new Date(prev.record_date) : new Date();
+      const parts = {
+        year: current.getFullYear(),
+        month: current.getMonth() + 1,
+        day: current.getDate(),
+        [type]: value,
+      };
+      return { ...prev, record_date: new Date(parts.year, parts.month - 1, parts.day) };
     });
   }, []);
 
-  const setOfficiant = useCallback((officiantId: string) => {
-    setFormValues(prev => ({ ...prev, officiantId }));
+  const setOfficiant = useCallback((officiant_id: string) => {
+    setFormValues(prev => ({ ...prev, officiant_id }));
   }, []);
 
-  const isValid = useCallback(() => {
-    const { officiantId, recordDate } = formValues;
-    return !!officiantId && !!recordDate;
-  }, [formValues]);
-
   const saveEditedRecord = useCallback(async () => {
-    if (!admin) {
-      return setModal({
-        isOpen: true,
-        isError: true,
-        content: <p>Admin access is required.</p>,
-        onConfirm: () => router.push('/'),
-      });
-    }
-
     setIsSubmitting(true);
 
     const record = await fetchPatch<ConfirmationDocument>(
       `${API_URLS.RECORDS}/confirmation/${recordId}`,
-      formValues,
+      { admin, payload: formValues },
     );
 
     if (record) {
-      router.push(`/members/${record.memberId}`);
+      router.push(`/members/${record.member_id}`);
     } else {
       setModal({
         isOpen: true,
         isError: true,
         content: (
-          <div>
-            Failed to update confirmation record. Please try again later.
-          </div>
+          <div>Failed to update confirmation record. Please try again later.</div>
         ),
         onConfirm: () => router.push('/'),
       });
       setIsSubmitting(false);
     }
-  }, [admin, fetchPatch, recordId, router, setModal, formValues]);
+  }, [fetchPatch, recordId, router, setModal, formValues]);
 
-  const confirmRecordEdit = useCallback(async () => {
-    if (!admin) {
-      return setModal({
-        isOpen: true,
-        isError: true,
-        content: <p>Admin access is required.</p>,
-        onConfirm: () => router.push('/'),
-      });
-    }
-
+  const confirmRecordEdit = useCallback(() => {
     setModal({
       isOpen: true,
       isError: false,
@@ -146,22 +111,17 @@ const EditConfirmation = () => {
           type={RecordType.Confirmation}
           data={formValues}
           memberName={member ? formatMemberName(member) : 'Unknown'}
-          officiantName={formatOfficiantNameById(
-            officiants,
-            formValues.officiantId!,
-          )}
+          officiantName={formatOfficiantNameById(officiants, formValues.officiant_id!)}
         />
       ),
       onConfirm: saveEditedRecord,
     });
-  }, [admin, saveEditedRecord, router, setModal]);
+  }, [saveEditedRecord, setModal, formValues, member, officiants]);
 
   useEffect(() => {
     if (isRecordVerified) return;
 
     setIsRecordVerified(true);
-
-    if (!member) return router.push('/');
 
     const verifyRecord = async () => {
       const recordData = await fetchGet<ConfirmationDocument>(
@@ -170,27 +130,25 @@ const EditConfirmation = () => {
 
       if (!recordData) return router.push('/');
 
-      const date = new Date(recordData.recordDate);
-
-      setRecordDate({
-        month: date.getMonth() + 1,
-        day: date.getDate(),
-        year: date.getFullYear(),
-      });
+      const memberData = await fetchGet<Member>(
+        `${API_URLS.MEMBERS}/${recordData.member_id}`,
+      );
+      if (!memberData) return router.push('/');
+      setMember(memberData);
 
       setFormValues(prev => ({
         ...prev,
-        recordBook: recordData.recordBook,
-        recordBookPage: recordData.recordBookPage,
-        recordBookLine: recordData.recordBookLine,
-        officiantId: recordData.officiantId,
-        recordDate: date,
+        record_book: recordData.record_book,
+        record_book_page: recordData.record_book_page,
+        record_book_line: recordData.record_book_line,
+        officiant_id: recordData.officiant_id,
+        record_date: new Date(recordData.record_date),
         godparents: recordData.godparents || [],
       }));
     };
 
     verifyRecord();
-  }, [fetchGet, isRecordVerified, recordId, router, member]);
+  }, [fetchGet, isRecordVerified, recordId, router]);
 
   if (!isRecordVerified || isLoading || isSubmitting) return <Loading />;
 
@@ -207,10 +165,8 @@ const EditConfirmation = () => {
           <input
             type="number"
             placeholder="Record Book"
-            value={formValues.recordBook?.toString() || ''}
-            onChange={e => {
-              updateFormValues('recordBook', e);
-            }}
+            value={formValues.record_book?.toString() || ''}
+            onChange={e => updateFormValues('record_book', e)}
           />
         </div>
         <div className={styles.formGroup}>
@@ -218,10 +174,8 @@ const EditConfirmation = () => {
           <input
             type="number"
             placeholder="Record Book Page"
-            value={formValues.recordBookPage?.toString() || ''}
-            onChange={e => {
-              updateFormValues('recordBookPage', e);
-            }}
+            value={formValues.record_book_page?.toString() || ''}
+            onChange={e => updateFormValues('record_book_page', e)}
           />
         </div>
         <div className={styles.formGroup}>
@@ -229,35 +183,31 @@ const EditConfirmation = () => {
           <input
             type="number"
             placeholder="Record Book Line"
-            value={formValues.recordBookLine?.toString() || ''}
-            onChange={e => {
-              updateFormValues('recordBookLine', e);
-            }}
+            value={formValues.record_book_line?.toString() || ''}
+            onChange={e => updateFormValues('record_book_line', e)}
           />
         </div>
         <div className={styles.formGroup}>
           <label>Officiant *</label>
           <OfficiantSelect
             officiants={officiants || []}
-            selected={formValues.officiantId || ''}
+            selected={formValues.officiant_id || ''}
             setOfficiant={setOfficiant}
           />
         </div>
         {formValues.godparents!.map((_g, index) => (
           <div className={styles.formGroup} key={index}>
-            <label>Godparent</label>
+            <label>{index === 0 ? 'Godparents' : ''}</label>
             <input
               type="text"
               placeholder="Enter Full Name"
               value={_g}
-              onChange={e => {
-                updateGodparents(index, e);
-              }}
+              onChange={e => updateGodparents(index, e)}
             />
           </div>
         ))}
       </div>
-      <button onClick={confirmRecordEdit} disabled={!isValid()}>
+      <button onClick={confirmRecordEdit} disabled={!isValid}>
         Update
       </button>
     </div>

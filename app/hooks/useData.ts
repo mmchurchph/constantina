@@ -4,14 +4,6 @@ import type { Admin, Officiant } from '@mmchurchph/types';
 import { AppContext } from '@/lib/context';
 import { ConfigDocument } from '@/types/config';
 
-/**
- * Provides access to the app-wide domain state and its update functions.
- *
- * Must be used within an `AppProvider`.
- *
- * @returns The current `AppState` spread alongside dispatcher functions for each slice.
- * @throws If called outside of an `AppProvider`.
- */
 export const useData = () => {
   const context = useContext(AppContext);
 

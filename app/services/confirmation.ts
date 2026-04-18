@@ -1,58 +1,33 @@
 import { v4 as uuidv4 } from 'uuid';
 
 import { RecordStatus } from '@/enums/records';
-import { ConfirmationModel } from '@/models/confirmation';
+import { ConfirmationModel } from '@mmchurchph/models';
 import { ConfirmationDocument, PaginatedResponse } from '@/types/records';
 
-/**
- * Creates a new confirmation record with a generated UUID and default status.
- *
- * @param payload - The confirmation fields to persist.
- * @returns The created `ConfirmationDocument`.
- */
 export const createConfirmation = async (
   payload: Partial<ConfirmationDocument>,
 ): Promise<ConfirmationDocument> => {
   const data: Partial<ConfirmationDocument> = {
     ...payload,
-    recordId: uuidv4(),
+    record_id: uuidv4(),
     status: RecordStatus.OK,
   };
 
   return await ConfirmationModel.create(data);
 };
 
-/**
- * Fetches the confirmation record associated with a member.
- *
- * @param memberId - The UUID of the member.
- * @returns The matching `ConfirmationDocument`, or `null` if not found.
- */
 export const getConfirmation = async (
-  memberId: string,
+  member_id: string,
 ): Promise<ConfirmationDocument | null> => {
-  return await ConfirmationModel.findOne({ memberId });
+  return await ConfirmationModel.findOne({ member_id });
 };
 
-/**
- * Fetches a confirmation record by its own record UUID.
- *
- * @param recordId - The confirmation record's UUID.
- * @returns The matching `ConfirmationDocument`, or `null` if not found.
- */
 export const getConfirmationByRecordId = async (
-  recordId: string,
+  record_id: string,
 ): Promise<ConfirmationDocument | null> => {
-  return await ConfirmationModel.findOne({ recordId });
+  return await ConfirmationModel.findOne({ record_id });
 };
 
-/**
- * Fetches a paginated list of all confirmation records, sorted by creation date descending.
- *
- * @param page - The page number to fetch (1-indexed). Defaults to `1`.
- * @param limit - The maximum number of records per page. Defaults to `100`.
- * @returns A paginated response containing the records and pagination metadata.
- */
 export const getConfirmations = async (
   page: number = 1,
   limit: number = 100,
@@ -67,19 +42,12 @@ export const getConfirmations = async (
   return { data, total, page, pages: Math.ceil(total / limit) };
 };
 
-/**
- * Applies a partial update to a confirmation record.
- *
- * @param recordId - The confirmation record's UUID.
- * @param payload - The fields to update.
- * @returns The updated `ConfirmationDocument`, or `null` if not found.
- */
 export const updateConfirmationByRecordId = async (
-  recordId: string,
+  record_id: string,
   payload: Partial<ConfirmationDocument>,
 ): Promise<ConfirmationDocument | null> => {
   return await ConfirmationModel.findOneAndUpdate(
-    { recordId },
+    { record_id },
     payload,
     { returnDocument: 'after' },
   );
