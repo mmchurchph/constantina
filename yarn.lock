@@ -491,10 +491,10 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
-"@mmchurchph/models@^0.3.0":
-  version "0.3.0"
-  resolved "https://npm.pkg.github.com/download/@mmchurchph/models/0.3.0/4558e9b618cad331187af0a347d151a0f1dee0f7#4558e9b618cad331187af0a347d151a0f1dee0f7"
-  integrity sha512-gy+xau5lmx/lCbSCVAfJyN589lUDpCPPa95iZSrQSzyz0bDuMjt9nDB4Fd6EYsfYm5oTdgBcp5ERTGS5FYj0Kg==
+"@mmchurchph/models@^0.3.1":
+  version "0.3.1"
+  resolved "https://npm.pkg.github.com/download/@mmchurchph/models/0.3.1/a32d40ba94970fe394e0cf6ff400084d0d270f5b#a32d40ba94970fe394e0cf6ff400084d0d270f5b"
+  integrity sha512-fDHFv73YE1k0J8rv9MwKUG9USmQkiG45DzWMZeesiLywfeznGfY/Qs1uws1qnlyuUhPKdy7FYg1ewrnaMkGCUQ==
 
 "@mmchurchph/types@^0.3.0":
   version "0.3.0"
