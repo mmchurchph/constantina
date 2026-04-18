@@ -4,13 +4,6 @@ import { connectDatabase } from '@/lib/database';
 import { withApiAuth } from '@/lib/server';
 import { getConfigs } from '@/services/config';
 
-/**
- * GET /api/configs
- *
- * Fetches all config documents.
- *
- * @returns An array of all `ConfigDocument` records.
- */
 export const GET = withApiAuth(async () => {
   try {
     await connectDatabase();

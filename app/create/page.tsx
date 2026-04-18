@@ -51,9 +51,7 @@ const Create = () => {
       />
       <button
         onClick={checkRegistry}
-        disabled={
-          !registryNumber || registryNumber === '' || isLoading || isSubmitting
-        }>
+        disabled={!registryNumber || isLoading || isSubmitting}>
         Submit
       </button>
     </div>

@@ -25,11 +25,11 @@ const EditMember = () => {
   const memberId = params.id as string;
   const today = new Date();
 
-  const { fetchGet, fetchPatch, isLoading } = useFetch();
+  const { fetchGet, fetchPatch } = useFetch();
   const { admin } = useData();
   const { setModal } = useModal();
 
-  const [isMemberVerified, setIsMemberVerified] = useState<boolean>(false);
+  const [isMemberLoaded, setIsMemberLoaded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [birthday, setBirthday] = useState({
@@ -104,7 +104,7 @@ const EditMember = () => {
 
     const member = await fetchPatch<Member>(
       `${API_URLS.MEMBERS}/${memberId}`,
-      formValues,
+      { admin, payload: formValues },
     );
 
     if (member) {
@@ -139,9 +139,7 @@ const EditMember = () => {
   }, [admin, formValues, saveEditedMember, router, setModal]);
 
   useEffect(() => {
-    if (isMemberVerified) return;
-
-    setIsMemberVerified(true);
+    if (isMemberLoaded) return;
 
     const verifyMember = async () => {
       const memberData = await fetchGet<Member>(
@@ -170,12 +168,14 @@ const EditMember = () => {
         sex: memberData.sex,
         parents: memberData.parents,
       }));
+
+      setIsMemberLoaded(true);
     };
 
     verifyMember();
-  }, [fetchGet, isMemberVerified, memberId, router]);
+  }, [fetchGet, isMemberLoaded, memberId, router]);
 
-  if (!isMemberVerified || isLoading || isSubmitting) return <Loading />;
+  if (!isMemberLoaded || isSubmitting) return <Loading />;
 
   return (
     <div className={styles.editMember}>
@@ -187,9 +187,7 @@ const EditMember = () => {
             type="text"
             placeholder="First Name"
             value={formValues.first_name || ''}
-            onChange={e => {
-              updateFormValues('first_name', e);
-            }}
+            onChange={e => updateFormValues('first_name', e)}
           />
         </div>
         <div className={styles.formGroup}>
@@ -198,9 +196,7 @@ const EditMember = () => {
             type="text"
             placeholder="Middle Name"
             value={formValues.middle_name || ''}
-            onChange={e => {
-              updateFormValues('middle_name', e);
-            }}
+            onChange={e => updateFormValues('middle_name', e)}
           />
         </div>
         <div className={styles.formGroup}>
@@ -209,9 +205,7 @@ const EditMember = () => {
             type="text"
             placeholder="Last Name"
             value={formValues.last_name || ''}
-            onChange={e => {
-              updateFormValues('last_name', e);
-            }}
+            onChange={e => updateFormValues('last_name', e)}
           />
         </div>
         <div className={styles.formGroup}>
@@ -231,9 +225,7 @@ const EditMember = () => {
             type="text"
             placeholder="Birth Place"
             value={formValues.birth_place || ''}
-            onChange={e => {
-              updateFormValues('birth_place', e);
-            }}
+            onChange={e => updateFormValues('birth_place', e)}
           />
         </div>
         <div className={styles.formGroup}>

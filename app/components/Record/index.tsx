@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { RefObject, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import type { RefObject } from 'react';
 
 import { Certificate } from '@/components/Certificate';
 import { formatDate } from '@/lib/helpers';
@@ -26,7 +27,7 @@ export const Record = ({
 
     html2pdf()
       .set({
-        filename: `${type}-${member.last_name.split(' ').join('-')}.pdf`,
+        filename: `${type}-${member.last_name.replaceAll(' ', '-')}.pdf`,
         jsPDF: {
           unit: 'mm',
           format: [210, 297], // A4 in mm
@@ -50,20 +51,20 @@ export const Record = ({
         {record && (
           <Link
             className={styles.editLink}
-            href={`/edit/${type.toLowerCase()}/${record.recordId}`}>
+            href={`/edit/${type.toLowerCase()}/${record.record_id}`}>
             Edit
           </Link>
         )}
       </div>
-      {record && (
+      {record ? (
         <div>
-          <p className={styles.id}>Record ID: {record.recordId}</p>
+          <p className={styles.id}>Record ID: {record.record_id}</p>
           {officiant && <p>Officiant: {officiant}</p>}
-          {<p>Date: {formatDate(record.recordDate, true)}</p>}
+          <p>Date: {formatDate(record.record_date, true)}</p>
           <p className={styles.bookInfo}>
-            Record Book {record.recordBook ?? 'n/a'} • Book Page{' '}
-            {record.recordBookPage ?? 'n/a'} • Page Line{' '}
-            {record.recordBookLine ?? 'n/a'}
+            Record Book {record.record_book ?? 'n/a'} • Book Page{' '}
+            {record.record_book_page ?? 'n/a'} • Page Line{' '}
+            {record.record_book_line ?? 'n/a'}
           </p>
           <p className={styles.godparents}>Godparents:</p>
           <p className={styles.godparentList}>
@@ -114,8 +115,7 @@ export const Record = ({
             </div>
           )}
         </div>
-      )}
-      {!record && (
+      ) : (
         <div>
           <p className={styles.id}>Record ID: None</p>
           <p>No record found.</p>

@@ -39,7 +39,7 @@ export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
         <div className={styles.recordInfo}>
           <p>
             <span className={styles.italic}>on the</span>{' '}
-            {formatFancyDate(record.recordDate)}
+            {formatFancyDate(record.record_date)}
           </p>
           <p>
             <span className={styles.italic}>by</span> Pastor {officiant}
@@ -53,13 +53,13 @@ export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
           <div className={styles.purpose}>
             <div className={styles.details}>
               <p>As recorded in {type} Records</p>
-              {record.recordBook && (
+              {record.record_book && (
                 <p>
-                  Record Book {record.recordBook}, Page {record.recordBookPage},
-                  Line {record.recordBookLine}
+                  Record Book {record.record_book}, Page {record.record_book_page},
+                  Line {record.record_book_line}
                 </p>
               )}
-              <p>Record ID: {record.recordId}</p>
+              <p>Record ID: {record.record_id}</p>
             </div>
             <div className={styles.issued}>
               <p>Date Issued: {formatDate(new Date())}</p>

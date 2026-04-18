@@ -4,7 +4,6 @@ import { createContext, ReactNode, useState } from 'react';
 
 import { ModalState } from '@/types/modal';
 
-/** Default closed state for the modal. */
 export const MODAL_INITIAL_STATE: ModalState = {
   isOpen: false,
   isError: false,
@@ -19,11 +18,6 @@ interface ModalContextType {
 
 export const ModalContext = createContext<ModalContextType | undefined>(undefined);
 
-/**
- * Provides `ModalContext` to the component tree.
- *
- * @param children - Child components that may consume `useModal`.
- */
 export const ModalProvider = ({ children }: { children: ReactNode }) => {
   const [modal, setModal] = useState<ModalState>(MODAL_INITIAL_STATE);
 

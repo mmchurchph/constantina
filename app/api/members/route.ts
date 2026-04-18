@@ -8,15 +8,6 @@ import { getRequestLocation, withApiAuth } from '@/lib/server';
 import { createMember, searchMembers } from '@/services/member';
 import { createAudit } from '@/services/audit';
 
-/**
- * GET /api/members
- *
- * Searches for members by name.
- *
- * @param request.query.firstName - First name to filter by (optional).
- * @param request.query.lastName - Last name to filter by (optional).
- * @returns An array of matching `MemberDocument` records.
- */
 export const GET = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
@@ -35,15 +26,6 @@ export const GET = withApiAuth(async (request: Request) => {
   }
 });
 
-/**
- * POST /api/members
- *
- * Creates a new member and logs an audit entry.
- *
- * @param request.body.admin - The admin performing the action.
- * @param request.body.payload - The member fields to persist.
- * @returns The created `MemberDocument`.
- */
 export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();

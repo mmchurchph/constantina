@@ -8,11 +8,6 @@ import { AppContextType } from '@/types/context';
 
 export const AppContext = createContext<AppContextType | undefined>(undefined);
 
-/**
- * Provides `AppContext` to the component tree.
- *
- * @param children - Child components that may consume `useData`.
- */
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(appReducer, INITIAL_STATE);
 
