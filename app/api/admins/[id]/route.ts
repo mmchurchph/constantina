@@ -2,10 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { connectDatabase } from '@/lib/database';
 import { getRequestLocation, withApiAuth } from '@/lib/server';
-
 import { getAdmin, updateAdmin } from '@/services/admin';
 import { createAudit } from '@/services/audit';
-import { AUDIT_ACTIONS } from '@/constants/audit';
 
 export const GET = withApiAuth(
   async (_request: Request, context: { params: Promise<{ id: string }> }) => {
@@ -19,7 +17,7 @@ export const GET = withApiAuth(
     } catch (error) {
       return NextResponse.json({ error }, { status: 500 });
     }
-  }
+  },
 );
 
 export const PATCH = withApiAuth(
@@ -39,13 +37,13 @@ export const PATCH = withApiAuth(
 
       await createAudit(
         { id: updated.admin_id, name: updated.name },
-        AUDIT_ACTIONS.ADMIN_AUTH,
-        location
+        'Admin Login',
+        location,
       );
 
       return NextResponse.json(updated);
     } catch (error) {
       return NextResponse.json({ error }, { status: 500 });
     }
-  }
+  },
 );

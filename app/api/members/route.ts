@@ -1,10 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import { AUDIT_ACTIONS } from '@/constants/audit';
-
 import { connectDatabase } from '@/lib/database';
 import { getRequestLocation, withApiAuth } from '@/lib/server';
-
 import { createMember, searchMembers } from '@/services/member';
 import { createAudit } from '@/services/audit';
 
@@ -42,8 +39,13 @@ export const POST = withApiAuth(async (request: Request) => {
 
       await createAudit(
         { id: admin.admin_id, name: admin.name },
-        `${AUDIT_ACTIONS.MEMBER_CREATE}: ${fullName}`,
+        'Member Created',
         location,
+        {
+          target_type: 'Member',
+          target_id: member.member_id,
+          details: { name: fullName },
+        },
       );
     }
 

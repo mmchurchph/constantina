@@ -1,21 +1,17 @@
-import { AuditModel } from '@/models/audit';
-import { AuditDocument } from '@/types/audit';
+import { AuditDocument, AuditModel } from '@mmchurchph/models';
+import { Audit, AuditAction } from '@mmchurchph/types';
 
 export const createAudit = async (
-  payload: { id: string; name: string },
-  action: string,
-  location: string
+  admin: { id: string; name: string },
+  action: AuditAction,
+  location: string,
+  extra?: Pick<Audit, 'target_type' | 'target_id' | 'details'>
 ): Promise<AuditDocument> => {
-  const expiresAt = new Date();
-  expiresAt.setFullYear(expiresAt.getFullYear() + 2);
-
-  const data: Partial<AuditDocument> = {
-    adminId: payload.id,
-    adminName: payload.name,
+  return await AuditModel.create({
+    admin_id: admin.id,
+    admin_name: admin.name,
     location,
     action,
-    expiresAt,
-  };
-
-  return await AuditModel.create(data);
+    ...extra,
+  });
 };
