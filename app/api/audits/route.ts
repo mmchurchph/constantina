@@ -8,10 +8,10 @@ export const POST = withApiAuth(async (request: Request) => {
   try {
     await connectDatabase();
 
-    const { payload, action } = await request.json();
+    const { payload, action, ...extra } = await request.json();
 
     const location = getRequestLocation(request);
-    const audit = await createAudit(payload, action, location);
+    const audit = await createAudit(payload, action, location, extra);
 
     return NextResponse.json(audit, { status: 201 });
   } catch (error) {

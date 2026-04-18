@@ -1,10 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import { AUDIT_ACTIONS } from '@/constants/audit';
-
 import { connectDatabase } from '@/lib/database';
 import { getRequestLocation, withApiAuth } from '@/lib/server';
-
 import { createAudit } from '@/services/audit';
 import { createBaptism, getBaptisms } from '@/services/baptism';
 
@@ -35,8 +32,9 @@ export const POST = withApiAuth(async (request: Request) => {
 
       await createAudit(
         { id: admin.admin_id, name: admin.name },
-        `${AUDIT_ACTIONS.RECORD_BAPTISM_CREATE}: ${baptism.record_id}`,
-        location
+        'Record Created',
+        location,
+        { target_type: 'Record', target_id: baptism.record_id },
       );
     }
 

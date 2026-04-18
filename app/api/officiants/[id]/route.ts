@@ -16,5 +16,5 @@ export const GET = withApiAuth(
     } catch (error) {
       return NextResponse.json({ error }, { status: 500 });
     }
-  }
+  },
 );

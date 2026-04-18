@@ -1,11 +1,9 @@
 import { NextResponse } from 'next/server';
 
-import { AUDIT_ACTIONS } from '@/constants/audit';
-
 import { connectDatabase } from '@/lib/database';
 import { getRequestLocation, withApiAuth } from '@/lib/server';
-
 import { createAudit } from '@/services/audit';
+
 import {
   getMember,
   getMemberByRegistryNumber,
@@ -46,17 +44,28 @@ export const PATCH = withApiAuth(
       const updatedMember = await updateMember(id, payload);
 
       if (!updatedMember) {
-        return NextResponse.json({ error: 'Member not found' }, { status: 404 });
+        return NextResponse.json(
+          { error: 'Member not found' },
+          { status: 404 },
+        );
       }
 
-      const middleName = updatedMember.middle_name ? ` ${updatedMember.middle_name}` : '';
+      const middleName = updatedMember.middle_name
+        ? ` ${updatedMember.middle_name}`
+        : '';
+
       const suffix = updatedMember.suffix ? ` ${updatedMember.suffix}` : '';
       const fullName = `${updatedMember.last_name}, ${updatedMember.first_name}${middleName}${suffix}`;
 
       await createAudit(
         { id: admin.admin_id, name: admin.name },
-        `${AUDIT_ACTIONS.MEMBER_PATCH} ${fullName}`,
+        'Member Updated',
         getRequestLocation(request),
+        {
+          target_type: 'Member',
+          target_id: updatedMember.member_id,
+          details: { name: fullName },
+        },
       );
 
       return NextResponse.json(updatedMember);
