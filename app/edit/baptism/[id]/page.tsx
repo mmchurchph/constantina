@@ -96,7 +96,13 @@ const EditBaptism = () => {
 
     const record = await fetchPatch<BaptismDocument>(
       `${API_URLS.RECORDS}/baptism/${recordId}`,
-      { admin, payload: formValues },
+      {
+        admin,
+        payload: {
+          ...formValues,
+          godparents: formValues.godparents?.filter(g => g.trim() !== ''),
+        },
+      },
     );
 
     if (record) {
@@ -155,7 +161,7 @@ const EditBaptism = () => {
       const paddedGodparents = [
         ...existingGodparents,
         ...Array(Math.max(0, 4 - existingGodparents.length)).fill(''),
-      ].slice(0, 4);
+      ];
 
       setFormValues(prev => ({
         ...prev,
