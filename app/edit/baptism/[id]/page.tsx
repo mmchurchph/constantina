@@ -12,7 +12,12 @@ import { OfficiantSelect } from '@/components/OfficiantSelect';
 
 import { API_URLS } from '@/constants/api';
 import { RecordType } from '@/enums/records';
-import { formatMemberName, formatOfficiantNameById, parseInputValue, withAdminCheck } from '@/lib/helpers';
+import {
+  formatMemberName,
+  formatOfficiantNameById,
+  parseInputValue,
+  withAdminCheck,
+} from '@/lib/helpers';
 import { useData, useFetch, useModal } from '@/hooks';
 import { BaptismDocument } from '@/types/records';
 
@@ -37,7 +42,9 @@ const EditBaptism = () => {
     godparents: [],
   });
 
-  const currentDate = formValues.record_date ? new Date(formValues.record_date) : new Date();
+  const currentDate = formValues.record_date
+    ? new Date(formValues.record_date)
+    : new Date();
   const recordDate = {
     month: currentDate.getMonth() + 1,
     day: currentDate.getDate(),
@@ -64,14 +71,19 @@ const EditBaptism = () => {
 
   const setRecordDateCallback = useCallback((type: string, value: number) => {
     setFormValues(prev => {
-      const current = prev.record_date ? new Date(prev.record_date) : new Date();
+      const current = prev.record_date
+        ? new Date(prev.record_date)
+        : new Date();
       const parts = {
         year: current.getFullYear(),
         month: current.getMonth() + 1,
         day: current.getDate(),
         [type]: value,
       };
-      return { ...prev, record_date: new Date(parts.year, parts.month - 1, parts.day) };
+      return {
+        ...prev,
+        record_date: new Date(parts.year, parts.month - 1, parts.day),
+      };
     });
   }, []);
 
@@ -111,7 +123,10 @@ const EditBaptism = () => {
           type={RecordType.Baptism}
           data={formValues}
           memberName={member ? formatMemberName(member) : 'Unknown'}
-          officiantName={formatOfficiantNameById(officiants, formValues.officiant_id!)}
+          officiantName={formatOfficiantNameById(
+            officiants,
+            formValues.officiant_id!,
+          )}
         />
       ),
       onConfirm: saveEditedRecord,
@@ -136,6 +151,12 @@ const EditBaptism = () => {
       if (!memberData) return router.push('/');
       setMember(memberData);
 
+      const existingGodparents = recordData.godparents || [];
+      const paddedGodparents = [
+        ...existingGodparents,
+        ...Array(Math.max(0, 4 - existingGodparents.length)).fill(''),
+      ].slice(0, 4);
+
       setFormValues(prev => ({
         ...prev,
         record_book: recordData.record_book,
@@ -143,7 +164,7 @@ const EditBaptism = () => {
         record_book_line: recordData.record_book_line,
         officiant_id: recordData.officiant_id,
         record_date: new Date(recordData.record_date),
-        godparents: recordData.godparents || [],
+        godparents: paddedGodparents,
       }));
     };
 
@@ -164,7 +185,6 @@ const EditBaptism = () => {
           <label>Record Book</label>
           <input
             type="number"
-            placeholder="Record Book"
             value={formValues.record_book?.toString() || ''}
             onChange={e => updateFormValues('record_book', e)}
           />
@@ -173,7 +193,6 @@ const EditBaptism = () => {
           <label>Record Book Page</label>
           <input
             type="number"
-            placeholder="Record Book Page"
             value={formValues.record_book_page?.toString() || ''}
             onChange={e => updateFormValues('record_book_page', e)}
           />
@@ -182,7 +201,6 @@ const EditBaptism = () => {
           <label>Record Book Line</label>
           <input
             type="number"
-            placeholder="Record Book Line"
             value={formValues.record_book_line?.toString() || ''}
             onChange={e => updateFormValues('record_book_line', e)}
           />

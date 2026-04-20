@@ -14,7 +14,7 @@ export const OfficiantSelect = ({
 }: OfficiantSelectProps) => {
   return (
     <select value={selected} onChange={e => setOfficiant(e.target.value)}>
-      {officiants.map(officiant => (
+      {[...officiants].sort((a, b) => a.last_name.localeCompare(b.last_name)).map(officiant => (
         <option key={officiant.officiant_id} value={officiant.officiant_id}>
           {formatOfficiantNameLastFirst(officiant)}
         </option>
