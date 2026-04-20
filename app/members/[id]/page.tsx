@@ -48,9 +48,7 @@ const Member = () => {
     setIsMemberVerified(true);
 
     const verifyMember = async () => {
-      const memberData = await fetchGet<Member>(
-        `${API_URLS.MEMBERS}/${id}`,
-      );
+      const memberData = await fetchGet<Member>(`${API_URLS.MEMBERS}/${id}`);
 
       if (!memberData) return router.push('/');
 
@@ -91,20 +89,30 @@ const Member = () => {
     churchMinisterConfig?.value || '',
   );
 
-  let memberStatus = MemberStatus.OK;
-
-  if (!member.sex) memberStatus = MemberStatus.NS;
-  if (!member.birth_date) memberStatus = MemberStatus.NB;
-  if (!member.first_name || !member.last_name) memberStatus = MemberStatus.NN;
-
   return (
     <div className={styles.member}>
       <section className={styles.details}>
         <section>
           <h1>{formatMemberName(member)}</h1>
           <p className={styles.id}>Member ID: {member.member_id}</p>
-          <p>Registry Number: {member.registry_number}</p>
-          <p>Member Status: {memberStatus}</p>
+          <p>
+            Registry Number:{' '}
+            {member.registry_number?.startsWith('null_')
+              ? 'NONE ⚠️'
+              : member.registry_number}
+          </p>
+          <p>
+            Member Status:{' '}
+            <span
+              className={
+                member.status !== MemberStatus.OK &&
+                member.status !== MemberStatus.DC
+                  ? styles.statusWarning
+                  : undefined
+              }>
+              {member.status}
+            </span>
+          </p>
         </section>
         <section>
           <div className={styles.infoHeader}>

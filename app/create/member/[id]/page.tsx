@@ -38,7 +38,6 @@ const CreateMember = () => {
   });
 
   const [formValues, setFormValues] = useState<Partial<Member>>({
-    suffix: MemberSuffix.NONE,
     birth_date: new Date(birthday.year, birthday.month - 1, birthday.day),
     sex: MemberSex.F,
   });
@@ -142,14 +141,14 @@ const CreateMember = () => {
   }, [admin, getFormData, registerMember, router, setModal]);
 
   useEffect(() => {
-    if (!registryNumber || !/^\d{4}-\d{5}$/.test(registryNumber)) {
+    if (!registryNumber || !/^\d{4}-.+$/.test(registryNumber)) {
       router.push('/create');
     }
   }, [registryNumber, router]);
 
   if (isLoading || isSubmitting) return <Loading />;
 
-  if (!registryNumber || !/^\d{4}-\d{5}$/.test(registryNumber)) {
+  if (!registryNumber || !/^\d{4}-.+$/.test(registryNumber)) {
     return <Loading />;
   }
 

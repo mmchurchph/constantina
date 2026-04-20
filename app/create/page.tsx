@@ -43,12 +43,8 @@ const Create = () => {
   return (
     <div className={styles.create}>
       <h1>Enter Registry Number:</h1>
-      <p>Please make sure you use the proper format: XXXX-XXXXX</p>
-      <input
-        type="text"
-        onChange={updateRegistryNumber}
-        pattern="\d{4}-\d{5}"
-      />
+      <p>Please make sure you use the proper format: YYYY-XXXXX</p>
+      <input type="text" onChange={updateRegistryNumber} pattern="\d{4}-.+" />
       <button
         onClick={checkRegistry}
         disabled={!registryNumber || isLoading || isSubmitting}>

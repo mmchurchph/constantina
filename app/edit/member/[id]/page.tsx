@@ -79,11 +79,13 @@ const EditMember = () => {
   }, []);
 
   const setSuffix = useCallback((suffix: MemberSuffix) => {
-    setFormValues(prev => ({
-      ...prev,
-      suffix: suffix === MemberSuffix.NONE ? undefined : suffix,
-    }));
+    setFormValues(prev => ({ ...prev, suffix }));
   }, []);
+
+  const getFormData = useCallback(() => ({
+    ...formValues,
+    suffix: formValues.suffix !== MemberSuffix.NONE ? formValues.suffix : undefined,
+  }), [formValues]);
 
   const isValid = useCallback(() => {
     const { first_name, last_name, birth_date, sex } = formValues;
@@ -104,7 +106,7 @@ const EditMember = () => {
 
     const member = await fetchPatch<Member>(
       `${API_URLS.MEMBERS}/${memberId}`,
-      { admin, payload: formValues },
+      { admin, payload: getFormData() },
     );
 
     if (member) {
@@ -118,7 +120,7 @@ const EditMember = () => {
       });
       setIsSubmitting(false);
     }
-  }, [admin, fetchPatch, memberId, router, setModal, formValues]);
+  }, [admin, fetchPatch, memberId, router, setModal, getFormData]);
 
   const confirmMemberEdit = useCallback(async () => {
     if (!admin) {
@@ -162,7 +164,7 @@ const EditMember = () => {
         first_name: memberData.first_name,
         middle_name: memberData.middle_name,
         last_name: memberData.last_name,
-        suffix: memberData.suffix,
+        suffix: memberData.suffix || MemberSuffix.NONE,
         birth_date: birthDate,
         birth_place: memberData.birth_place,
         sex: memberData.sex,
