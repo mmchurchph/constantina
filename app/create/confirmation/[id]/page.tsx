@@ -103,7 +103,11 @@ const CreateConfirmation = () => {
   }, [formValues]);
 
   const getFormData = useCallback(() => {
-    return { ...formValues, member_id: member!.member_id };
+    return {
+      ...formValues,
+      member_id: member!.member_id,
+      godparents: formValues.godparents?.filter(g => g.trim() !== ''),
+    };
   }, [formValues, member]);
 
   const createConfirmation = useCallback(async () => {

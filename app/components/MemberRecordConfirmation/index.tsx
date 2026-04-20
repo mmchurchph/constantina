@@ -46,7 +46,7 @@ export const MemberRecordConfirmation = ({
         </section>
         <section>
           {data.godparents &&
-            data.godparents.map((godparent, index) => {
+            data.godparents.filter(g => g.trim() !== '').map((godparent, index) => {
               return (
                 <p key={index}>
                   {index === 0 ? <span>Godparents:</span> : <span>&nbsp;</span>}
