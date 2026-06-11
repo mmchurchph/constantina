@@ -1,5 +1,3 @@
-import { v4 as uuidv4 } from 'uuid';
-
 import { BaptismModel } from '@mmchurchph/models';
 
 import { RecordStatus } from '@/enums/records';
@@ -10,7 +8,7 @@ export const createBaptism = async (
 ): Promise<BaptismDocument> => {
   const data: Partial<BaptismDocument> = {
     ...payload,
-    record_id: uuidv4(),
+    record_id: crypto.randomUUID(),
     status: RecordStatus.OK,
   };
 

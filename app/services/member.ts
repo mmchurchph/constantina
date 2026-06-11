@@ -1,5 +1,3 @@
-import { v4 as uuidv4 } from 'uuid';
-
 import { MemberDocument, MemberModel } from '@mmchurchph/models';
 
 import { MemberStatus } from '@/enums/member';
@@ -9,7 +7,7 @@ export const createMember = async (
 ): Promise<MemberDocument> => {
   const data: Partial<MemberDocument> = {
     ...payload,
-    member_id: uuidv4(),
+    member_id: crypto.randomUUID(),
     status: MemberStatus.OK,
   };
 
