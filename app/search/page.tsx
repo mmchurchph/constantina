@@ -120,7 +120,10 @@ const Search = () => {
                 {results.map(member => (
                   <tr key={member.member_id}>
                     <td>
-                      <Link href={`/members/${member.member_id}`}>
+                      <Link
+                        href={`/members/${member.member_id}`}
+                        target="_blank"
+                        rel="noopener noreferrer">
                         {formatMemberName(member)}
                       </Link>
                     </td>
