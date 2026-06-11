@@ -1,15 +1,17 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+
 import { useEffect, useState } from 'react';
 import type { ComponentType, FC } from 'react';
+
+import type { Officiant } from '@mmchurchph/types';
 
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import { getAdminSession } from '@/lib/adminSession';
 import { ConfigDocument } from '@/types/config';
-import type { Officiant } from '@mmchurchph/types';
 
 export const withAdminCheck = <P extends object>(
   WrappedComponent: ComponentType<P>,

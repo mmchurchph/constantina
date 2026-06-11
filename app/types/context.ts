@@ -1,4 +1,5 @@
 import type { Admin, Officiant } from '@mmchurchph/types';
+
 import { ConfigDocument } from '@/types/config';
 
 export type AppAction =

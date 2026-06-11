@@ -1,4 +1,5 @@
 import type { Officiant } from '@mmchurchph/types';
+
 import { formatOfficiantNameLastFirst } from '@/lib/helpers';
 
 interface OfficiantSelectProps {

@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 
 import { connectDatabase } from '@/lib/database';
 import { getRequestLocation, withApiAuth } from '@/lib/server';
-import { createMember, searchMembers } from '@/services/member';
 import { createAudit } from '@/services/audit';
+import { createMember, searchMembers } from '@/services/member';
 
 export const GET = withApiAuth(async (request: Request) => {
   try {

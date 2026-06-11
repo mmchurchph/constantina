@@ -8,7 +8,6 @@ import type { Admin } from '@mmchurchph/types';
 import { API_URLS } from '@/constants/api';
 import { useFetch, useData } from '@/hooks';
 import { getAdminSession, setAdminSession } from '@/lib/adminSession';
-
 import styles from '@/styles/page.module.scss';
 
 const Home = () => {

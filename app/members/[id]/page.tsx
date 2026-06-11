@@ -8,13 +8,10 @@ import type { Member } from '@mmchurchph/types';
 
 import { Loading } from '@/components/Loading';
 import { Record } from '@/components/Record';
-
 import { API_URLS } from '@/constants/api';
 import { MemberStatus } from '@/enums/member';
 import { RecordType } from '@/enums/records';
-
 import { useFetch, useData } from '@/hooks';
-import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
 import {
   formatDate,
@@ -22,6 +19,8 @@ import {
   formatOfficiantNameById,
   withAdminCheck,
 } from '@/lib/helpers';
+
+import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
 import styles from './Member.module.scss';
 

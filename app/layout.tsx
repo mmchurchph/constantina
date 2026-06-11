@@ -4,12 +4,10 @@ import { Poppins } from 'next/font/google';
 import { ClerkProvider } from '@clerk/nextjs';
 import { auth } from '@clerk/nextjs/server';
 
-import { AppProvider } from '@/lib/context';
-import { ModalProvider } from '@/lib/modalContext';
-
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-
+import { AppProvider } from '@/lib/context';
+import { ModalProvider } from '@/lib/modalContext';
 import '@/styles/globals.scss';
 import styles from '@/styles/layout.module.scss';
 

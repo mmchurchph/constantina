@@ -9,16 +9,17 @@ import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
 import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
-
 import { API_URLS } from '@/constants/api';
 import { RecordType } from '@/enums/records';
+import { useData, useFetch, useModal } from '@/hooks';
+
 import {
   formatMemberName,
   formatOfficiantNameById,
   parseInputValue,
   withAdminCheck,
 } from '@/lib/helpers';
-import { useData, useFetch, useModal } from '@/hooks';
+
 import { ConfirmationDocument } from '@/types/records';
 
 import styles from '../EditConfirmation.module.scss';

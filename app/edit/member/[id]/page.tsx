@@ -10,7 +10,6 @@ import { Loading } from '@/components/Loading';
 import { MemberFormConfirmation } from '@/components/MemberFormConfirmation';
 import { SexSelect } from '@/components/SexSelect';
 import { SuffixSelect } from '@/components/SuffixSelect';
-
 import { API_URLS } from '@/constants/api';
 import { MemberSex, MemberSuffix } from '@/enums/member';
 import { useData, useFetch, useModal } from '@/hooks';
