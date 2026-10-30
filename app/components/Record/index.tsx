@@ -11,6 +11,8 @@ import { RecordProps } from '@/types/records';
 
 import styles from './Record.module.scss';
 
+const MAX_GODPARENTS = 4;
+
 export const Record = ({
   member,
   minister,
@@ -23,6 +25,8 @@ export const Record = ({
 
   const [purpose, setPurpose] = useState('');
   const [isPurposeOpen, setIsPurposeOpen] = useState(false);
+
+  const godparents = record?.godparents.filter(Boolean) ?? [];
 
   const download = async (printRef: RefObject<HTMLDivElement | null>) => {
     if (!printRef.current) return;
@@ -77,7 +81,9 @@ export const Record = ({
           </p>
           <p className={styles.godparents}>Godparents:</p>
           <p className={styles.godparentList}>
-            {record.godparents.filter(Boolean).join(', ')}
+            {godparents.slice(0, MAX_GODPARENTS).join(', ')}
+            {godparents.length > MAX_GODPARENTS &&
+              `, and ${godparents.length - MAX_GODPARENTS} more`}
           </p>
           <div className={styles.actions}>
             <button className={styles.link} onClick={() => download(recordRef)}>
