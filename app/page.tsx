@@ -65,6 +65,7 @@ const Home = () => {
           <input
             type="text"
             placeholder="Enter code"
+            autoFocus
             maxLength={5}
             value={code}
             onChange={updateCode}

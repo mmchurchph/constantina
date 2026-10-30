@@ -50,6 +50,7 @@ const Create = () => {
       <input
         type="text"
         placeholder="YYYY-XXXXX"
+        autoFocus
         value={registryNumber}
         onChange={updateRegistryNumber}
       />

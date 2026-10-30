@@ -1,6 +1,7 @@
 .search {
   h1 {
     margin-bottom: 34px;
+    text-align: center;
   }
 }
 
@@ -8,28 +9,44 @@
   display: flex;
   flex-direction: column;
   gap: 17px;
-  max-width: 400px;
+  max-width: 600px;
+  margin: 0 auto;
 
-  label {
+  .fields {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 14px;
+    gap: 17px;
+
+    input {
+      flex: 1;
+    }
   }
 
   .actions {
     display: flex;
-    gap: 11px;
+    gap: 17px;
+    justify-content: center;
     margin-top: 17px;
+
+    a {
+      align-self: center;
+      text-decoration: underline;
+    }
   }
+}
+
+.loading {
+  margin-top: 34px;
 }
 
 .results {
   margin-top: 34px;
+}
 
-  h2 {
-    margin-bottom: 17px;
-  }
+.resultsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 17px;
 }
 
 .table {
