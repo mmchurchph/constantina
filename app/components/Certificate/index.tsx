@@ -2,8 +2,8 @@ import { forwardRef } from 'react';
 
 import { CertificateHeader } from '@/components/CertificateHeader';
 import { MemberSex } from '@/enums/member';
-import { CertificateProps } from '@/types/certificate';
 import { formatDate, formatFancyDate, formatMemberName } from '@/lib/helpers';
+import { CertificateProps } from '@/types/certificate';
 
 import styles from './Certificate.module.scss';
 

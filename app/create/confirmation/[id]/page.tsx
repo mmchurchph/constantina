@@ -9,11 +9,9 @@ import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
 import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
-
 import { API_URLS } from '@/constants/api';
 import { RecordType } from '@/enums/records';
 import { useFetch, useData, useModal } from '@/hooks';
-import { ConfirmationDocument } from '@/types/records';
 
 import {
   formatMemberName,
@@ -21,6 +19,8 @@ import {
   parseInputValue,
   withAdminCheck,
 } from '@/lib/helpers';
+
+import { ConfirmationDocument } from '@/types/records';
 
 import styles from './CreateConfirmation.module.scss';
 

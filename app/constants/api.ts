@@ -6,3 +6,5 @@ export const API_URLS = {
   OFFICIANTS: '/api/officiants',
   RECORDS: '/api/records',
 };
+
+export const MEMBER_SEARCH_LIMIT = 100;

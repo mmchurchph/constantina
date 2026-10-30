@@ -1,7 +1,6 @@
-import { v4 as uuidv4 } from 'uuid';
+import { ConfirmationModel } from '@mmchurchph/models';
 
 import { RecordStatus } from '@/enums/records';
-import { ConfirmationModel } from '@mmchurchph/models';
 import { ConfirmationDocument, PaginatedResponse } from '@/types/records';
 
 export const createConfirmation = async (
@@ -9,7 +8,7 @@ export const createConfirmation = async (
 ): Promise<ConfirmationDocument> => {
   const data: Partial<ConfirmationDocument> = {
     ...payload,
-    record_id: uuidv4(),
+    record_id: crypto.randomUUID(),
     status: RecordStatus.OK,
   };
 

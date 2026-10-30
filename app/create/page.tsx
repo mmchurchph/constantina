@@ -7,8 +7,8 @@ import type { Member } from '@mmchurchph/types';
 
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
-import { withAdminCheck } from '@/lib/helpers';
 import { useFetch } from '@/hooks';
+import { withAdminCheck } from '@/lib/helpers';
 
 import styles from './Create.module.scss';
 

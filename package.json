@@ -1,6 +1,6 @@
 {
   "name": "constantina",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "author": {
     "email": "nesceal@delizo.us",
@@ -19,8 +19,7 @@
     "mongoose": "^9.3.3",
     "next": "^16.2.2",
     "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "uuid": "^13.0.0"
+    "react-dom": "^19.2.4"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",

@@ -1,4 +1,5 @@
 import type { Member } from '@mmchurchph/types';
+
 import { formatDate } from '@/lib/helpers';
 
 import styles from './MemberFormConfirmation.module.scss';

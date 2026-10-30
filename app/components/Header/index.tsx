@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+
 import { SignInButton, UserButton, useUser } from '@clerk/nextjs';
 
 import styles from './Header.module.scss';

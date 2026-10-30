@@ -1,5 +1,5 @@
-import { MODAL_INITIAL_STATE } from '@/lib/modalContext';
 import { useModal } from '@/hooks';
+import { MODAL_INITIAL_STATE } from '@/lib/modalContext';
 
 import styles from './Modal.module.scss';
 
