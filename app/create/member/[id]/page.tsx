@@ -12,6 +12,7 @@ import { ConfirmModal } from '@/components/Modal';
 import { SexSelect } from '@/components/SexSelect';
 import { SuffixSelect } from '@/components/SuffixSelect';
 import { API_URLS } from '@/constants/api';
+import { REGISTRY_NUMBER_PATTERN } from '@/constants/registry';
 import { MemberSex, MemberSuffix } from '@/enums/member';
 import { useData, useFetch } from '@/hooks';
 import { withAdminCheck } from '@/lib/helpers';
@@ -130,14 +131,14 @@ const CreateMember = () => {
   }, [error, router, setError]);
 
   useEffect(() => {
-    if (!registryNumber || !/^\d{4}-.+$/.test(registryNumber)) {
+    if (!registryNumber || !REGISTRY_NUMBER_PATTERN.test(registryNumber)) {
       router.push('/create');
     }
   }, [registryNumber, router]);
 
   if (isLoading || isSubmitting) return <Loading />;
 
-  if (!registryNumber || !/^\d{4}-.+$/.test(registryNumber)) {
+  if (!registryNumber || !REGISTRY_NUMBER_PATTERN.test(registryNumber)) {
     return <Loading />;
   }
 

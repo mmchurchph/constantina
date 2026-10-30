@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
@@ -7,6 +8,7 @@ import type { Member } from '@mmchurchph/types';
 
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
+import { REGISTRY_NUMBER_PATTERN } from '@/constants/registry';
 import { useFetch } from '@/hooks';
 import { withAdminCheck } from '@/lib/helpers';
 
@@ -16,13 +18,14 @@ const Create = () => {
   const router = useRouter();
 
   const { isLoading, fetchGet } = useFetch();
-  const [registryNumber, setRegistryNumber] = useState<string | null>(null);
+  const [registryNumber, setRegistryNumber] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const isRegistryNumberValid = REGISTRY_NUMBER_PATTERN.test(registryNumber);
 
   const updateRegistryNumber = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (e.target.validity.valid) setRegistryNumber(e.target.value);
-      else setRegistryNumber(null);
+      setRegistryNumber(e.target.value.replace(/[^\d-]/g, ''));
     },
     [],
   );
@@ -42,14 +45,22 @@ const Create = () => {
 
   return (
     <div className={styles.create}>
-      <h1>Enter Registry Number:</h1>
-      <p>Please make sure you use the proper format: YYYY-XXXXX</p>
-      <input type="text" onChange={updateRegistryNumber} pattern="\d{4}-.+" />
-      <button
-        onClick={checkRegistry}
-        disabled={!registryNumber || isLoading || isSubmitting}>
-        Submit
-      </button>
+      <h1>Registry Number</h1>
+      <p>Enter the registry number for the member.</p>
+      <input
+        type="text"
+        placeholder="YYYY-XXXXX"
+        value={registryNumber}
+        onChange={updateRegistryNumber}
+      />
+      <div className={styles.actions}>
+        <Link href="/">Cancel</Link>
+        <button
+          onClick={checkRegistry}
+          disabled={!isRegistryNumberValid || isLoading || isSubmitting}>
+          Submit
+        </button>
+      </div>
     </div>
   );
 };

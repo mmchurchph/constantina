@@ -11,6 +11,7 @@ import { Loading } from '@/components/Loading';
 import { ConfirmModal } from '@/components/Modal';
 import { Record } from '@/components/Record';
 import { API_URLS } from '@/constants/api';
+import { REGISTRY_NUMBER_PATTERN } from '@/constants/registry';
 import { MemberStatus } from '@/enums/member';
 import { RecordType } from '@/enums/records';
 import { useFetch, useData } from '@/hooks';
@@ -46,12 +47,19 @@ const Member = () => {
 
   const isMemberVerified = useRef<boolean>(false);
 
-  const isRegistryNumberValid = /^\d{4}-.+$/.test(registryNumber);
+  const isRegistryNumberMissing =
+    !!member?.registry_number?.startsWith('null_');
+
+  const isRegistryNumberValid =
+    REGISTRY_NUMBER_PATTERN.test(registryNumber) &&
+    registryNumber !== member?.registry_number;
 
   const openRegistryEdit = useCallback(() => {
-    setRegistryNumber('');
+    setRegistryNumber(
+      isRegistryNumberMissing ? '' : (member?.registry_number ?? ''),
+    );
     setIsRegistryOpen(true);
-  }, [setIsRegistryOpen, setRegistryNumber]);
+  }, [isRegistryNumberMissing, member, setIsRegistryOpen, setRegistryNumber]);
 
   const saveRegistryNumber = useCallback(async () => {
     if (!admin) return setErrorMessage('Admin access is required.');
@@ -79,7 +87,15 @@ const Member = () => {
     }
 
     setMember(updatedMember);
-  }, [admin, fetchGet, fetchPatch, member, registryNumber, setErrorMessage, setMember]);
+  }, [
+    admin,
+    fetchGet,
+    fetchPatch,
+    member,
+    registryNumber,
+    setErrorMessage,
+    setMember,
+  ]);
 
   useEffect(() => {
     if (isMemberVerified.current) return;
@@ -134,20 +150,19 @@ const Member = () => {
         <section>
           <h1>{formatMemberName(member)}</h1>
           <p className={styles.id}>Member ID: {member.member_id}</p>
-          {member.registry_number?.startsWith('null_') ? (
-            <div className={styles.registry}>
-              <p>Registry Number: NONE ⚠️</p>
-              <button
-                className="iconButton"
-                onClick={openRegistryEdit}
-                aria-label="Edit"
-                title="Edit">
-                <EditIcon />
-              </button>
-            </div>
-          ) : (
-            <p>Registry Number: {member.registry_number}</p>
-          )}
+          <div className={styles.registry}>
+            <p>
+              Registry Number:{' '}
+              {isRegistryNumberMissing ? 'NONE ⚠️' : member.registry_number}
+            </p>
+            <button
+              className="iconButton"
+              onClick={openRegistryEdit}
+              aria-label="Edit"
+              title="Edit">
+              <EditIcon />
+            </button>
+          </div>
           <p>
             Member Status:{' '}
             <span
@@ -213,10 +228,12 @@ const Member = () => {
             type="text"
             placeholder="YYYY-XXXXX"
             value={registryNumber}
-            onChange={e => setRegistryNumber(e.target.value.trim())}
+            onChange={e =>
+              setRegistryNumber(e.target.value.replace(/[^\d-]/g, ''))
+            }
           />
           <p className={styles.hint}>
-            Please make sure you use the proper format: YYYY-XXXXX
+            Format: YYYY-XXXXX (where X may vary in length)
           </p>
         </div>
       </ConfirmModal>

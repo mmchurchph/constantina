@@ -1,7 +1,23 @@
 .create {
   text-align: center;
 
+  p {
+    margin-top: 11px;
+  }
+
   input {
     margin-top: 34px;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 17px;
+  justify-content: center;
+  margin-top: 34px;
+
+  a {
+    align-self: center;
+    text-decoration: underline;
   }
 }
