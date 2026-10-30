@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { MEMBER_SEARCH_LIMIT } from '@/constants/api';
 import { connectDatabase } from '@/lib/database';
 import { getRequestLocation, withApiAuth } from '@/lib/server';
 import { createAudit } from '@/services/audit';
@@ -10,14 +11,23 @@ export const GET = withApiAuth(async (request: Request) => {
     await connectDatabase();
 
     const { searchParams } = new URL(request.url);
-    const members = await searchMembers({
+    const parsedLimit = parseInt(searchParams.get('limit') ?? '', 10);
+    const parsedSkip = parseInt(searchParams.get('skip') ?? '', 10);
+    const limit = isNaN(parsedLimit)
+      ? MEMBER_SEARCH_LIMIT
+      : Math.min(Math.max(parsedLimit, 1), MEMBER_SEARCH_LIMIT);
+    const skip = isNaN(parsedSkip) ? 0 : Math.max(parsedSkip, 0);
+
+    const result = await searchMembers({
       firstName: searchParams.get('firstName') ?? undefined,
       lastName: searchParams.get('lastName') ?? undefined,
       birthDate: searchParams.get('birthDate') ?? undefined,
       registryNumber: searchParams.get('registryNumber') ?? undefined,
+      limit,
+      skip,
     });
 
-    return NextResponse.json(members);
+    return NextResponse.json(result);
   } catch (error) {
     return NextResponse.json({ error }, { status: 500 });
   }

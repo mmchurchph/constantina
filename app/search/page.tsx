@@ -1,62 +1,112 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import type { Member } from '@mmchurchph/types';
 
 import { Loading } from '@/components/Loading';
-import { API_URLS } from '@/constants/api';
+import { API_URLS, MEMBER_SEARCH_LIMIT } from '@/constants/api';
 import { useFetch } from '@/hooks';
 import { formatDate, formatMemberName, withAdminCheck } from '@/lib/helpers';
+import { MemberSearchResult } from '@/types/member';
 
 import styles from './Search.module.scss';
 
+const buildUrl = (filters: URLSearchParams, skip: number) => {
+  const params = new URLSearchParams(filters);
+  params.set('limit', String(MEMBER_SEARCH_LIMIT));
+  params.set('skip', String(skip));
+  return `${API_URLS.MEMBERS}?${params.toString()}`;
+};
+
 const Search = () => {
-  const { isLoading, fetchGetList } = useFetch();
+  const { isLoading, fetchGet } = useFetch();
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [registryNumber, setRegistryNumber] = useState('');
 
-  const [results, setResults] = useState<Member[] | null>(null);
+  const [results, setResults] = useState<Member[]>([]);
+  const [hasMore, setHasMore] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [hasLoadMoreError, setHasLoadMoreError] = useState(false);
+
+  // Filters captured at search time so Load More pages through the same query
+  const filtersRef = useRef<URLSearchParams | null>(null);
+  // Incremented on every new search/clear so stale responses are discarded
+  const requestIdRef = useRef(0);
 
   const hasInput = firstName || lastName || birthDate || registryNumber;
+  const isSearching = isLoading && !isLoadingMore;
 
   const handleSearch = useCallback(async () => {
-    const params = new URLSearchParams();
-    if (firstName) params.set('firstName', firstName);
-    if (lastName) params.set('lastName', lastName);
-    if (birthDate) params.set('birthDate', birthDate);
-    if (registryNumber) params.set('registryNumber', registryNumber);
+    const filters = new URLSearchParams();
+    if (firstName) filters.set('firstName', firstName);
+    if (lastName) filters.set('lastName', lastName);
+    if (birthDate) filters.set('birthDate', birthDate);
+    if (registryNumber) filters.set('registryNumber', registryNumber);
 
-    const members = await fetchGetList<Member>(
-      `${API_URLS.MEMBERS}?${params.toString()}`,
-    );
+    const requestId = ++requestIdRef.current;
+    filtersRef.current = filters;
+    setIsLoadingMore(false);
+    setHasLoadMoreError(false);
 
-    setResults(members);
+    const data = await fetchGet<MemberSearchResult>(buildUrl(filters, 0));
+    if (requestId !== requestIdRef.current) return;
+
+    setResults(data?.members ?? []);
+    setHasMore(data?.hasMore ?? false);
     setHasSearched(true);
-  }, [birthDate, fetchGetList, firstName, lastName, registryNumber]);
+  }, [birthDate, fetchGet, firstName, lastName, registryNumber]);
+
+  const handleLoadMore = useCallback(async () => {
+    if (!filtersRef.current) return;
+
+    const requestId = requestIdRef.current;
+    setIsLoadingMore(true);
+    setHasLoadMoreError(false);
+
+    const data = await fetchGet<MemberSearchResult>(
+      buildUrl(filtersRef.current, results.length),
+    );
+    if (requestId !== requestIdRef.current) return;
+
+    setIsLoadingMore(false);
+
+    if (!data) {
+      setHasLoadMoreError(true);
+      return;
+    }
+
+    setResults(prev => [...prev, ...data.members]);
+    setHasMore(data.hasMore);
+  }, [fetchGet, results.length]);
 
   const handleClear = useCallback(() => {
+    requestIdRef.current++;
+    filtersRef.current = null;
     setFirstName('');
     setLastName('');
     setBirthDate('');
     setRegistryNumber('');
-    setResults(null);
+    setResults([]);
+    setHasMore(false);
     setHasSearched(false);
+    setIsLoadingMore(false);
+    setHasLoadMoreError(false);
   }, []);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' && hasInput) handleSearch();
+      if (e.key === 'Enter' && hasInput && !isLoading) handleSearch();
     },
-    [handleSearch, hasInput],
+    [handleSearch, hasInput, isLoading],
   );
 
-  if (isLoading) return <Loading />;
+  if (isLoading && !hasSearched) return <Loading />;
 
   return (
     <div className={styles.search}>
@@ -95,8 +145,8 @@ const Search = () => {
           />
         </label>
         <div className={styles.actions}>
-          <button onClick={handleSearch} disabled={!hasInput}>
-            Search
+          <button onClick={handleSearch} disabled={!hasInput || isLoading}>
+            {isSearching ? 'Searching...' : 'Search'}
           </button>
           <button onClick={handleClear} disabled={!hasInput && !hasSearched}>
             Clear
@@ -106,33 +156,48 @@ const Search = () => {
 
       {hasSearched && (
         <div className={styles.results}>
-          <h2>Results ({results?.length ?? 0})</h2>
-          {results && results.length > 0 ? (
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Registry Number</th>
-                  <th>Date of Birth</th>
-                </tr>
-              </thead>
-              <tbody>
-                {results.map(member => (
-                  <tr key={member.member_id}>
-                    <td>
-                      <Link
-                        href={`/members/${member.member_id}`}
-                        target="_blank"
-                        rel="noopener noreferrer">
-                        {formatMemberName(member)}
-                      </Link>
-                    </td>
-                    <td>{member.registry_number}</td>
-                    <td>{formatDate(member.birth_date)}</td>
+          <h2>Results ({results.length}{hasMore ? '+' : ''})</h2>
+          {results.length > 0 ? (
+            <>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Registry Number</th>
+                    <th>Date of Birth</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {results.map(member => (
+                    <tr key={member.member_id}>
+                      <td>
+                        <Link
+                          href={`/members/${member.member_id}`}
+                          target="_blank"
+                          rel="noopener noreferrer">
+                          {formatMemberName(member)}
+                        </Link>
+                      </td>
+                      <td>{member.registry_number}</td>
+                      <td>{formatDate(member.birth_date)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {hasMore && (
+                <button
+                  className={styles.loadMore}
+                  onClick={handleLoadMore}
+                  disabled={isLoadingMore}>
+                  {isLoadingMore ? 'Loading...' : 'Load More'}
+                </button>
+              )}
+              {hasLoadMoreError && (
+                <p className={styles.error}>
+                  Failed to load more results. Please try again.
+                </p>
+              )}
+            </>
           ) : (
             <p className={styles.empty}>No members found.</p>
           )}
