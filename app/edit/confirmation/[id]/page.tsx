@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -18,6 +19,7 @@ import {
   formatMemberName,
   formatOfficiantNameById,
   parseInputValue,
+  preventNonDigitKeys,
   withAdminCheck,
 } from '@/lib/helpers';
 
@@ -41,6 +43,7 @@ const EditConfirmation = () => {
   const [recordOfficiantId, setRecordOfficiantId] = useState('');
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [error, setError] = useState<ModalError | null>(null);
+  const [initialValues, setInitialValues] = useState('');
 
   const [formValues, setFormValues] = useState<Partial<ConfirmationDocument>>({
     record_date: new Date(),
@@ -57,6 +60,7 @@ const EditConfirmation = () => {
   };
 
   const isValid = !!formValues.officiant_id && !!formValues.record_date;
+  const hasChanges = JSON.stringify(formValues) !== initialValues;
 
   const updateFormValues = useCallback(
     (type: string, e: React.ChangeEvent<HTMLInputElement>) => {
@@ -152,15 +156,17 @@ const EditConfirmation = () => {
         ...Array(Math.max(0, 4 - existingGodparents.length)).fill(''),
       ];
 
-      setFormValues(prev => ({
-        ...prev,
+      const loadedValues = {
         record_book: recordData.record_book,
         record_book_page: recordData.record_book_page,
         record_book_line: recordData.record_book_line,
         officiant_id: recordData.officiant_id,
         record_date: new Date(recordData.record_date),
         godparents: paddedGodparents,
-      }));
+      };
+
+      setFormValues(loadedValues);
+      setInitialValues(JSON.stringify(loadedValues));
     };
 
     verifyRecord();
@@ -180,6 +186,8 @@ const EditConfirmation = () => {
           <label>Record Book</label>
           <input
             type="number"
+            min={1}
+            onKeyDown={preventNonDigitKeys}
             value={formValues.record_book?.toString() || ''}
             onChange={e => updateFormValues('record_book', e)}
           />
@@ -188,6 +196,8 @@ const EditConfirmation = () => {
           <label>Record Book Page</label>
           <input
             type="number"
+            min={1}
+            onKeyDown={preventNonDigitKeys}
             value={formValues.record_book_page?.toString() || ''}
             onChange={e => updateFormValues('record_book_page', e)}
           />
@@ -196,6 +206,8 @@ const EditConfirmation = () => {
           <label>Record Book Line</label>
           <input
             type="number"
+            min={1}
+            onKeyDown={preventNonDigitKeys}
             value={formValues.record_book_line?.toString() || ''}
             onChange={e => updateFormValues('record_book_line', e)}
           />
@@ -221,9 +233,12 @@ const EditConfirmation = () => {
           </div>
         ))}
       </div>
-      <button onClick={() => setIsConfirmOpen(true)} disabled={!isValid}>
-        Update
-      </button>
+      <div className={styles.actions}>
+        <Link href={`/members/${member.member_id}`}>Cancel</Link>
+        <button onClick={() => setIsConfirmOpen(true)} disabled={!isValid || !hasChanges}>
+          Update
+        </button>
+      </div>
       <ConfirmModal
         isOpen={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}

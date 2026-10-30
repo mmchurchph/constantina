@@ -18,6 +18,7 @@ import {
   formatMemberName,
   formatOfficiantNameById,
   parseInputValue,
+  preventNonDigitKeys,
   withAdminCheck,
 } from '@/lib/helpers';
 
@@ -181,6 +182,8 @@ const CreateConfirmation = () => {
           <label>Record Book No.</label>
           <input
             type="number"
+            min={1}
+            onKeyDown={preventNonDigitKeys}
             onChange={e => updateFormValues('record_book', e)}
           />
         </div>
@@ -188,6 +191,8 @@ const CreateConfirmation = () => {
           <label>Record Book Page</label>
           <input
             type="number"
+            min={1}
+            onKeyDown={preventNonDigitKeys}
             onChange={e => updateFormValues('record_book_page', e)}
           />
         </div>
@@ -195,6 +200,8 @@ const CreateConfirmation = () => {
           <label>Record Book Line</label>
           <input
             type="number"
+            min={1}
+            onKeyDown={preventNonDigitKeys}
             onChange={e => updateFormValues('record_book_line', e)}
           />
         </div>

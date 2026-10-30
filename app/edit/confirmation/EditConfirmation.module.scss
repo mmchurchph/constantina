@@ -1,9 +1,16 @@
 .editConfirmation {
   text-align: center;
+}
 
-  > button {
-    display: block;
-    margin: 34px auto 0;
+.actions {
+  display: flex;
+  gap: 17px;
+  justify-content: center;
+  margin-top: 34px;
+
+  a {
+    align-self: center;
+    text-decoration: underline;
   }
 }
 
