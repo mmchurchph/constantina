@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { Member } from '@mmchurchph/types';
 
@@ -39,12 +39,12 @@ const Member = () => {
     null,
   );
 
-  const [isMemberVerified, setIsMemberVerified] = useState<boolean>(false);
+  const isMemberVerified = useRef<boolean>(false);
 
   useEffect(() => {
-    if (isMemberVerified) return;
+    if (isMemberVerified.current) return;
 
-    setIsMemberVerified(true);
+    isMemberVerified.current = true;
 
     const verifyMember = async () => {
       const memberData = await fetchGet<Member>(`${API_URLS.MEMBERS}/${id}`);
@@ -67,9 +67,9 @@ const Member = () => {
     };
 
     verifyMember();
-  }, [fetchGet, id, isMemberVerified, router]);
+  }, [fetchGet, id, router]);
 
-  if (!member || !isMemberVerified || isLoading) return <Loading />;
+  if (!member || isLoading) return <Loading />;
 
   const baptismOfficiant = baptism
     ? formatOfficiantNameById(officiants, baptism.officiant_id)

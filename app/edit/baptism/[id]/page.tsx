@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Member } from '@mmchurchph/types';
 
@@ -35,7 +35,7 @@ const EditBaptism = () => {
   const { setModal } = useModal();
 
   const [member, setMember] = useState<Member | null>(null);
-  const [isRecordVerified, setIsRecordVerified] = useState<boolean>(false);
+  const isRecordVerified = useRef<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formValues, setFormValues] = useState<Partial<BaptismDocument>>({
@@ -119,7 +119,7 @@ const EditBaptism = () => {
       });
       setIsSubmitting(false);
     }
-  }, [fetchPatch, recordId, router, setModal, formValues]);
+  }, [admin, fetchPatch, recordId, router, setModal, formValues]);
 
   const confirmRecordEdit = useCallback(() => {
     setModal({
@@ -141,9 +141,9 @@ const EditBaptism = () => {
   }, [saveEditedRecord, setModal, formValues, member, officiants]);
 
   useEffect(() => {
-    if (isRecordVerified) return;
+    if (isRecordVerified.current) return;
 
-    setIsRecordVerified(true);
+    isRecordVerified.current = true;
 
     const verifyRecord = async () => {
       const recordData = await fetchGet<BaptismDocument>(
@@ -176,9 +176,9 @@ const EditBaptism = () => {
     };
 
     verifyRecord();
-  }, [fetchGet, isRecordVerified, recordId, router]);
+  }, [fetchGet, recordId, router]);
 
-  if (!isRecordVerified || isLoading || isSubmitting) return <Loading />;
+  if (!member || isLoading || isSubmitting) return <Loading />;
 
   return (
     <div className={styles.editBaptism}>
