@@ -46,6 +46,7 @@ const Member = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isMemberVerified = useRef<boolean>(false);
+  const registryInputRef = useRef<HTMLInputElement>(null);
 
   const isRegistryNumberMissing =
     !!member?.registry_number?.startsWith('null_');
@@ -96,6 +97,11 @@ const Member = () => {
     setErrorMessage,
     setMember,
   ]);
+
+  // Runs after the dialog's showModal, so focus lands on the input
+  useEffect(() => {
+    if (isRegistryOpen) registryInputRef.current?.focus();
+  }, [isRegistryOpen]);
 
   useEffect(() => {
     if (isMemberVerified.current) return;
@@ -234,6 +240,7 @@ const Member = () => {
         <div className={styles.registryModal}>
           <p>Enter registry number:</p>
           <input
+            ref={registryInputRef}
             type="text"
             placeholder="YYYY-XXXXX"
             value={registryNumber}

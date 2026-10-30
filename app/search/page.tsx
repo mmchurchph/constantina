@@ -24,29 +24,33 @@ const Search = () => {
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [birthDate, setBirthDate] = useState('');
-  const [registryNumber, setRegistryNumber] = useState('');
 
   const [results, setResults] = useState<MemberSearchItem[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasLoadMoreError, setHasLoadMoreError] = useState(false);
+  // Inputs of the last successful search, used to block repeat searches
+  const [lastSearch, setLastSearch] = useState<{
+    firstName: string;
+    lastName: string;
+  } | null>(null);
 
   // Filters captured at search time so Load More pages through the same query
   const filtersRef = useRef<URLSearchParams | null>(null);
   // Incremented on every new search/clear so stale responses are discarded
   const requestIdRef = useRef(0);
 
-  const hasInput = firstName || lastName || birthDate || registryNumber;
+  const hasInput = firstName || lastName;
   const isSearching = isLoading && !isLoadingMore;
+  const isUnchanged =
+    lastSearch?.firstName === firstName && lastSearch?.lastName === lastName;
+  const canSearch = hasInput && !isSearching && !isUnchanged;
 
   const handleSearch = useCallback(async () => {
     const filters = new URLSearchParams();
     if (firstName) filters.set('firstName', firstName);
     if (lastName) filters.set('lastName', lastName);
-    if (birthDate) filters.set('birthDate', birthDate);
-    if (registryNumber) filters.set('registryNumber', registryNumber);
 
     const requestId = ++requestIdRef.current;
     filtersRef.current = filters;
@@ -59,7 +63,8 @@ const Search = () => {
     setResults(data?.members ?? []);
     setHasMore(data?.hasMore ?? false);
     setHasSearched(true);
-  }, [birthDate, fetchGet, firstName, lastName, registryNumber]);
+    setLastSearch(data ? { firstName, lastName } : null);
+  }, [fetchGet, firstName, lastName]);
 
   const handleLoadMore = useCallback(async () => {
     if (!filtersRef.current) return;
@@ -89,73 +94,62 @@ const Search = () => {
     filtersRef.current = null;
     setFirstName('');
     setLastName('');
-    setBirthDate('');
-    setRegistryNumber('');
     setResults([]);
     setHasMore(false);
     setHasSearched(false);
     setIsLoadingMore(false);
     setHasLoadMoreError(false);
+    setLastSearch(null);
   }, []);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' && hasInput && !isLoading) handleSearch();
+      if (e.key === 'Enter' && canSearch) handleSearch();
     },
-    [handleSearch, hasInput, isLoading],
+    [canSearch, handleSearch],
   );
-
-  if (isLoading && !hasSearched) return <Loading />;
 
   return (
     <div className={styles.search}>
       <h1>Search Members</h1>
       <div className={styles.form} onKeyDown={handleKeyDown}>
-        <label>
-          Last Name
+        <div className={styles.fields}>
           <input
             type="text"
+            placeholder="Last Name"
+            aria-label="Last Name"
+            autoFocus
             value={lastName}
             onChange={e => setLastName(e.target.value)}
           />
-        </label>
-        <label>
-          First Name
           <input
             type="text"
+            placeholder="First Name"
+            aria-label="First Name"
             value={firstName}
             onChange={e => setFirstName(e.target.value)}
           />
-        </label>
-        <label>
-          Date of Birth
-          <input
-            type="date"
-            value={birthDate}
-            onChange={e => setBirthDate(e.target.value)}
-          />
-        </label>
-        <label>
-          Registry Number
-          <input
-            type="text"
-            value={registryNumber}
-            onChange={e => setRegistryNumber(e.target.value)}
-          />
-        </label>
+        </div>
         <div className={styles.actions}>
-          <button onClick={handleSearch} disabled={!hasInput || isLoading}>
-            {isSearching ? 'Searching...' : 'Search'}
-          </button>
-          <button onClick={handleClear} disabled={!hasInput && !hasSearched}>
-            Clear
+          <Link href="/">Cancel</Link>
+          <button onClick={handleSearch} disabled={!canSearch}>
+            Search
           </button>
         </div>
       </div>
 
-      {hasSearched && (
+      {isSearching && (
+        <div className={styles.loading}>
+          <Loading />
+        </div>
+      )}
+
+      {hasSearched && !isSearching && (
         <div className={styles.results}>
-          <h2>Results ({results.length}{hasMore ? '+' : ''})</h2>
+          <div className={styles.resultsHeader}>
+            <h2>Results ({results.length}{hasMore ? '+' : ''})</h2>
+            {results.length > 0 && <button onClick={handleClear}>Clear</button>}
+          </div>
           {results.length > 0 ? (
             <>
               <table className={styles.table}>

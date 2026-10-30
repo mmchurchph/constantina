@@ -185,6 +185,7 @@ const EditMember = () => {
           <input
             type="text"
             placeholder="First Name"
+            autoFocus
             value={formValues.first_name || ''}
             onChange={e => updateFormValues('first_name', e)}
           />

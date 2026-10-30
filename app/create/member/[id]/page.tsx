@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -151,6 +152,7 @@ const CreateMember = () => {
           <input
             type="text"
             placeholder="First Name"
+            autoFocus
             onChange={e => updateFormValues('first_name', e)}
           />
         </div>
@@ -222,11 +224,14 @@ const CreateMember = () => {
           />
         </div>
       </div>
-      <button
-        onClick={confirmMemberRegistration}
-        disabled={!isValid() || isLoading || isSubmitting}>
-        Submit
-      </button>
+      <div className={styles.actions}>
+        <Link href="/create">Cancel</Link>
+        <button
+          onClick={confirmMemberRegistration}
+          disabled={!isValid() || isLoading || isSubmitting}>
+          Submit
+        </button>
+      </div>
       <ConfirmModal
         isOpen={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -216,11 +217,14 @@ const CreateBaptism = () => {
           </div>
         ))}
       </div>
-      <button
-        onClick={confirmBaptismCreation}
-        disabled={!isValid() || isLoading || isSubmitting}>
-        Submit
-      </button>
+      <div className={styles.actions}>
+        <Link href={`/members/${member.member_id}`}>Cancel</Link>
+        <button
+          onClick={confirmBaptismCreation}
+          disabled={!isValid() || isLoading || isSubmitting}>
+          Submit
+        </button>
+      </div>
       <ConfirmModal
         isOpen={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}
