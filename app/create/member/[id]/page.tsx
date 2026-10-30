@@ -8,12 +8,14 @@ import type { Member } from '@mmchurchph/types';
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
 import { MemberFormConfirmation } from '@/components/MemberFormConfirmation';
+import { ConfirmModal } from '@/components/Modal';
 import { SexSelect } from '@/components/SexSelect';
 import { SuffixSelect } from '@/components/SuffixSelect';
 import { API_URLS } from '@/constants/api';
 import { MemberSex, MemberSuffix } from '@/enums/member';
-import { useData, useFetch, useModal } from '@/hooks';
+import { useData, useFetch } from '@/hooks';
 import { withAdminCheck } from '@/lib/helpers';
+import { ModalError } from '@/types/modal';
 
 import styles from './CreateMember.module.scss';
 
@@ -23,12 +25,13 @@ const CreateMember = () => {
 
   const { isLoading, fetchPost } = useFetch();
   const { admin } = useData();
-  const { setModal } = useModal();
 
   const registryNumber = params.id as string;
   const today = new Date();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [error, setError] = useState<ModalError | null>(null);
 
   const [birthday, setBirthday] = useState({
     month: today.getMonth() + 1,
@@ -88,12 +91,7 @@ const CreateMember = () => {
 
   const registerMember = useCallback(async () => {
     if (!admin) {
-      return setModal({
-        isOpen: true,
-        isError: true,
-        content: <p>Admin access is required.</p>,
-        onConfirm: () => router.push('/'),
-      });
+      return setError({ message: 'Admin access is required.', redirectTo: '/' });
     }
 
     setIsSubmitting(true);
@@ -108,36 +106,28 @@ const CreateMember = () => {
     if (member) {
       router.push(`/members/${member.member_id}`);
     } else {
-      setModal({
-        isOpen: true,
-        isError: true,
-        content: <div>Failed to register member. Please try again later.</div>,
-        onConfirm: () => router.push('/create'),
+      setError({
+        message: 'Failed to register member. Please try again later.',
+        redirectTo: '/create',
       });
 
       setIsSubmitting(false);
     }
-  }, [admin, fetchPost, getFormData, router, setIsSubmitting, setModal]);
+  }, [admin, fetchPost, getFormData, router, setError, setIsSubmitting]);
 
-  const confirmMemberRegistration = useCallback(async () => {
+  const confirmMemberRegistration = useCallback(() => {
     if (!admin) {
-      return setModal({
-        isOpen: true,
-        isError: true,
-        content: <p>Admin access is required.</p>,
-        onConfirm: () => router.push('/'),
-      });
+      return setError({ message: 'Admin access is required.', redirectTo: '/' });
     }
 
-    const updatedFormValues = getFormData();
+    setIsConfirmOpen(true);
+  }, [admin, setError, setIsConfirmOpen]);
 
-    setModal({
-      isOpen: true,
-      isError: false,
-      content: <MemberFormConfirmation data={updatedFormValues} />,
-      onConfirm: registerMember,
-    });
-  }, [admin, getFormData, registerMember, router, setModal]);
+  const closeError = useCallback(() => {
+    if (error) router.push(error.redirectTo);
+
+    setError(null);
+  }, [error, router, setError]);
 
   useEffect(() => {
     if (!registryNumber || !/^\d{4}-.+$/.test(registryNumber)) {
@@ -236,6 +226,15 @@ const CreateMember = () => {
         disabled={!isValid() || isLoading || isSubmitting}>
         Submit
       </button>
+      <ConfirmModal
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        onConfirm={registerMember}>
+        <MemberFormConfirmation data={getFormData()} />
+      </ConfirmModal>
+      <ConfirmModal isOpen={!!error} isError onClose={closeError}>
+        <p>{error?.message}</p>
+      </ConfirmModal>
     </div>
   );
 };

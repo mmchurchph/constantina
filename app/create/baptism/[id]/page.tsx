@@ -8,10 +8,11 @@ import type { Member } from '@mmchurchph/types';
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
 import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation';
+import { ConfirmModal } from '@/components/Modal';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 import { API_URLS } from '@/constants/api';
 import { RecordType } from '@/enums/records';
-import { useFetch, useData, useModal } from '@/hooks';
+import { useFetch, useData } from '@/hooks';
 
 import {
   formatMemberName,
@@ -20,6 +21,7 @@ import {
   withAdminCheck,
 } from '@/lib/helpers';
 
+import { ModalError } from '@/types/modal';
 import { BaptismDocument } from '@/types/records';
 
 import styles from './CreateBaptism.module.scss';
@@ -32,10 +34,11 @@ const CreateBaptism = () => {
 
   const { isLoading, fetchGet, fetchPost } = useFetch();
   const { admin, officiants } = useData();
-  const { setModal } = useModal();
 
   const [member, setMember] = useState<Member | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [error, setError] = useState<ModalError | null>(null);
 
   const today = new Date();
 
@@ -112,12 +115,7 @@ const CreateBaptism = () => {
 
   const createBaptism = useCallback(async () => {
     if (!admin) {
-      return setModal({
-        isOpen: true,
-        isError: true,
-        content: <p>Admin access is required.</p>,
-        onConfirm: () => router.push('/'),
-      });
+      return setError({ message: 'Admin access is required.', redirectTo: '/' });
     }
 
     setIsSubmitting(true);
@@ -130,53 +128,27 @@ const CreateBaptism = () => {
     if (baptism) {
       router.push(`/members/${member!.member_id}`);
     } else {
-      setModal({
-        isOpen: true,
-        isError: true,
-        content: (
-          <p>Failed to create Baptism record. Please try again later.</p>
-        ),
-        onConfirm: () => router.push('/create'),
+      setError({
+        message: 'Failed to create Baptism record. Please try again later.',
+        redirectTo: '/create',
       });
+      setIsSubmitting(false);
     }
-  }, [admin, fetchPost, getFormData, member, router, setModal]);
+  }, [admin, fetchPost, getFormData, member, router, setError, setIsSubmitting]);
 
-  const confirmBaptismCreation = useCallback(async () => {
+  const confirmBaptismCreation = useCallback(() => {
     if (!admin) {
-      return setModal({
-        isOpen: true,
-        isError: true,
-        content: <p>Admin access is required.</p>,
-        onConfirm: () => router.push('/'),
-      });
+      return setError({ message: 'Admin access is required.', redirectTo: '/' });
     }
 
-    setModal({
-      isOpen: true,
-      isError: false,
-      content: (
-        <MemberRecordConfirmation
-          type={RecordType.Baptism}
-          data={getFormData()}
-          memberName={formatMemberName(member!)}
-          officiantName={formatOfficiantNameById(
-            officiants,
-            formValues.officiant_id!,
-          )}
-        />
-      ),
-      onConfirm: createBaptism,
-    });
-  }, [
-    admin,
-    createBaptism,
-    getFormData,
-    formValues.officiant_id,
-    member,
-    officiants,
-    router,
-    setModal,
-  ]);
+    setIsConfirmOpen(true);
+  }, [admin, setError, setIsConfirmOpen]);
+
+  const closeError = useCallback(() => {
+    if (error) router.push(error.redirectTo);
+
+    setError(null);
+  }, [error, router, setError]);
 
   if (!member || isLoading || isSubmitting) return <Loading />;
 
@@ -240,6 +212,23 @@ const CreateBaptism = () => {
         disabled={!isValid() || isLoading || isSubmitting}>
         Submit
       </button>
+      <ConfirmModal
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        onConfirm={createBaptism}>
+        <MemberRecordConfirmation
+          type={RecordType.Baptism}
+          data={getFormData()}
+          memberName={formatMemberName(member)}
+          officiantName={formatOfficiantNameById(
+            officiants,
+            formValues.officiant_id!,
+          )}
+        />
+      </ConfirmModal>
+      <ConfirmModal isOpen={!!error} isError onClose={closeError}>
+        <p>{error?.message}</p>
+      </ConfirmModal>
     </div>
   );
 };

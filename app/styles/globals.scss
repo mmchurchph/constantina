@@ -6,6 +6,10 @@
   --yellow: #c8a800;
   --background: var(--white);
   --foreground: var(--black);
+  --modal-background: rgba(29, 29, 33, 0.5);
+  --button-background: #e9e9ed;
+  --button-background-hover: #d0d0d7;
+  --button-background-active: #b1b1b9;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -13,6 +17,9 @@
     --background: var(--black);
     --foreground: var(--white);
     --modal-background: rgba(29, 29, 33, 0.8);
+    --button-background: #2b2a33;
+    --button-background-hover: #52525e;
+    --button-background-active: #5b5b66;
   }
 }
 
@@ -56,14 +63,27 @@ a {
 }
 
 button {
+  appearance: none;
+  background: var(--button-background);
+  border: none;
+  border-radius: 4px;
   color: inherit;
   cursor: pointer;
   font-family: inherit;
   font-size: 16px;
   padding: 7px 17px;
 
+  &:hover:not(:disabled) {
+    background: var(--button-background-hover);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--button-background-active);
+  }
+
   &:disabled {
     cursor: default;
+    opacity: 0.5;
   }
 }
 

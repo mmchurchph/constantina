@@ -8,10 +8,11 @@ import type { Member } from '@mmchurchph/types';
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
 import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation';
+import { ConfirmModal } from '@/components/Modal';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 import { API_URLS } from '@/constants/api';
 import { RecordType } from '@/enums/records';
-import { useData, useFetch, useModal } from '@/hooks';
+import { useData, useFetch } from '@/hooks';
 
 import {
   formatMemberName,
@@ -20,6 +21,7 @@ import {
   withAdminCheck,
 } from '@/lib/helpers';
 
+import { ModalError } from '@/types/modal';
 import { ConfirmationDocument } from '@/types/records';
 
 import styles from '../EditConfirmation.module.scss';
@@ -32,11 +34,12 @@ const EditConfirmation = () => {
 
   const { fetchGet, fetchPatch, isLoading } = useFetch();
   const { admin, officiants } = useData();
-  const { setModal } = useModal();
 
   const [member, setMember] = useState<Member | null>(null);
   const isRecordVerified = useRef<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [error, setError] = useState<ModalError | null>(null);
 
   const [formValues, setFormValues] = useState<Partial<ConfirmationDocument>>({
     record_date: new Date(),
@@ -109,38 +112,19 @@ const EditConfirmation = () => {
     if (record) {
       router.push(`/members/${record.member_id}`);
     } else {
-      setModal({
-        isOpen: true,
-        isError: true,
-        content: (
-          <div>
-            Failed to update confirmation record. Please try again later.
-          </div>
-        ),
-        onConfirm: () => router.push('/'),
+      setError({
+        message: 'Failed to update confirmation record. Please try again later.',
+        redirectTo: '/',
       });
       setIsSubmitting(false);
     }
-  }, [admin, fetchPatch, recordId, router, setModal, formValues]);
+  }, [admin, fetchPatch, recordId, router, setError, formValues]);
 
-  const confirmRecordEdit = useCallback(() => {
-    setModal({
-      isOpen: true,
-      isError: false,
-      content: (
-        <MemberRecordConfirmation
-          type={RecordType.Confirmation}
-          data={formValues}
-          memberName={member ? formatMemberName(member) : 'Unknown'}
-          officiantName={formatOfficiantNameById(
-            officiants,
-            formValues.officiant_id!,
-          )}
-        />
-      ),
-      onConfirm: saveEditedRecord,
-    });
-  }, [saveEditedRecord, setModal, formValues, member, officiants]);
+  const closeError = useCallback(() => {
+    if (error) router.push(error.redirectTo);
+
+    setError(null);
+  }, [error, router, setError]);
 
   useEffect(() => {
     if (isRecordVerified.current) return;
@@ -234,9 +218,26 @@ const EditConfirmation = () => {
           </div>
         ))}
       </div>
-      <button onClick={confirmRecordEdit} disabled={!isValid}>
+      <button onClick={() => setIsConfirmOpen(true)} disabled={!isValid}>
         Update
       </button>
+      <ConfirmModal
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        onConfirm={saveEditedRecord}>
+        <MemberRecordConfirmation
+          type={RecordType.Confirmation}
+          data={formValues}
+          memberName={formatMemberName(member)}
+          officiantName={formatOfficiantNameById(
+            officiants,
+            formValues.officiant_id!,
+          )}
+        />
+      </ConfirmModal>
+      <ConfirmModal isOpen={!!error} isError onClose={closeError}>
+        <p>{error?.message}</p>
+      </ConfirmModal>
     </div>
   );
 };
