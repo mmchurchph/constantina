@@ -35,6 +35,8 @@ const CreateBaptism = () => {
   const { isLoading, fetchGet, fetchPost } = useFetch();
   const { admin, officiants } = useData();
 
+  const activeOfficiants = officiants.filter(o => o.is_active);
+
   const [member, setMember] = useState<Member | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -49,7 +51,7 @@ const CreateBaptism = () => {
   });
 
   const [formValues, setFormValues] = useState<Partial<BaptismDocument>>({
-    ...(officiants[0] && { officiant_id: officiants[0].officiant_id }),
+    ...(activeOfficiants[0] && { officiant_id: activeOfficiants[0].officiant_id }),
     record_date: new Date(
       recordDate.year,
       recordDate.month - 1,
@@ -152,7 +154,7 @@ const CreateBaptism = () => {
 
   if (!member || isLoading || isSubmitting) return <Loading />;
 
-  if (officiants.length === 0) return <div>Error: No Officiants Found.</div>;
+  if (activeOfficiants.length === 0) return <div>Error: No Officiants Found.</div>;
 
   return (
     <div className={styles.createBaptism}>
@@ -162,8 +164,8 @@ const CreateBaptism = () => {
         <div className={styles.formGroup}>
           <label>Officiant *</label>
           <OfficiantSelect
-            officiants={officiants}
-            selected={formValues.officiant_id || officiants[0].officiant_id}
+            officiants={activeOfficiants}
+            selected={formValues.officiant_id || activeOfficiants[0].officiant_id}
             setOfficiant={setOfficiantId}
           />
         </div>

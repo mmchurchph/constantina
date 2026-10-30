@@ -62,7 +62,8 @@ a {
   text-decoration: none;
 }
 
-button {
+button,
+.iconButton {
   appearance: none;
   background: var(--button-background);
   border: none;
@@ -85,6 +86,11 @@ button {
     cursor: default;
     opacity: 0.5;
   }
+}
+
+.iconButton {
+  display: inline-block;
+  padding: 7px;
 }
 
 input {

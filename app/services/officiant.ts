@@ -7,5 +7,5 @@ export const getOfficiant = async (
 };
 
 export const getOfficiants = async (): Promise<OfficiantDocument[]> => {
-  return await OfficiantModel.find({ is_active: true });
+  return await OfficiantModel.find();
 };

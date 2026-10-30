@@ -38,6 +38,7 @@ const EditConfirmation = () => {
   const [member, setMember] = useState<Member | null>(null);
   const isRecordVerified = useRef<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [recordOfficiantId, setRecordOfficiantId] = useState('');
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [error, setError] = useState<ModalError | null>(null);
 
@@ -143,6 +144,7 @@ const EditConfirmation = () => {
       );
       if (!memberData) return router.push('/');
       setMember(memberData);
+      setRecordOfficiantId(recordData.officiant_id);
 
       const existingGodparents = recordData.godparents || [];
       const paddedGodparents = [
@@ -201,6 +203,7 @@ const EditConfirmation = () => {
         <div className={styles.formGroup}>
           <label>Officiant *</label>
           <OfficiantSelect
+            includeId={recordOfficiantId}
             officiants={officiants || []}
             selected={formValues.officiant_id || ''}
             setOfficiant={setOfficiant}
