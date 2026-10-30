@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -33,6 +34,7 @@ const EditMember = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [error, setError] = useState<ModalError | null>(null);
+  const [initialValues, setInitialValues] = useState('');
 
   const [birthday, setBirthday] = useState({
     month: today.getMonth() + 1,
@@ -94,6 +96,8 @@ const EditMember = () => {
     return !!first_name && !!last_name && !!birth_date && !!sex;
   }, [formValues]);
 
+  const hasChanges = JSON.stringify(formValues) !== initialValues;
+
   const saveEditedMember = useCallback(async () => {
     if (!admin) {
       return setError({ message: 'Admin access is required.', redirectTo: '/' });
@@ -149,8 +153,7 @@ const EditMember = () => {
         year: birthDate.getFullYear(),
       });
 
-      setFormValues(prev => ({
-        ...prev,
+      const loadedValues = {
         registry_number: memberData.registry_number,
         first_name: memberData.first_name,
         middle_name: memberData.middle_name,
@@ -160,7 +163,10 @@ const EditMember = () => {
         birth_place: memberData.birth_place,
         sex: memberData.sex,
         parents: memberData.parents,
-      }));
+      };
+
+      setFormValues(loadedValues);
+      setInitialValues(JSON.stringify(loadedValues));
 
       setIsMemberLoaded(true);
     };
@@ -256,9 +262,12 @@ const EditMember = () => {
           />
         </div>
       </div>
-      <button onClick={confirmMemberEdit} disabled={!isValid()}>
-        Update
-      </button>
+      <div className={styles.actions}>
+        <Link href={`/members/${memberId}`}>Cancel</Link>
+        <button onClick={confirmMemberEdit} disabled={!isValid() || !hasChanges}>
+          Update
+        </button>
+      </div>
       <ConfirmModal
         isOpen={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}
