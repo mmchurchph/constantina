@@ -1,4 +1,9 @@
-import { MemberDocument, MemberModel } from '@mmchurchph/models';
+import {
+  BaptismModel,
+  ConfirmationModel,
+  MemberDocument,
+  MemberModel,
+} from '@mmchurchph/models';
 import { Member } from '@mmchurchph/types';
 
 import { MEMBER_SEARCH_LIMIT } from '@/constants/api';
@@ -64,8 +69,24 @@ export const searchMembers = async (params: {
     .lean<Member[]>();
 
   const hasMore = results.length > limit;
+  const members = hasMore ? results.slice(0, limit) : results;
+  const memberIds = members.map(member => member.member_id);
 
-  return { members: hasMore ? results.slice(0, limit) : results, hasMore };
+  const [baptizedIds, confirmedIds] = await Promise.all([
+    BaptismModel.distinct<string>('member_id', { member_id: { $in: memberIds } }),
+    ConfirmationModel.distinct<string>('member_id', { member_id: { $in: memberIds } }),
+  ]);
+  const baptized = new Set(baptizedIds);
+  const confirmed = new Set(confirmedIds);
+
+  return {
+    members: members.map(member => ({
+      ...member,
+      has_baptism: baptized.has(member.member_id),
+      has_confirmation: confirmed.has(member.member_id),
+    })),
+    hasMore,
+  };
 };
 
 export const updateMember = async (

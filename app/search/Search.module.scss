@@ -48,13 +48,28 @@
     opacity: 0.6;
   }
 
+  .center {
+    text-align: center;
+  }
+
   a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     text-decoration: none;
 
     &:hover {
       text-decoration: underline;
     }
   }
+}
+
+.none {
+  font-size: 14px;
+}
+
+.check {
+  color: var(--green);
 }
 
 .loadMore {
