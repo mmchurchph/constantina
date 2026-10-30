@@ -3,13 +3,12 @@
 import Link from 'next/link';
 import { useCallback, useRef, useState } from 'react';
 
-import type { Member } from '@mmchurchph/types';
-
+import { ExternalLinkIcon } from '@/components/Icons';
 import { Loading } from '@/components/Loading';
 import { API_URLS, MEMBER_SEARCH_LIMIT } from '@/constants/api';
 import { useFetch } from '@/hooks';
 import { formatDate, formatMemberName, withAdminCheck } from '@/lib/helpers';
-import { MemberSearchResult } from '@/types/member';
+import { MemberSearchItem, MemberSearchResult } from '@/types/member';
 
 import styles from './Search.module.scss';
 
@@ -28,7 +27,7 @@ const Search = () => {
   const [birthDate, setBirthDate] = useState('');
   const [registryNumber, setRegistryNumber] = useState('');
 
-  const [results, setResults] = useState<Member[]>([]);
+  const [results, setResults] = useState<MemberSearchItem[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -163,8 +162,10 @@ const Search = () => {
                 <thead>
                   <tr>
                     <th>Name</th>
-                    <th>Registry Number</th>
+                    <th className={styles.center}>Registry Number</th>
                     <th>Date of Birth</th>
+                    <th className={styles.center}>Baptism</th>
+                    <th className={styles.center}>Confirmation</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -176,10 +177,29 @@ const Search = () => {
                           target="_blank"
                           rel="noopener noreferrer">
                           {formatMemberName(member)}
+                          <ExternalLinkIcon />
                         </Link>
                       </td>
-                      <td>{member.registry_number}</td>
+                      <td className={styles.center}>
+                        {member.registry_number.startsWith('null_')
+                          ? <span className={styles.none}>None ⚠️</span>
+                          : member.registry_number}
+                      </td>
                       <td>{formatDate(member.birth_date)}</td>
+                      <td className={styles.center}>
+                        {member.has_baptism ? (
+                          <span className={styles.check}>✓</span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td className={styles.center}>
+                        {member.has_confirmation ? (
+                          <span className={styles.check}>✓</span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
