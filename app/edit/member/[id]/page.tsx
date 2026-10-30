@@ -8,12 +8,14 @@ import type { Member } from '@mmchurchph/types';
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
 import { MemberFormConfirmation } from '@/components/MemberFormConfirmation';
+import { ConfirmModal } from '@/components/Modal';
 import { SexSelect } from '@/components/SexSelect';
 import { SuffixSelect } from '@/components/SuffixSelect';
 import { API_URLS } from '@/constants/api';
 import { MemberSex, MemberSuffix } from '@/enums/member';
-import { useData, useFetch, useModal } from '@/hooks';
+import { useData, useFetch } from '@/hooks';
 import { withAdminCheck } from '@/lib/helpers';
+import { ModalError } from '@/types/modal';
 
 import styles from './EditMember.module.scss';
 
@@ -26,10 +28,11 @@ const EditMember = () => {
 
   const { fetchGet, fetchPatch } = useFetch();
   const { admin } = useData();
-  const { setModal } = useModal();
 
   const [isMemberLoaded, setIsMemberLoaded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [error, setError] = useState<ModalError | null>(null);
 
   const [birthday, setBirthday] = useState({
     month: today.getMonth() + 1,
@@ -93,12 +96,7 @@ const EditMember = () => {
 
   const saveEditedMember = useCallback(async () => {
     if (!admin) {
-      return setModal({
-        isOpen: true,
-        isError: true,
-        content: <p>Admin access is required.</p>,
-        onConfirm: () => router.push('/'),
-      });
+      return setError({ message: 'Admin access is required.', redirectTo: '/' });
     }
 
     setIsSubmitting(true);
@@ -111,33 +109,27 @@ const EditMember = () => {
     if (member) {
       router.push(`/members/${member.member_id}`);
     } else {
-      setModal({
-        isOpen: true,
-        isError: true,
-        content: <div>Failed to update member. Please try again later.</div>,
-        onConfirm: () => router.push('/'),
+      setError({
+        message: 'Failed to update member. Please try again later.',
+        redirectTo: '/',
       });
       setIsSubmitting(false);
     }
-  }, [admin, fetchPatch, memberId, router, setIsSubmitting, setModal, getFormData]);
+  }, [admin, fetchPatch, memberId, router, setError, setIsSubmitting, getFormData]);
 
-  const confirmMemberEdit = useCallback(async () => {
+  const confirmMemberEdit = useCallback(() => {
     if (!admin) {
-      return setModal({
-        isOpen: true,
-        isError: true,
-        content: <p>Admin access is required.</p>,
-        onConfirm: () => router.push('/'),
-      });
+      return setError({ message: 'Admin access is required.', redirectTo: '/' });
     }
 
-    setModal({
-      isOpen: true,
-      isError: false,
-      content: <MemberFormConfirmation data={formValues} />,
-      onConfirm: saveEditedMember,
-    });
-  }, [admin, formValues, saveEditedMember, router, setModal]);
+    setIsConfirmOpen(true);
+  }, [admin, setError, setIsConfirmOpen]);
+
+  const closeError = useCallback(() => {
+    if (error) router.push(error.redirectTo);
+
+    setError(null);
+  }, [error, router, setError]);
 
   useEffect(() => {
     if (isMemberLoaded) return;
@@ -267,6 +259,15 @@ const EditMember = () => {
       <button onClick={confirmMemberEdit} disabled={!isValid()}>
         Update
       </button>
+      <ConfirmModal
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        onConfirm={saveEditedMember}>
+        <MemberFormConfirmation data={formValues} />
+      </ConfirmModal>
+      <ConfirmModal isOpen={!!error} isError onClose={closeError}>
+        <p>{error?.message}</p>
+      </ConfirmModal>
     </div>
   );
 };

@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Member } from '@mmchurchph/types';
 
+import { EditIcon } from '@/components/Icons';
 import { Loading } from '@/components/Loading';
+import { ConfirmModal } from '@/components/Modal';
 import { Record } from '@/components/Record';
 import { API_URLS } from '@/constants/api';
 import { MemberStatus } from '@/enums/member';
@@ -30,16 +32,54 @@ const Member = () => {
 
   const id = params.id as string;
 
-  const { isLoading, fetchGet } = useFetch();
-  const { configs, officiants } = useData();
+  const { isLoading, fetchGet, fetchPatch } = useFetch();
+  const { admin, configs, officiants } = useData();
 
   const [member, setMember] = useState<Member | null>(null);
   const [baptism, setBaptism] = useState<BaptismDocument | null>(null);
   const [confirmation, setConfirmation] = useState<ConfirmationDocument | null>(
     null,
   );
+  const [isRegistryOpen, setIsRegistryOpen] = useState(false);
+  const [registryNumber, setRegistryNumber] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isMemberVerified = useRef<boolean>(false);
+
+  const isRegistryNumberValid = /^\d{4}-.+$/.test(registryNumber);
+
+  const openRegistryEdit = useCallback(() => {
+    setRegistryNumber('');
+    setIsRegistryOpen(true);
+  }, [setIsRegistryOpen, setRegistryNumber]);
+
+  const saveRegistryNumber = useCallback(async () => {
+    if (!admin) return setErrorMessage('Admin access is required.');
+    if (!member) return;
+
+    const existingMember = await fetchGet<Member>(
+      `${API_URLS.MEMBERS}/${encodeURIComponent(registryNumber)}?by=registry`,
+    );
+
+    if (existingMember) {
+      return setErrorMessage(
+        `Registry number ${registryNumber} is already assigned to another member.`,
+      );
+    }
+
+    const updatedMember = await fetchPatch<Member>(
+      `${API_URLS.MEMBERS}/${member.member_id}`,
+      { admin, payload: { registry_number: registryNumber } },
+    );
+
+    if (!updatedMember) {
+      return setErrorMessage(
+        'Failed to update registry number. Please try again later.',
+      );
+    }
+
+    setMember(updatedMember);
+  }, [admin, fetchGet, fetchPatch, member, registryNumber, setErrorMessage, setMember]);
 
   useEffect(() => {
     if (isMemberVerified.current) return;
@@ -94,12 +134,20 @@ const Member = () => {
         <section>
           <h1>{formatMemberName(member)}</h1>
           <p className={styles.id}>Member ID: {member.member_id}</p>
-          <p>
-            Registry Number:{' '}
-            {member.registry_number?.startsWith('null_')
-              ? 'NONE ⚠️'
-              : member.registry_number}
-          </p>
+          {member.registry_number?.startsWith('null_') ? (
+            <div className={styles.registry}>
+              <p>Registry Number: NONE ⚠️</p>
+              <button
+                className="iconButton"
+                onClick={openRegistryEdit}
+                aria-label="Edit"
+                title="Edit">
+                <EditIcon />
+              </button>
+            </div>
+          ) : (
+            <p>Registry Number: {member.registry_number}</p>
+          )}
           <p>
             Member Status:{' '}
             <span
@@ -117,9 +165,11 @@ const Member = () => {
           <div className={styles.infoHeader}>
             <h2>Personal Information</h2>
             <Link
-              className={styles.link}
-              href={`/edit/member/${member.member_id}`}>
-              Edit
+              className="iconButton"
+              href={`/edit/member/${member.member_id}`}
+              aria-label="Edit"
+              title="Edit">
+              <EditIcon />
             </Link>
           </div>
           <div className={styles.info}>
@@ -152,6 +202,30 @@ const Member = () => {
           officiant={confirmationOfficiant}
         />
       </section>
+      <ConfirmModal
+        isOpen={isRegistryOpen}
+        isConfirmDisabled={!isRegistryNumberValid}
+        onClose={() => setIsRegistryOpen(false)}
+        onConfirm={saveRegistryNumber}>
+        <div className={styles.registryModal}>
+          <p>Enter registry number:</p>
+          <input
+            type="text"
+            placeholder="YYYY-XXXXX"
+            value={registryNumber}
+            onChange={e => setRegistryNumber(e.target.value.trim())}
+          />
+          <p className={styles.hint}>
+            Please make sure you use the proper format: YYYY-XXXXX
+          </p>
+        </div>
+      </ConfirmModal>
+      <ConfirmModal
+        isOpen={!!errorMessage}
+        isError
+        onClose={() => setErrorMessage(null)}>
+        <p>{errorMessage}</p>
+      </ConfirmModal>
     </div>
   );
 };

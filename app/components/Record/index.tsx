@@ -4,10 +4,14 @@ import { useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
 import { Certificate } from '@/components/Certificate';
+import { EditIcon } from '@/components/Icons';
+import { ConfirmModal } from '@/components/Modal';
 import { formatDate } from '@/lib/helpers';
 import { RecordProps } from '@/types/records';
 
 import styles from './Record.module.scss';
+
+const MAX_GODPARENTS = 4;
 
 export const Record = ({
   member,
@@ -20,6 +24,9 @@ export const Record = ({
   const recordExtRef = useRef<HTMLDivElement>(null);
 
   const [purpose, setPurpose] = useState('');
+  const [isPurposeOpen, setIsPurposeOpen] = useState(false);
+
+  const godparents = record?.godparents.filter(Boolean) ?? [];
 
   const download = async (printRef: RefObject<HTMLDivElement | null>) => {
     if (!printRef.current) return;
@@ -41,8 +48,11 @@ export const Record = ({
       })
       .from(printRef.current)
       .save();
+  };
 
+  const openExtendedDownload = () => {
     setPurpose('');
+    setIsPurposeOpen(true);
   };
 
   return (
@@ -51,9 +61,11 @@ export const Record = ({
         <h3>{type.toUpperCase()}</h3>
         {record && (
           <Link
-            className={styles.editLink}
-            href={`/edit/${type.toLowerCase()}/${record.record_id}`}>
-            Edit
+            className="iconButton"
+            href={`/edit/${type.toLowerCase()}/${record.record_id}`}
+            aria-label="Edit"
+            title="Edit">
+            <EditIcon />
           </Link>
         )}
       </div>
@@ -69,27 +81,34 @@ export const Record = ({
           </p>
           <p className={styles.godparents}>Godparents:</p>
           <p className={styles.godparentList}>
-            {record.godparents.filter(Boolean).join(', ')}
+            {godparents.slice(0, MAX_GODPARENTS).join(', ')}
+            {godparents.length > MAX_GODPARENTS &&
+              `, and ${godparents.length - MAX_GODPARENTS} more`}
           </p>
           <div className={styles.actions}>
             <button className={styles.link} onClick={() => download(recordRef)}>
               Download Standard
             </button>
-          </div>
-          <div className={styles.actions}>
-            <input
-              type="text"
-              placeholder="Enter Purpose (e.g. Travel)"
-              onChange={e => setPurpose(e.target.value)}
-              value={purpose}
-            />
-            <button
-              className={styles.link}
-              disabled={!purpose.trim()}
-              onClick={() => download(recordExtRef)}>
+            <button className={styles.link} onClick={openExtendedDownload}>
               Download Extended
             </button>
           </div>
+          <ConfirmModal
+            isOpen={isPurposeOpen}
+            confirmLabel="Download"
+            isConfirmDisabled={!purpose.trim()}
+            onClose={() => setIsPurposeOpen(false)}
+            onConfirm={() => download(recordExtRef)}>
+            <div className={styles.purposeModal}>
+              <p>Enter purpose:</p>
+              <input
+                type="text"
+                placeholder="e.g. Travel"
+                onChange={e => setPurpose(e.target.value)}
+                value={purpose}
+              />
+            </div>
+          </ConfirmModal>
           {officiant && (
             <div className={styles.hidden}>
               <Certificate

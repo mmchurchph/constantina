@@ -1,3 +1,17 @@
+.record {
+  :global(.iconButton) {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  &:hover,
+  &:focus-within {
+    :global(.iconButton) {
+      opacity: 1;
+    }
+  }
+}
+
 .header {
   align-items: center;
   display: flex;
@@ -23,22 +37,14 @@
 }
 
 .actions {
-  margin: 17px 0;
-
-  input {
-    font-size: 14px;
-    margin-bottom: 11px;
-    margin-right: 11px;
-    width: 320px;
-  }
+  margin-top: 34px;
 }
 
-.editLink {
-  border: solid 1px var(--white);
-  border-radius: 5px;
-  display: inline-block;
-  font-size: 14px;
-  padding: 0 7px;
+.purposeModal {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  text-align: left;
 }
 
 .link {
