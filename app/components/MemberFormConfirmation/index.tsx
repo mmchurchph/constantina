@@ -22,7 +22,7 @@ export const MemberFormConfirmation = ({
         </p>
         <p>
           <span>Birthday:</span>
-          <span>{data.birth_date && formatDate(data.birth_date)}</span>
+          <span>{formatDate(data.birth_date)}</span>
         </p>
         <p>
           <span>Birth Place:</span>

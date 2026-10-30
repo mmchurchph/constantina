@@ -185,7 +185,11 @@ const Search = () => {
                           ? <span className={styles.none}>None ⚠️</span>
                           : member.registry_number}
                       </td>
-                      <td>{formatDate(member.birth_date)}</td>
+                      <td>
+                        {formatDate(member.birth_date) ?? (
+                          <span className={styles.none}>Invalid ⚠️</span>
+                        )}
+                      </td>
                       <td className={styles.center}>
                         {member.has_baptism ? (
                           <span className={styles.check}>✓</span>

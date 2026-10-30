@@ -27,7 +27,7 @@ export const MemberRecordConfirmation = ({
           </p>
           <p>
             <span>{type} Date:</span>
-            <span>{data.record_date && formatDate(data.record_date)}</span>
+            <span>{formatDate(data.record_date)}</span>
           </p>
         </section>
         <section>

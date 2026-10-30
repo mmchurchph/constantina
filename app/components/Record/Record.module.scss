@@ -24,8 +24,21 @@
 }
 
 .bookInfo {
-  font-size: 14px;
-  margin-top: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.chip {
+  background: rgba(128, 128, 128, 0.15);
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 3px 11px;
 }
 
 .godparents {
@@ -40,6 +53,16 @@
   margin-top: 34px;
 }
 
+.warningText {
+  font-size: 14px;
+}
+
+.downloadBlocked {
+  color: var(--yellow);
+  font-size: 12px;
+  margin-top: 11px;
+}
+
 .purposeModal {
   display: flex;
   flex-direction: column;
@@ -48,12 +71,9 @@
 }
 
 .link {
-  border: solid 1px var(--white);
-  border-radius: 5px;
   display: inline-block;
   font-size: 14px;
   margin-right: 11px;
-  padding: 7px 17px;
 
   &:last-child {
     margin-right: 0;
