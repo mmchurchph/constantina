@@ -146,14 +146,27 @@ const Member = () => {
 
   return (
     <div className={styles.member}>
+      <div className={styles.header}>
+        <h1>{formatMemberName(member)}</h1>
+        <Link
+          className="iconButton"
+          href={`/edit/member/${member.member_id}`}
+          aria-label="Edit"
+          title="Edit">
+          <EditIcon />
+        </Link>
+      </div>
+      <p className={styles.id}>Member ID: {member.member_id}</p>
       <section className={styles.details}>
         <section>
-          <h1>{formatMemberName(member)}</h1>
-          <p className={styles.id}>Member ID: {member.member_id}</p>
           <div className={styles.registry}>
             <p>
               Registry Number:{' '}
-              {isRegistryNumberMissing ? 'NONE ⚠️' : member.registry_number}
+              {isRegistryNumberMissing ? (
+                <span className={styles.warningText}>NONE ⚠️</span>
+              ) : (
+                member.registry_number
+              )}
             </p>
             <button
               className="iconButton"
@@ -163,39 +176,35 @@ const Member = () => {
               <EditIcon />
             </button>
           </div>
-          <p>
+          <p className={styles.memberStatus}>
             Member Status:{' '}
             <span
-              className={
-                member.status !== MemberStatus.OK &&
-                member.status !== MemberStatus.DC
-                  ? styles.statusWarning
-                  : undefined
-              }>
-              {member.status}
+              className={`${styles.status} ${
+                member.status === MemberStatus.OK
+                  ? styles.statusActive
+                  : member.status === MemberStatus.DC
+                    ? styles.statusDeceased
+                    : styles.statusWarning
+              }`}>
+              {member.status.toUpperCase()}
             </span>
           </p>
         </section>
         <section>
-          <div className={styles.infoHeader}>
-            <h2>Personal Information</h2>
-            <Link
-              className="iconButton"
-              href={`/edit/member/${member.member_id}`}
-              aria-label="Edit"
-              title="Edit">
-              <EditIcon />
-            </Link>
-          </div>
           <div className={styles.info}>
             <div>
               <p>Sex: {member.sex}</p>
-              <p>Birthday: {formatDate(member.birth_date)}</p>
-              {member.birth_place && <p>Birth Place: {member.birth_place}</p>}
+              <p>
+                Birthday:{' '}
+                {formatDate(member.birth_date) ?? (
+                  <span className={styles.warningText}>INVALID ⚠️</span>
+                )}
+              </p>
+              <p>Birth Place: {member.birth_place || 'None'}</p>
             </div>
             <div>
-              {member.parents?.[0] && <p>Parent: {member.parents[0]}</p>}
-              {member.parents?.[1] && <p>Parent: {member.parents[1]}</p>}
+              <p>Parent: {member.parents?.[0] || 'None'}</p>
+              <p>Parent: {member.parents?.[1] || 'None'}</p>
             </div>
           </div>
         </section>

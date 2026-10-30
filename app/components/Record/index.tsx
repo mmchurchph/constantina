@@ -28,8 +28,16 @@ export const Record = ({
 
   const godparents = record?.godparents.filter(Boolean) ?? [];
 
+  const missingFields = [
+    !formatDate(member.birth_date) && 'birthday',
+    !formatDate(record?.record_date) && 'record date',
+    !officiant && 'officiant',
+  ].filter((field): field is string => !!field);
+
+  const isDownloadBlocked = missingFields.length > 0;
+
   const download = async (printRef: RefObject<HTMLDivElement | null>) => {
-    if (!printRef.current) return;
+    if (isDownloadBlocked || !printRef.current) return;
 
     const html2pdf = (await import('html2pdf.js')).default;
 
@@ -72,13 +80,24 @@ export const Record = ({
       {record ? (
         <div>
           <p className={styles.id}>Record ID: {record.record_id}</p>
-          {officiant && <p>Officiant: {officiant}</p>}
-          <p>Date: {formatDate(record.record_date, true)}</p>
-          <p className={styles.bookInfo}>
-            Record Book {record.record_book ?? 'n/a'} • Book Page{' '}
-            {record.record_book_page ?? 'n/a'} • Page Line{' '}
-            {record.record_book_line ?? 'n/a'}
+          <p>
+            {officiant && <>Officiant: {officiant} • </>}
+            Date:{' '}
+            {formatDate(record.record_date) ?? (
+              <span className={styles.warningText}>INVALID ⚠️</span>
+            )}
           </p>
+          <div className={styles.bookInfo}>
+            <span className={styles.chip}>
+              Book {record.record_book ?? 'n/a'}
+            </span>
+            <span className={styles.chip}>
+              Page {record.record_book_page ?? 'n/a'}
+            </span>
+            <span className={styles.chip}>
+              Line {record.record_book_line ?? 'n/a'}
+            </span>
+          </div>
           <p className={styles.godparents}>Godparents:</p>
           <p className={styles.godparentList}>
             {godparents.slice(0, MAX_GODPARENTS).join(', ')}
@@ -86,13 +105,25 @@ export const Record = ({
               `, and ${godparents.length - MAX_GODPARENTS} more`}
           </p>
           <div className={styles.actions}>
-            <button className={styles.link} onClick={() => download(recordRef)}>
+            <button
+              className={styles.link}
+              disabled={isDownloadBlocked}
+              onClick={() => download(recordRef)}>
               Download Standard
             </button>
-            <button className={styles.link} onClick={openExtendedDownload}>
+            <button
+              className={styles.link}
+              disabled={isDownloadBlocked}
+              onClick={openExtendedDownload}>
               Download Extended
             </button>
           </div>
+          {isDownloadBlocked && (
+            <p className={styles.downloadBlocked}>
+              Can&apos;t download certificate — missing or invalid:{' '}
+              {missingFields.join(', ')}
+            </p>
+          )}
           <ConfirmModal
             isOpen={isPurposeOpen}
             confirmLabel="Download"
@@ -141,7 +172,7 @@ export const Record = ({
           <p>No record found.</p>
           <div className={styles.actions}>
             <Link
-              className={styles.link}
+              className={`button ${styles.link}`}
               href={`/create/${type.toLowerCase()}/${member.member_id}`}>
               Add {type}
             </Link>

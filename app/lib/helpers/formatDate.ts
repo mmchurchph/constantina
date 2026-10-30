@@ -1,12 +1,14 @@
-export const formatDate = (value: Date | string, short?: boolean): string => {
-  const date = value instanceof Date ? value : new Date(value);
-  const day = date.getDate().toString().padStart(2, '0');
-  const year = date.getFullYear();
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+});
 
-  if (short) {
-    const monthNum = (date.getMonth() + 1).toString().padStart(2, '0');
-    return `${monthNum}-${day}-${year}`;
-  }
+export const formatDate = (value?: Date | string | null): string | null => {
+  if (!value) return null;
 
-  return `${date.toLocaleString('default', { month: 'long' })} ${day}, ${year}`;
+  const date = new Date(value);
+  if (isNaN(date.getTime())) return null;
+
+  return dateFormatter.format(date);
 };
