@@ -117,7 +117,7 @@ const CreateMember = () => {
 
       setIsSubmitting(false);
     }
-  }, [admin, fetchPost, getFormData, router, setModal]);
+  }, [admin, fetchPost, getFormData, router, setIsSubmitting, setModal]);
 
   const confirmMemberRegistration = useCallback(async () => {
     if (!admin) {

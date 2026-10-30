@@ -119,7 +119,7 @@ const EditMember = () => {
       });
       setIsSubmitting(false);
     }
-  }, [admin, fetchPatch, memberId, router, setModal, getFormData]);
+  }, [admin, fetchPatch, memberId, router, setIsSubmitting, setModal, getFormData]);
 
   const confirmMemberEdit = useCallback(async () => {
     if (!admin) {

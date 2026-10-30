@@ -12,7 +12,6 @@ import styles from '@/styles/page.module.scss';
 
 const Home = () => {
   const [code, setCode] = useState<string>('');
-  const [isAdminVerified, setIsAdminVerified] = useState<boolean>(() => !!getAdminSession());
   const [hasAttempted, setHasAttempted] = useState<boolean>(false);
 
   const { isLoading, fetchPatch } = useFetch();
@@ -35,7 +34,6 @@ const Home = () => {
     updateStateAdmin(adminData);
     setAdminSession(adminData);
     setHasAttempted(true);
-    if (adminData) setIsAdminVerified(true);
   }, [code, fetchPatch, updateStateAdmin]);
 
   let description = 'Please enter your Admin code:';
