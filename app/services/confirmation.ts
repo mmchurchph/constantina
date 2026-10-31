@@ -1,6 +1,5 @@
 import { ConfirmationModel } from '@mmchurchph/models';
 
-import { RecordStatus } from '@/enums/records';
 import { ConfirmationDocument, PaginatedResponse } from '@/types/records';
 
 export const createConfirmation = async (
@@ -9,7 +8,6 @@ export const createConfirmation = async (
   const data: Partial<ConfirmationDocument> = {
     ...payload,
     record_id: crypto.randomUUID(),
-    status: RecordStatus.OK,
   };
 
   return await ConfirmationModel.create(data);

@@ -12,7 +12,7 @@ import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation'
 import { ConfirmModal } from '@/components/Modal';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 import { API_URLS } from '@/constants/api';
-import { RecordType } from '@/enums/records';
+import { RecordType } from '@/constants/records';
 import { useData, useFetch } from '@/hooks';
 
 import {

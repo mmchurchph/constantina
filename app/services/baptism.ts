@@ -1,6 +1,5 @@
 import { BaptismModel } from '@mmchurchph/models';
 
-import { RecordStatus } from '@/enums/records';
 import { BaptismDocument, PaginatedResponse } from '@/types/records';
 
 export const createBaptism = async (
@@ -9,7 +8,6 @@ export const createBaptism = async (
   const data: Partial<BaptismDocument> = {
     ...payload,
     record_id: crypto.randomUUID(),
-    status: RecordStatus.OK,
   };
 
   return await BaptismModel.create(data);

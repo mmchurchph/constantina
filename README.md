@@ -4,6 +4,18 @@ The official records management system for Malayang Mananampalataya Church.
 
 ---
 
+### Setup
+
+Requires Node 26 (see `.nvmrc`) and a GitHub token with access to the `@mmchurchph` packages.
+
+```bash
+nvm use
+export COSTAN_CLIENT_TOKEN=<github-token>
+yarn install
+```
+
+---
+
 ### Commands
 
 ```bash
@@ -17,9 +29,11 @@ yarn lint       # Run ESLint
 
 ### Stack
 
-- **Framework** — Next.js (App Router)
+- **Framework** — Next.js 16 (App Router), React 19
 - **Database** — MongoDB via Mongoose
+- **Shared packages** — `@mmchurchph/models` (Mongoose models) and `@mmchurchph/types` (domain types), published to GitHub Packages
 - **Authentication** — Clerk (session) + custom admin code (app-level)
+- **PDF export** — html2pdf.js
 - **Styling** — SASS Modules
 - **Language** — TypeScript
 
@@ -33,16 +47,16 @@ Pages/Components → useFetch hook → /app/api/* routes → services/* → Mong
 
 | Layer | Location | Responsibility |
 |---|---|---|
-| Pages | `app/(pages)/` | UI, client state, user interaction |
-| API Routes | `app/api/` | Auth guard, request parsing, response |
+| Pages | `app/create/`, `app/edit/`, `app/members/`, `app/search/` | UI, client state, user interaction |
+| API Routes | `app/api/` | Auth guard, request parsing, audit logging, response |
 | Services | `app/services/` | Business logic, DB queries |
-| Models | `app/models/` | Mongoose schemas |
+| Models | `@mmchurchph/models`, `app/models/` (config only) | Mongoose schemas |
 
 **Auth** is enforced at two layers:
-1. Clerk middleware (`proxy.ts`) protects all routes
-2. `withApiAuth` HOF wraps every API route handler
+1. Clerk middleware (`proxy.ts`) protects all routes, and the `withApiAuth` wrapper guards every API route handler
+2. An admin code entered on the homepage; pages wrapped in `withAdminCheck` redirect to `/` without an admin session
 
-**State** is managed via `AppContext` + `useReducer` for domain data (`admin`, `member`, `configs`, `officiants`) and a separate `ModalContext` for UI state. Admin identity is also persisted in `sessionStorage` via `lib/adminSession.ts`.
+**State** is managed via `AppContext` + `useReducer` (`admin`, `configs`, `officiants`). Admin identity is also persisted in `localStorage` via `lib/adminSession.ts`.
 
 ---
 
@@ -54,9 +68,10 @@ Pages/Components → useFetch hook → /app/api/* routes → services/* → Mong
 
 ### Key Conventions
 
-- All primary keys are UUIDs (not Mongo `_id`)
-- Every write action is logged via `POST /api/audits`
-- `'use client'` pages live under `app/create/`, `app/edit/`, `app/members/`
+- All primary keys are UUIDs (not Mongo `_id`); fields are snake_case
+- Every write action is audit-logged by its API route
+- Status and option values are `as const` objects, not enums: `MemberStatus` comes from `@mmchurchph/types`, the rest live in `app/constants/`
+- Records have no status field; the `Record` component flags missing book/page/line with ⚠️
 - Shared components in `app/components/` with co-located `.module.scss`
 - Helper/formatting utilities in `app/lib/helpers/`
 - Branch naming: `CSTN-XXXXX`
@@ -67,30 +82,30 @@ Pages/Components → useFetch hook → /app/api/* routes → services/* → Mong
 
 | Method | Route | Description |
 |---|---|---|
-| GET / PATCH | `/api/admins/[id]` | Fetch or update admin by code |
+| GET / PATCH | `/api/admins/[id]` | Fetch admin by code, or log in (records last login) |
 | POST | `/api/audits` | Create audit log entry |
 | GET | `/api/configs` | Fetch all config values |
-| GET / POST | `/api/members` | Search members or create new |
-| GET / PATCH | `/api/members/[id]` | Fetch or update member |
-| GET / POST | `/api/officiants` | List active officiants or fetch all |
+| GET / POST | `/api/members` | Search members (paginated) or create new |
+| GET / PATCH | `/api/members/[id]` | Fetch (`?by=registry` for registry number) or update member |
+| GET | `/api/officiants` | List all officiants |
 | GET | `/api/officiants/[id]` | Fetch officiant by ID |
-| GET / POST | `/api/records/baptism` | List or create baptism records |
-| GET / PATCH | `/api/records/baptism/[id]` | Fetch or update baptism record |
-| GET / POST | `/api/records/confirmation` | List or create confirmation records |
-| GET / PATCH | `/api/records/confirmation/[id]` | Fetch or update confirmation record |
+| GET / POST | `/api/records/baptism` | List (paginated) or create baptism records |
+| GET / PATCH | `/api/records/baptism/[id]` | Fetch (`?by=member_id` for member lookup) or update baptism record |
+| GET / POST | `/api/records/confirmation` | List (paginated) or create confirmation records |
+| GET / PATCH | `/api/records/confirmation/[id]` | Fetch (`?by=member_id` for member lookup) or update confirmation record |
 
 ---
 
 ### Environment Variables
 
 ```bash
-MONGODB_URI
+# .env.local
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+CLERK_SECRET_KEY
 
-MONGODB_COLLECTION_ADMINS
-MONGODB_COLLECTION_BAPTISM
+MONGODB_URI
 MONGODB_COLLECTION_CONFIGS
-MONGODB_COLLECTION_CONFIRMATION
-MONGODB_COLLECTION_LOGS
-MONGODB_COLLECTION_MEMBERS
-MONGODB_COLLECTION_OFFICIANTS
+
+# shell (for yarn install)
+COSTAN_CLIENT_TOKEN
 ```

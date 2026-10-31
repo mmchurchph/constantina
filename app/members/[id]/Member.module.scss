@@ -103,16 +103,10 @@
   color: var(--green);
 }
 
-.statusDeceased {
+.statusInactive {
   background: rgba(128, 128, 128, 0.15);
   border-color: rgba(128, 128, 128, 0.5);
   color: #808080;
-}
-
-.statusWarning {
-  background: rgba(200, 168, 0, 0.15);
-  border-color: rgba(200, 168, 0, 0.5);
-  color: var(--yellow);
 }
 
 .registry {
