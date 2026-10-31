@@ -1,7 +1,7 @@
 import type { BaptismDocument, ConfirmationDocument } from '@mmchurchph/models';
 import type { Member } from '@mmchurchph/types';
 
-import { RecordType } from '@/enums/records';
+import { RecordType } from '@/constants/records';
 
 export type { BaptismDocument, ConfirmationDocument } from '@mmchurchph/models';
 

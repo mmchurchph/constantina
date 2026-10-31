@@ -4,16 +4,15 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { Member } from '@mmchurchph/types';
+import { MemberStatus, type Member } from '@mmchurchph/types';
 
 import { EditIcon } from '@/components/Icons';
 import { Loading } from '@/components/Loading';
 import { ConfirmModal } from '@/components/Modal';
 import { Record } from '@/components/Record';
 import { API_URLS } from '@/constants/api';
+import { RecordType } from '@/constants/records';
 import { REGISTRY_NUMBER_PATTERN } from '@/constants/registry';
-import { MemberStatus } from '@/enums/member';
-import { RecordType } from '@/enums/records';
 import { useFetch, useData } from '@/hooks';
 
 import {
@@ -186,11 +185,9 @@ const Member = () => {
             Member Status:{' '}
             <span
               className={`${styles.status} ${
-                member.status === MemberStatus.OK
+                member.status === MemberStatus.Active
                   ? styles.statusActive
-                  : member.status === MemberStatus.DC
-                    ? styles.statusDeceased
-                    : styles.statusWarning
+                  : styles.statusInactive
               }`}>
               {member.status.toUpperCase()}
             </span>

@@ -4,10 +4,9 @@ import {
   MemberDocument,
   MemberModel,
 } from '@mmchurchph/models';
-import { Member } from '@mmchurchph/types';
+import { Member, MemberStatus } from '@mmchurchph/types';
 
 import { MEMBER_SEARCH_LIMIT } from '@/constants/api';
-import { MemberStatus } from '@/enums/member';
 import { MemberSearchResult } from '@/types/member';
 
 export const createMember = async (
@@ -16,7 +15,7 @@ export const createMember = async (
   const data: Partial<MemberDocument> = {
     ...payload,
     member_id: crypto.randomUUID(),
-    status: MemberStatus.OK,
+    status: MemberStatus.Active,
   };
 
   return await MemberModel.create(data);

@@ -1,4 +1,4 @@
-import { MemberSuffix } from '@/enums/member';
+import { MemberSuffix } from '@/constants/member';
 
 interface SuffixSelectProps {
   suffix: MemberSuffix;

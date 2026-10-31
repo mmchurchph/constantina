@@ -36,6 +36,11 @@ export const Record = ({
 
   const isDownloadBlocked = missingFields.length > 0;
 
+  const isBookInfoMissing =
+    record?.record_book == null ||
+    record?.record_book_page == null ||
+    record?.record_book_line == null;
+
   const download = async (printRef: RefObject<HTMLDivElement | null>) => {
     if (isDownloadBlocked || !printRef.current) return;
 
@@ -97,6 +102,15 @@ export const Record = ({
             <span className={styles.chip}>
               Line {record.record_book_line ?? 'n/a'}
             </span>
+            {isBookInfoMissing && (
+              <span
+                className={styles.warningText}
+                role="img"
+                aria-label="Missing record book details"
+                title="Missing record book details">
+                ⚠️
+              </span>
+            )}
           </div>
           <p className={styles.godparents}>Godparents:</p>
           <p className={styles.godparentList}>

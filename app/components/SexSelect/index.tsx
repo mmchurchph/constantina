@@ -1,4 +1,4 @@
-import { MemberSex } from '@/enums/member';
+import { MemberSex } from '@/constants/member';
 
 interface SexSelectProps {
   sex: MemberSex;

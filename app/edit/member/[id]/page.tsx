@@ -13,7 +13,7 @@ import { ConfirmModal } from '@/components/Modal';
 import { SexSelect } from '@/components/SexSelect';
 import { SuffixSelect } from '@/components/SuffixSelect';
 import { API_URLS } from '@/constants/api';
-import { MemberSex, MemberSuffix } from '@/enums/member';
+import { MemberSex, MemberSuffix } from '@/constants/member';
 import { useData, useFetch } from '@/hooks';
 import { withAdminCheck } from '@/lib/helpers';
 import { ModalError } from '@/types/modal';

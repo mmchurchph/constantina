@@ -1,4 +1,4 @@
-import { RecordType } from '@/enums/records';
+import { RecordType } from '@/constants/records';
 import { formatDate } from '@/lib/helpers';
 import { BaptismDocument, ConfirmationDocument } from '@/types/records';
 
