@@ -10,8 +10,8 @@ import {
 } from '@mmchurchph/types';
 import type { Member } from '@mmchurchph/types';
 
+import { ApprovalRequestButton } from '@/components/ApprovalRequestButton';
 import { DateSelect } from '@/components/DateSelect';
-import { DeleteRequest } from '@/components/DeleteRequest';
 import { Loading } from '@/components/Loading';
 import { MemberFormConfirmation } from '@/components/MemberFormConfirmation';
 import { ConfirmModal } from '@/components/Modal';
@@ -285,7 +285,7 @@ const EditMember = () => {
           <button onClick={confirmMemberEdit} disabled={!isValid() || !hasChanges}>
             Update
           </button>
-          <DeleteRequest
+          <ApprovalRequestButton
             action={ApprovalRequestAction.MemberDelete}
             name={memberName}
             onError={handleDeleteError}

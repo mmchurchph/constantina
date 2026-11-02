@@ -19,9 +19,10 @@ import { getBaptismByRecordId } from '@/services/baptism';
 import { getConfirmationByRecordId } from '@/services/confirmation';
 import { getMember } from '@/services/member';
 
-// Delete actions Constantina can request, and the target type each applies to
-const DELETE_TARGET_TYPES: Record<string, ApprovalRequestTargetType> = {
+// Actions Constantina can request, and the target type each applies to
+const ACTION_TARGET_TYPES: Record<string, ApprovalRequestTargetType> = {
   [ApprovalRequestAction.MemberDelete]: ApprovalRequestTargetType.Member,
+  [ApprovalRequestAction.MemberRestore]: ApprovalRequestTargetType.Member,
   [ApprovalRequestAction.RecordDelete]: ApprovalRequestTargetType.Record,
 };
 
@@ -58,7 +59,7 @@ export const POST = withApiAuth(async (request: Request) => {
       return NextResponse.json({ error: 'Reason is required' }, { status: 400 });
     }
 
-    if (DELETE_TARGET_TYPES[payload.action as string] !== payload.target_type) {
+    if (ACTION_TARGET_TYPES[payload.action as string] !== payload.target_type) {
       return NextResponse.json(
         { error: 'Invalid action for target type' },
         { status: 400 },
@@ -75,7 +76,16 @@ export const POST = withApiAuth(async (request: Request) => {
         return NextResponse.json({ error: 'Member not found' }, { status: 404 });
       }
 
-      if (member.deleted_at) {
+      const isRestore = payload.action === ApprovalRequestAction.MemberRestore;
+
+      if (isRestore && !member.deleted_at) {
+        return NextResponse.json(
+          { error: 'Member is not deleted' },
+          { status: 409 },
+        );
+      }
+
+      if (!isRestore && member.deleted_at) {
         return NextResponse.json({ error: 'Member is deleted' }, { status: 409 });
       }
     }
@@ -137,6 +147,14 @@ export const POST = withApiAuth(async (request: Request) => {
 
     return NextResponse.json(approvalRequest, { status: 201 });
   } catch (error) {
+    // Partial unique index on pending { target_id, action } caught a race
+    if ((error as { code?: number }).code === 11000) {
+      return NextResponse.json(
+        { error: 'A pending request already exists' },
+        { status: 409 },
+      );
+    }
+
     return NextResponse.json({ error }, { status: 500 });
   }
 });

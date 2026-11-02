@@ -1,19 +1,29 @@
-// Pinned to the right edge of a relatively positioned parent
-.deleteRequest {
+.approvalRequest {
   align-items: center;
   display: flex;
   gap: 7px;
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
 
-  .deleteButton {
+  .delete {
     &:hover:not(:disabled) {
       background: var(--red);
       color: var(--white-true);
     }
   }
+
+  .restore {
+    &:hover:not(:disabled) {
+      background: var(--green);
+      color: var(--white-true);
+    }
+  }
+}
+
+// Pinned to the right edge of a relatively positioned parent
+.pinned {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .modal {

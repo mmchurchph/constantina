@@ -520,15 +520,15 @@
   resolved "https://registry.yarnpkg.com/@keyv/serialize/-/serialize-1.1.1.tgz#0c01dd3a3483882af7cf3878d4e71d505c81fc4a"
   integrity sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==
 
-"@mmchurchph/models@^0.6.0":
-  version "0.6.0"
-  resolved "https://npm.pkg.github.com/download/@mmchurchph/models/0.6.0/bd48e405d2960c739af4a8508b98457fd9c8e627#bd48e405d2960c739af4a8508b98457fd9c8e627"
-  integrity sha512-XQY6Qr6hdjOmJYHLfSQjKRLSIV5MTkVtSsRzkvbnuOWxZpEd7ZC2z9iHEzBOS0TJgidqeMfx/hGAN1hVOwV97w==
+"@mmchurchph/models@^0.7.0":
+  version "0.7.0"
+  resolved "https://npm.pkg.github.com/download/@mmchurchph/models/0.7.0/6bf21b958260186de401ac3c5201fe89035d0a8e#6bf21b958260186de401ac3c5201fe89035d0a8e"
+  integrity sha512-b52SnPuntLj6naxZ9sEKQHeeM/kkpAA6xkqZBAsYaF+Bui9g5f5XStWUW3lSowyMIyWxUr42uc0K0W2Bneh4GA==
 
-"@mmchurchph/types@^0.6.0":
-  version "0.6.0"
-  resolved "https://npm.pkg.github.com/download/@mmchurchph/types/0.6.0/ca291cc37d40342a30f171255caf55aef3a0ad93#ca291cc37d40342a30f171255caf55aef3a0ad93"
-  integrity sha512-C1hDDjCS5mJhVWCyxCqOAU056TTb57D6X8wAGJiDl+xrURvTG+VRfr1v6YwsU5IOmMrGrQiz70Bo4DrA8bQarA==
+"@mmchurchph/types@^0.7.0":
+  version "0.7.0"
+  resolved "https://npm.pkg.github.com/download/@mmchurchph/types/0.7.0/ad334ec5ab6def12c1c6b3a93b5100759233a76a#ad334ec5ab6def12c1c6b3a93b5100759233a76a"
+  integrity sha512-G5nZhRfdlmzvWfQks4rZSGGS6vyM5MD0k1vknlT9alCnV0nqWW8cGgx/ayMPcN378jubETmFP4oENjddvX5ToA==
 
 "@mongodb-js/saslprep@^1.5.0":
   version "1.6.1"
