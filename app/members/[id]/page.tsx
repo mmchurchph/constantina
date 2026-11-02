@@ -4,7 +4,12 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { MemberStatus, type Member } from '@mmchurchph/types';
+import {
+  ApprovalRequestAction,
+  MemberStatus,
+  type ApprovalRequest,
+  type Member,
+} from '@mmchurchph/types';
 
 import { EditIcon } from '@/components/Icons';
 import { Loading } from '@/components/Loading';
@@ -40,12 +45,18 @@ const Member = () => {
   const [confirmation, setConfirmation] = useState<ConfirmationDocument | null>(
     null,
   );
+  const [isMemberPendingDelete, setIsMemberPendingDelete] = useState(false);
+  const [isBaptismPendingDelete, setIsBaptismPendingDelete] = useState(false);
+  const [isConfirmationPendingDelete, setIsConfirmationPendingDelete] =
+    useState(false);
   const [isRegistryOpen, setIsRegistryOpen] = useState(false);
   const [registryNumber, setRegistryNumber] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isMemberVerified = useRef<boolean>(false);
   const registryInputRef = useRef<HTMLInputElement>(null);
+
+  const isDeleted = !!member?.deleted_at;
 
   const isRegistryNumberMissing =
     !!member?.registry_number?.startsWith('null_');
@@ -68,6 +79,12 @@ const Member = () => {
     const existingMember = await fetchGet<Member>(
       `${API_URLS.MEMBERS}/${encodeURIComponent(registryNumber)}?by=registry`,
     );
+
+    if (existingMember?.deleted_at) {
+      return setErrorMessage(
+        `Registry number ${registryNumber} is assigned to a deleted member.`,
+      );
+    }
 
     if (existingMember) {
       return setErrorMessage(
@@ -107,12 +124,29 @@ const Member = () => {
 
     isMemberVerified.current = true;
 
+    const getIsPendingDelete = async (
+      targetId: string,
+      action: ApprovalRequestAction,
+    ) => {
+      const params = new URLSearchParams({ target_id: targetId, action });
+
+      return !!(await fetchGet<ApprovalRequest>(
+        `${API_URLS.APPROVAL_REQUESTS}?${params}`,
+      ));
+    };
+
     const verifyMember = async () => {
       const memberData = await fetchGet<Member>(`${API_URLS.MEMBERS}/${id}`);
 
       if (!memberData) return router.push('/');
 
       setMember(memberData);
+      setIsMemberPendingDelete(
+        await getIsPendingDelete(
+          memberData.member_id,
+          ApprovalRequestAction.MemberDelete,
+        ),
+      );
 
       const baptism = await fetchGet<BaptismDocument>(
         `${API_URLS.RECORDS}/baptism/${memberData.member_id}?by=member_id`,
@@ -120,11 +154,29 @@ const Member = () => {
 
       setBaptism(baptism);
 
+      if (baptism) {
+        setIsBaptismPendingDelete(
+          await getIsPendingDelete(
+            baptism.record_id,
+            ApprovalRequestAction.RecordDelete,
+          ),
+        );
+      }
+
       const confirmation = await fetchGet<ConfirmationDocument>(
         `${API_URLS.RECORDS}/confirmation/${memberData.member_id}?by=member_id`,
       );
 
       setConfirmation(confirmation);
+
+      if (confirmation) {
+        setIsConfirmationPendingDelete(
+          await getIsPendingDelete(
+            confirmation.record_id,
+            ApprovalRequestAction.RecordDelete,
+          ),
+        );
+      }
     };
 
     verifyMember();
@@ -153,14 +205,24 @@ const Member = () => {
     <div className={styles.member}>
       <div className={styles.header}>
         <h1>{formatMemberName(member)}</h1>
-        <Link
-          className="iconButton"
-          href={`/edit/member/${member.member_id}`}
-          aria-label="Edit"
-          title="Edit">
-          <EditIcon />
-        </Link>
+        {isMemberPendingDelete && (
+          <span className={styles.pendingDelete}>Pending Delete</span>
+        )}
+        {!isDeleted && (
+          <Link
+            className="iconButton"
+            href={`/edit/member/${member.member_id}`}
+            aria-label="Edit"
+            title="Edit">
+            <EditIcon />
+          </Link>
+        )}
       </div>
+      {isDeleted && (
+        <p className={styles.deletedNotice}>
+          This member record has been deleted.
+        </p>
+      )}
       <p className={styles.id}>Member ID: {member.member_id}</p>
       <section className={styles.details}>
         <section>
@@ -173,13 +235,15 @@ const Member = () => {
                 member.registry_number
               )}
             </p>
-            <button
-              className="iconButton"
-              onClick={openRegistryEdit}
-              aria-label="Edit"
-              title="Edit">
-              <EditIcon />
-            </button>
+            {!isDeleted && (
+              <button
+                className="iconButton"
+                onClick={openRegistryEdit}
+                aria-label="Edit"
+                title="Edit">
+                <EditIcon />
+              </button>
+            )}
           </div>
           <p className={styles.memberStatus}>
             Member Status:{' '}
@@ -215,6 +279,8 @@ const Member = () => {
       <h2>Official Records</h2>
       <section className={styles.sections}>
         <Record
+          isPendingDelete={isBaptismPendingDelete}
+          isReadOnly={isDeleted}
           type={RecordType.Baptism}
           member={member}
           minister={churchMinister}
@@ -222,6 +288,8 @@ const Member = () => {
           officiant={baptismOfficiant}
         />
         <Record
+          isPendingDelete={isConfirmationPendingDelete}
+          isReadOnly={isDeleted}
           type={RecordType.Confirmation}
           member={member}
           minister={churchMinister}

@@ -18,6 +18,24 @@
   justify-content: space-between;
 }
 
+.title {
+  align-items: center;
+  display: flex;
+  gap: 11px;
+}
+
+.pendingDelete {
+  border: 1px solid;
+  border-radius: 999px;
+  color: var(--yellow);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 2px 9px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .id {
   font-size: 12px;
   margin-bottom: 11px;

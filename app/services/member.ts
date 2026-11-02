@@ -33,6 +33,20 @@ export const getMemberByRegistryNumber = async (
   return await MemberModel.findOne({ registry_number: registryNumber });
 };
 
+// Deleted members stay visible while they still have a record
+const getDeletedMemberIdsWithRecords = async (): Promise<string[]> => {
+  const deletedIds = await MemberModel.distinct('member_id', { deleted_at: { $ne: null } });
+
+  if (deletedIds.length === 0) return [];
+
+  const [baptizedIds, confirmedIds] = await Promise.all([
+    BaptismModel.distinct('member_id', { member_id: { $in: deletedIds }, deleted_at: null }),
+    ConfirmationModel.distinct('member_id', { member_id: { $in: deletedIds }, deleted_at: null }),
+  ]);
+
+  return [...new Set([...baptizedIds, ...confirmedIds])];
+};
+
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -56,7 +70,10 @@ export const searchMembers = async (params: {
   const parsedBirthDate = birthDate ? new Date(birthDate) : undefined;
   const validBirthDate = parsedBirthDate && !isNaN(parsedBirthDate.getTime()) ? parsedBirthDate : undefined;
 
+  const deletedMemberIds = await getDeletedMemberIdsWithRecords();
+
   const results = await MemberModel.find({
+    $or: [{ deleted_at: null }, { member_id: { $in: deletedMemberIds } }],
     ...(firstName && { first_name: { $regex: escapeRegex(firstName), $options: 'i' } }),
     ...(lastName && { last_name: { $regex: escapeRegex(lastName), $options: 'i' } }),
     ...(registryNumber && { registry_number: registryNumber }),
@@ -72,8 +89,8 @@ export const searchMembers = async (params: {
   const memberIds = members.map(member => member.member_id);
 
   const [baptizedIds, confirmedIds] = await Promise.all([
-    BaptismModel.distinct<string>('member_id', { member_id: { $in: memberIds } }),
-    ConfirmationModel.distinct<string>('member_id', { member_id: { $in: memberIds } }),
+    BaptismModel.distinct<string>('member_id', { member_id: { $in: memberIds }, deleted_at: null }),
+    ConfirmationModel.distinct<string>('member_id', { member_id: { $in: memberIds }, deleted_at: null }),
   ]);
   const baptized = new Set(baptizedIds);
   const confirmed = new Set(confirmedIds);
@@ -92,7 +109,7 @@ export const updateMember = async (
   memberId: string,
   payload: Partial<MemberDocument>,
 ): Promise<MemberDocument | null> => {
-  return await MemberModel.findOneAndUpdate({ member_id: memberId }, payload, {
+  return await MemberModel.findOneAndUpdate({ member_id: memberId, deleted_at: null }, payload, {
     returnDocument: 'after',
   });
 };

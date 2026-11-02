@@ -4,9 +4,14 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import {
+  ApprovalRequestAction,
+  ApprovalRequestTargetType,
+} from '@mmchurchph/types';
 import type { Member } from '@mmchurchph/types';
 
 import { DateSelect } from '@/components/DateSelect';
+import { DeleteRequest } from '@/components/DeleteRequest';
 import { Loading } from '@/components/Loading';
 import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation';
 import { ConfirmModal } from '@/components/Modal';
@@ -125,6 +130,17 @@ const EditConfirmation = () => {
     }
   }, [admin, fetchPatch, recordId, router, setError, formValues]);
 
+  const handleDeleteRequested = useCallback(() => {
+    if (member) router.push(`/members/${member.member_id}`);
+  }, [member, router]);
+
+  const handleDeleteError = useCallback((message: string) => {
+    setError({
+      message,
+      redirectTo: member ? `/members/${member.member_id}` : '/',
+    });
+  }, [member, setError]);
+
   const closeError = useCallback(() => {
     if (error) router.push(error.redirectTo);
 
@@ -147,6 +163,7 @@ const EditConfirmation = () => {
         `${API_URLS.MEMBERS}/${recordData.member_id}`,
       );
       if (!memberData) return router.push('/');
+      if (memberData.deleted_at) return router.push(`/members/${memberData.member_id}`);
       setMember(memberData);
       setRecordOfficiantId(recordData.officiant_id);
 
@@ -177,67 +194,78 @@ const EditConfirmation = () => {
   return (
     <div className={styles.editConfirmation}>
       <h1>Edit Confirmation Record</h1>
-      <div className={styles.form}>
-        <div className={styles.formGroup}>
-          <label>Record Date *</label>
-          <DateSelect date={recordDate} setDate={setRecordDateCallback} />
-        </div>
-        <div className={styles.formGroup}>
-          <label>Record Book</label>
-          <input
-            type="number"
-            min={1}
-            onKeyDown={preventNonDigitKeys}
-            value={formValues.record_book?.toString() || ''}
-            onChange={e => updateFormValues('record_book', e)}
-          />
-        </div>
-        <div className={styles.formGroup}>
-          <label>Record Book Page</label>
-          <input
-            type="number"
-            min={1}
-            onKeyDown={preventNonDigitKeys}
-            value={formValues.record_book_page?.toString() || ''}
-            onChange={e => updateFormValues('record_book_page', e)}
-          />
-        </div>
-        <div className={styles.formGroup}>
-          <label>Record Book Line</label>
-          <input
-            type="number"
-            min={1}
-            onKeyDown={preventNonDigitKeys}
-            value={formValues.record_book_line?.toString() || ''}
-            onChange={e => updateFormValues('record_book_line', e)}
-          />
-        </div>
-        <div className={styles.formGroup}>
-          <label>Officiant *</label>
-          <OfficiantSelect
-            includeId={recordOfficiantId}
-            officiants={officiants || []}
-            selected={formValues.officiant_id || ''}
-            setOfficiant={setOfficiant}
-          />
-        </div>
-        {formValues.godparents!.map((_g, index) => (
-          <div className={styles.formGroup} key={index}>
-            <label>{index === 0 ? 'Godparents' : ''}</label>
+      <div className={styles.content}>
+        <div className={styles.form}>
+          <div className={styles.formGroup}>
+            <label>Record Date *</label>
+            <DateSelect date={recordDate} setDate={setRecordDateCallback} />
+          </div>
+          <div className={styles.formGroup}>
+            <label>Record Book</label>
             <input
-              type="text"
-              placeholder="Enter Full Name"
-              value={_g}
-              onChange={e => updateGodparents(index, e)}
+              type="number"
+              min={1}
+              onKeyDown={preventNonDigitKeys}
+              value={formValues.record_book?.toString() || ''}
+              onChange={e => updateFormValues('record_book', e)}
             />
           </div>
-        ))}
-      </div>
-      <div className={styles.actions}>
-        <Link href={`/members/${member.member_id}`}>Cancel</Link>
-        <button onClick={() => setIsConfirmOpen(true)} disabled={!isValid || !hasChanges}>
-          Update
-        </button>
+          <div className={styles.formGroup}>
+            <label>Record Book Page</label>
+            <input
+              type="number"
+              min={1}
+              onKeyDown={preventNonDigitKeys}
+              value={formValues.record_book_page?.toString() || ''}
+              onChange={e => updateFormValues('record_book_page', e)}
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label>Record Book Line</label>
+            <input
+              type="number"
+              min={1}
+              onKeyDown={preventNonDigitKeys}
+              value={formValues.record_book_line?.toString() || ''}
+              onChange={e => updateFormValues('record_book_line', e)}
+            />
+          </div>
+          <div className={styles.formGroup}>
+            <label>Officiant *</label>
+            <OfficiantSelect
+              includeId={recordOfficiantId}
+              officiants={officiants || []}
+              selected={formValues.officiant_id || ''}
+              setOfficiant={setOfficiant}
+            />
+          </div>
+          {formValues.godparents!.map((_g, index) => (
+            <div className={styles.formGroup} key={index}>
+              <label>{index === 0 ? 'Godparents' : ''}</label>
+              <input
+                type="text"
+                placeholder="Enter Full Name"
+                value={_g}
+                onChange={e => updateGodparents(index, e)}
+              />
+            </div>
+          ))}
+        </div>
+        <div className={styles.actions}>
+          <Link href={`/members/${member.member_id}`}>Cancel</Link>
+          <button onClick={() => setIsConfirmOpen(true)} disabled={!isValid || !hasChanges}>
+            Update
+          </button>
+          <DeleteRequest
+            action={ApprovalRequestAction.RecordDelete}
+            name={formatMemberName(member)}
+            onError={handleDeleteError}
+            onSuccess={handleDeleteRequested}
+            subject="the confirmation record of"
+            targetId={recordId}
+            targetType={ApprovalRequestTargetType.Record}
+          />
+        </div>
       </div>
       <ConfirmModal
         isOpen={isConfirmOpen}

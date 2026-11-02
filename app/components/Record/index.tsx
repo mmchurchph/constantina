@@ -14,6 +14,8 @@ import styles from './Record.module.scss';
 const MAX_GODPARENTS = 4;
 
 export const Record = ({
+  isPendingDelete = false,
+  isReadOnly = false,
   member,
   minister,
   officiant,
@@ -71,8 +73,13 @@ export const Record = ({
   return (
     <section className={styles.record}>
       <div className={styles.header}>
-        <h3>{type.toUpperCase()}</h3>
-        {record && (
+        <div className={styles.title}>
+          <h3>{type.toUpperCase()}</h3>
+          {isPendingDelete && (
+            <span className={styles.pendingDelete}>Pending Delete</span>
+          )}
+        </div>
+        {record && !isReadOnly && (
           <Link
             className="iconButton"
             href={`/edit/${type.toLowerCase()}/${record.record_id}`}
@@ -184,13 +191,15 @@ export const Record = ({
         <div>
           <p className={styles.id}>Record ID: None</p>
           <p>No record found.</p>
-          <div className={styles.actions}>
-            <Link
-              className={`button ${styles.link}`}
-              href={`/create/${type.toLowerCase()}/${member.member_id}`}>
-              Add {type}
-            </Link>
-          </div>
+          {!isReadOnly && (
+            <div className={styles.actions}>
+              <Link
+                className={`button ${styles.link}`}
+                href={`/create/${type.toLowerCase()}/${member.member_id}`}>
+                Add {type}
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </section>

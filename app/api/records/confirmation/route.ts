@@ -4,6 +4,7 @@ import { connectDatabase } from '@/lib/database';
 import { getRequestLocation, withApiAuth } from '@/lib/server';
 import { createAudit } from '@/services/audit';
 import { createConfirmation, getConfirmations } from '@/services/confirmation';
+import { getMember } from '@/services/member';
 
 export const GET = withApiAuth(async (request: Request) => {
   try {
@@ -25,6 +26,16 @@ export const POST = withApiAuth(async (request: Request) => {
     await connectDatabase();
 
     const { admin, payload } = await request.json();
+    const member = await getMember(payload.member_id);
+
+    if (!member) {
+      return NextResponse.json({ error: 'Member not found' }, { status: 404 });
+    }
+
+    if (member.deleted_at) {
+      return NextResponse.json({ error: 'Member is deleted' }, { status: 409 });
+    }
+
     const confirmation = await createConfirmation(payload);
 
     if (confirmation) {

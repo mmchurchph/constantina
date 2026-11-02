@@ -4,10 +4,16 @@ export const useFetch = () => {
   const [loadingCount, setLoadingCount] = useState(0);
   const isLoading = loadingCount > 0;
 
-  const fetchDelete = useCallback(async <T>(url: string): Promise<T | null> => {
+  const fetchDelete = useCallback(async <T>(url: string, payload?: unknown): Promise<T | null> => {
     setLoadingCount(c => c + 1);
     try {
-      const response = await fetch(url, { method: 'DELETE' });
+      const response = await fetch(url, {
+        method: 'DELETE',
+        ...(payload !== undefined && {
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }),
+      });
       if (!response.ok) throw new Error('Constantina: DELETE Request Failed');
       return await response.json() as T;
     } catch {

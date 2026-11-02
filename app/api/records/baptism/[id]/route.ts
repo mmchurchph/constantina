@@ -10,6 +10,8 @@ import {
   updateBaptismByRecordId,
 } from '@/services/baptism';
 
+import { getMember } from '@/services/member';
+
 export const GET = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
@@ -49,6 +51,24 @@ export const PATCH = withApiAuth(
       await connectDatabase();
 
       const { admin, payload } = await request.json();
+      const baptism = await getBaptismByRecordId(id);
+
+      if (!baptism) {
+        return NextResponse.json(
+          { error: 'Baptism not found' },
+          { status: 404 },
+        );
+      }
+
+      const member = await getMember(baptism.member_id);
+
+      if (member?.deleted_at) {
+        return NextResponse.json(
+          { error: 'Member is deleted' },
+          { status: 409 },
+        );
+      }
+
       const updated = await updateBaptismByRecordId(id, payload);
 
       if (!updated) {
