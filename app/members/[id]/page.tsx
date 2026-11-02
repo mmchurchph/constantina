@@ -6,11 +6,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   ApprovalRequestAction,
+  ApprovalRequestTargetType,
   MemberStatus,
   type ApprovalRequest,
   type Member,
 } from '@mmchurchph/types';
 
+import { ApprovalRequestButton } from '@/components/ApprovalRequestButton';
 import { EditIcon } from '@/components/Icons';
 import { Loading } from '@/components/Loading';
 import { ConfirmModal } from '@/components/Modal';
@@ -46,6 +48,7 @@ const Member = () => {
     null,
   );
   const [isMemberPendingDelete, setIsMemberPendingDelete] = useState(false);
+  const [isMemberPendingRestore, setIsMemberPendingRestore] = useState(false);
   const [isBaptismPendingDelete, setIsBaptismPendingDelete] = useState(false);
   const [isConfirmationPendingDelete, setIsConfirmationPendingDelete] =
     useState(false);
@@ -206,7 +209,21 @@ const Member = () => {
       <div className={styles.header}>
         <h1>{formatMemberName(member)}</h1>
         {isMemberPendingDelete && (
-          <span className={styles.pendingDelete}>Pending Delete</span>
+          <span className={styles.pendingRequest}>Pending Delete</span>
+        )}
+        {isMemberPendingRestore && (
+          <span className={styles.pendingRequest}>Pending Restore</span>
+        )}
+        {isDeleted && (
+          <ApprovalRequestButton
+            action={ApprovalRequestAction.MemberRestore}
+            isInline
+            name={formatMemberName(member)}
+            onError={setErrorMessage}
+            onPendingChange={setIsMemberPendingRestore}
+            targetId={member.member_id}
+            targetType={ApprovalRequestTargetType.Member}
+          />
         )}
         {!isDeleted && (
           <Link

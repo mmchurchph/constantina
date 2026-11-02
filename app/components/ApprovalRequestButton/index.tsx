@@ -2,38 +2,67 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type {
-  ApprovalRequest,
+import {
   ApprovalRequestAction,
-  ApprovalRequestTargetType,
+  type ApprovalRequest,
+  type ApprovalRequestTargetType,
 } from '@mmchurchph/types';
 
-import { TrashIcon } from '@/components/Icons';
+import { RestoreIcon, TrashIcon } from '@/components/Icons';
 import { ConfirmModal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 
-import styles from './DeleteRequest.module.scss';
+import styles from './ApprovalRequestButton.module.scss';
 
-interface DeleteRequestProps {
-  action: ApprovalRequestAction;
+type RequestableAction = Exclude<
+  ApprovalRequestAction,
+  typeof ApprovalRequestAction.MemberUpdate
+>;
+
+const ACTION_CONFIG = {
+  [ApprovalRequestAction.MemberDelete]: {
+    Icon: TrashIcon,
+    label: 'Delete',
+    verb: 'delete',
+  },
+  [ApprovalRequestAction.MemberRestore]: {
+    Icon: RestoreIcon,
+    label: 'Restore',
+    verb: 'restore',
+  },
+  [ApprovalRequestAction.RecordDelete]: {
+    Icon: TrashIcon,
+    label: 'Delete',
+    verb: 'delete',
+  },
+} as const;
+
+interface ApprovalRequestButtonProps {
+  action: RequestableAction;
+  // Inline in the parent's flow, without the ⚠️ (the parent shows a chip
+  // via onPendingChange); otherwise pinned to the parent's right edge
+  isInline?: boolean;
   name: string;
   onError: (message: string) => void;
-  onSuccess: () => void;
+  onPendingChange?: (isPending: boolean) => void;
+  onSuccess?: () => void;
   subject?: string;
   targetId: string;
   targetType: ApprovalRequestTargetType;
 }
 
-export const DeleteRequest = ({
+export const ApprovalRequestButton = ({
   action,
+  isInline = false,
   name,
   onError,
+  onPendingChange,
   onSuccess,
   subject,
   targetId,
   targetType,
-}: DeleteRequestProps) => {
+}: ApprovalRequestButtonProps) => {
   const { fetchDelete, fetchGet, fetchPost, isLoading } = useFetch();
   const { admin } = useData();
 
@@ -47,8 +76,17 @@ export const DeleteRequest = ({
 
   const isPendingChecked = useRef<boolean>(false);
 
+  const { Icon, label, verb } = ACTION_CONFIG[action];
   const hasPending = !!pendingRequest;
   const subjectText = subject ? ` ${subject}` : '';
+
+  const updatePendingRequest = useCallback(
+    (request: ApprovalRequest | null) => {
+      setPendingRequest(request);
+      onPendingChange?.(!!request);
+    },
+    [onPendingChange, setPendingRequest],
+  );
 
   const getPendingRequest = useCallback(async () => {
     const params = new URLSearchParams({ target_id: targetId, action });
@@ -63,11 +101,11 @@ export const DeleteRequest = ({
 
     const latestPendingRequest = await getPendingRequest();
 
-    setPendingRequest(latestPendingRequest);
+    updatePendingRequest(latestPendingRequest);
     setIsPendingView(!!latestPendingRequest);
     setReason('');
     setIsOpen(true);
-  }, [admin, getPendingRequest, onError, setIsOpen, setIsPendingView, setPendingRequest, setReason]);
+  }, [admin, getPendingRequest, onError, setIsOpen, setIsPendingView, setReason, updatePendingRequest]);
 
   const submitRequest = useCallback(async () => {
     if (!admin) return onError('Admin access is required.');
@@ -85,10 +123,13 @@ export const DeleteRequest = ({
       },
     );
 
-    if (approvalRequest) return onSuccess();
+    if (!approvalRequest) {
+      return onError(`Failed to submit the ${verb} request. Please try again later.`);
+    }
 
-    onError('Failed to request deletion. Please try again later.');
-  }, [action, admin, fetchPost, onError, onSuccess, reason, targetId, targetType]);
+    updatePendingRequest(approvalRequest);
+    onSuccess?.();
+  }, [action, admin, fetchPost, onError, onSuccess, reason, targetId, targetType, updatePendingRequest, verb]);
 
   const cancelRequest = useCallback(async () => {
     if (!admin) return onError('Admin access is required.');
@@ -103,22 +144,24 @@ export const DeleteRequest = ({
       return onError('Failed to cancel the request. Please try again later.');
     }
 
-    setPendingRequest(null);
-  }, [admin, fetchDelete, onError, pendingRequest, setPendingRequest]);
+    updatePendingRequest(null);
+  }, [admin, fetchDelete, onError, pendingRequest, updatePendingRequest]);
 
   useEffect(() => {
     if (isPendingChecked.current) return;
 
     isPendingChecked.current = true;
 
-    getPendingRequest().then(setPendingRequest);
-  }, [getPendingRequest]);
+    getPendingRequest().then(updatePendingRequest);
+  }, [getPendingRequest, updatePendingRequest]);
 
   const renderModalBody = () => {
     if (isPendingView) {
       return (
         <div className={styles.modal}>
-          <p>There&apos;s already a pending delete request for{subjectText}:</p>
+          <p>
+            There&apos;s already a pending {verb} request for{subjectText}:
+          </p>
           <p className={styles.name}>{name}</p>
         </div>
       );
@@ -126,10 +169,13 @@ export const DeleteRequest = ({
 
     return (
       <div className={styles.modal}>
-        <p>Requesting approval to delete{subjectText}:</p>
+        <p>
+          Requesting approval to {verb}
+          {subjectText}:
+        </p>
         <p className={styles.name}>{name}</p>
         <textarea
-          placeholder="Reason for deletion *"
+          placeholder={`Reason for ${verb} *`}
           rows={4}
           value={reason}
           onChange={e => setReason(e.target.value)}
@@ -155,22 +201,23 @@ export const DeleteRequest = ({
   };
 
   return (
-    <div className={styles.deleteRequest}>
-      {hasPending && (
+    <div
+      className={`${styles.approvalRequest} ${isInline ? '' : styles.pinned}`}>
+      {hasPending && !isInline && (
         <span
           role="img"
-          aria-label="Pending delete request"
-          title="Pending delete request">
+          aria-label={`Pending ${verb} request`}
+          title={`Pending ${verb} request`}>
           ⚠️
         </span>
       )}
       <button
-        className={`iconButton ${styles.deleteButton}`}
+        className={`iconButton ${styles[verb]}`}
         onClick={openRequest}
         disabled={isLoading}
-        aria-label="Delete"
-        title="Delete">
-        <TrashIcon />
+        aria-label={label}
+        title={label}>
+        <Icon />
       </button>
       <ConfirmModal
         isOpen={isOpen}
