@@ -66,6 +66,7 @@ const CreateBaptism = () => {
     if (member) return;
     fetchGet<Member>(`${API_URLS.MEMBERS}/${id}`).then(data => {
       if (!data) return router.push('/create');
+      if (data.deleted_at) return router.push(`/members/${id}`);
       setMember(data);
     });
   }, [fetchGet, member, id, router]);

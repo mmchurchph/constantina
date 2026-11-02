@@ -13,6 +13,8 @@ export interface PaginatedResponse<T> {
 }
 
 export interface RecordProps {
+  isPendingDelete?: boolean;
+  isReadOnly?: boolean;
   type: RecordType;
   member: Member;
   minister: string;

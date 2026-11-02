@@ -173,6 +173,9 @@ const Search = () => {
                           {formatMemberName(member)}
                           <ExternalLinkIcon />
                         </Link>
+                        {member.deleted_at && (
+                          <span className={styles.deleted}>Deleted</span>
+                        )}
                       </td>
                       <td className={styles.center}>
                         {member.registry_number.startsWith('null_')

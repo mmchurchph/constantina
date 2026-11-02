@@ -10,6 +10,8 @@ import {
   updateConfirmationByRecordId,
 } from '@/services/confirmation';
 
+import { getMember } from '@/services/member';
+
 export const GET = withApiAuth(
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
     const { id } = await context.params;
@@ -48,6 +50,24 @@ export const PATCH = withApiAuth(
       await connectDatabase();
 
       const { admin, payload } = await request.json();
+      const confirmation = await getConfirmationByRecordId(id);
+
+      if (!confirmation) {
+        return NextResponse.json(
+          { error: 'Confirmation not found' },
+          { status: 404 },
+        );
+      }
+
+      const member = await getMember(confirmation.member_id);
+
+      if (member?.deleted_at) {
+        return NextResponse.json(
+          { error: 'Member is deleted' },
+          { status: 409 },
+        );
+      }
+
       const updated = await updateConfirmationByRecordId(id, payload);
 
       if (!updated) {
