@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 
-import { ApprovalRequestTargetType } from '@mmchurchph/types';
-import type { ApprovalRequestAction } from '@mmchurchph/types';
+import {
+  ApprovalRequestAction,
+  ApprovalRequestTargetType,
+} from '@mmchurchph/types';
 
 import { RecordType } from '@/constants/records';
 import { connectDatabase } from '@/lib/database';
@@ -16,6 +18,12 @@ import {
 import { getBaptismByRecordId } from '@/services/baptism';
 import { getConfirmationByRecordId } from '@/services/confirmation';
 import { getMember } from '@/services/member';
+
+// Delete actions Constantina can request, and the target type each applies to
+const DELETE_TARGET_TYPES: Record<string, ApprovalRequestTargetType> = {
+  [ApprovalRequestAction.MemberDelete]: ApprovalRequestTargetType.Member,
+  [ApprovalRequestAction.RecordDelete]: ApprovalRequestTargetType.Record,
+};
 
 export const GET = withApiAuth(async (request: Request) => {
   try {
@@ -48,6 +56,13 @@ export const POST = withApiAuth(async (request: Request) => {
 
     if (!reason) {
       return NextResponse.json({ error: 'Reason is required' }, { status: 400 });
+    }
+
+    if (DELETE_TARGET_TYPES[payload.action as string] !== payload.target_type) {
+      return NextResponse.json(
+        { error: 'Invalid action for target type' },
+        { status: 400 },
+      );
     }
 
     // e.g. "Member Delete Reason", or "Baptism Record Delete Reason" for records
@@ -103,7 +118,6 @@ export const POST = withApiAuth(async (request: Request) => {
       admin_id: admin.admin_id,
       admin_name: admin.name,
       reason: `${reasonLabel}: ${reason}`,
-      changes: payload.changes,
     });
 
     await createAudit(

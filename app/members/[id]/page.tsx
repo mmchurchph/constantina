@@ -80,6 +80,12 @@ const Member = () => {
       `${API_URLS.MEMBERS}/${encodeURIComponent(registryNumber)}?by=registry`,
     );
 
+    if (existingMember?.deleted_at) {
+      return setErrorMessage(
+        `Registry number ${registryNumber} is assigned to a deleted member.`,
+      );
+    }
+
     if (existingMember) {
       return setErrorMessage(
         `Registry number ${registryNumber} is already assigned to another member.`,

@@ -42,6 +42,8 @@ export const DeleteRequest = ({
     null,
   );
   const [reason, setReason] = useState('');
+  // Fixed when the modal opens, so cancelling doesn't swap views mid-close
+  const [isPendingView, setIsPendingView] = useState(false);
 
   const isPendingChecked = useRef<boolean>(false);
 
@@ -59,10 +61,13 @@ export const DeleteRequest = ({
   const openRequest = useCallback(async () => {
     if (!admin) return onError('Admin access is required.');
 
-    setPendingRequest(await getPendingRequest());
+    const latestPendingRequest = await getPendingRequest();
+
+    setPendingRequest(latestPendingRequest);
+    setIsPendingView(!!latestPendingRequest);
     setReason('');
     setIsOpen(true);
-  }, [admin, getPendingRequest, onError, setIsOpen, setPendingRequest, setReason]);
+  }, [admin, getPendingRequest, onError, setIsOpen, setIsPendingView, setPendingRequest, setReason]);
 
   const submitRequest = useCallback(async () => {
     if (!admin) return onError('Admin access is required.');
@@ -110,7 +115,7 @@ export const DeleteRequest = ({
   }, [getPendingRequest]);
 
   const renderModalBody = () => {
-    if (hasPending) {
+    if (isPendingView) {
       return (
         <div className={styles.modal}>
           <p>There&apos;s already a pending delete request for{subjectText}:</p>
@@ -134,7 +139,7 @@ export const DeleteRequest = ({
   };
 
   const getModalProps = () => {
-    if (!hasPending) {
+    if (!isPendingView) {
       return {
         confirmLabel: 'Request Approval',
         isConfirmDisabled: !reason.trim(),
