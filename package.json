@@ -1,6 +1,6 @@
 {
   "name": "constantina",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "private": true,
   "author": {
     "email": "nesceal@delizo.us",
@@ -20,9 +20,9 @@
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.22",
-    "@mmchurchph/core": "^0.9.0",
-    "@mmchurchph/models": "^0.9.0",
-    "@mmchurchph/services": "^0.9.0",
+    "@mmchurchph/core": "^0.10.0",
+    "@mmchurchph/models": "^0.10.0",
+    "@mmchurchph/services": "^0.10.0",
     "html2pdf.js": "^0.14.0",
     "mongoose": "^9.11.4",
     "next": "^16.5.0",
