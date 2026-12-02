@@ -1,10 +1,13 @@
 import { useCallback, useContext } from 'react';
 
-import type { Admin, Officiant } from '@mmchurchph/types';
+import { Admin, Officiant } from '@mmchurchph/core';
 
 import { AppContext } from '@/lib/context';
-import { ConfigDocument } from '@/types/config';
 
+/**
+ * Reads the app state (the signed-in admin and the officiants) and updates
+ * it. Must be used inside {@link AppProvider}.
+ */
 export const useData = () => {
   const context = useContext(AppContext);
 
@@ -19,20 +22,15 @@ export const useData = () => {
     [dispatch],
   );
 
-  const updateStateConfigs = useCallback(
-    (configs: ConfigDocument[]) => dispatch({ type: 'SET_CONFIGS', payload: configs }),
-    [dispatch],
-  );
-
   const updateStateOfficiants = useCallback(
-    (officiants: Officiant[]) => dispatch({ type: 'SET_OFFICIANTS', payload: officiants }),
+    (officiants: Officiant[]) =>
+      dispatch({ type: 'SET_OFFICIANTS', payload: officiants }),
     [dispatch],
   );
 
   return {
     ...state,
     updateStateAdmin,
-    updateStateConfigs,
     updateStateOfficiants,
   };
 };
