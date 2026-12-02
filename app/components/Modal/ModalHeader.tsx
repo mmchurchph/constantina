@@ -7,6 +7,7 @@ interface ModalHeaderProps {
   className?: string;
 }
 
+/** The header section of a {@link Modal}. */
 export const ModalHeader = ({ children, className }: ModalHeaderProps) => {
   return (
     <header className={[styles.header, className].filter(Boolean).join(' ')}>

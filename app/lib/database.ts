@@ -1,34 +1,10 @@
-import mongoose from 'mongoose';
+import { connectDatabase as connect } from '@mmchurchph/models';
 
-const mongoURI = process.env.MONGODB_URI;
+const MONGODB_URI = process.env.MONGODB_URI;
 
-if (!mongoURI) {
-  throw new Error('Constantina: MongoDB Missing Environment Variables');
-}
+if (!MONGODB_URI) throw new Error('Constantina: Missing MONGODB_URI');
 
-interface MongooseConnection {
-  conn: typeof mongoose | null;
-  promise: Promise<typeof mongoose> | null;
-}
-
-// Extend global to store cached connection
-declare global {
-  var mongoose: MongooseConnection | undefined;
-}
-
-const cached: MongooseConnection = global.mongoose ?? { conn: null, promise: null };
-
-export const connectDatabase = async () => {
-  if (cached.conn) return cached.conn;
-
-  if (!cached.promise) {
-    cached.promise = mongoose.connect(mongoURI, {
-      bufferCommands: false,
-    });
-  }
-
-  cached.conn = await cached.promise;
-  global.mongoose = cached;
-
-  return cached.conn;
-};
+/**
+ * Connects to MongoDB with `MONGODB_URI`, reusing the cached connection.
+ */
+export const connectDatabase = () => connect(MONGODB_URI);

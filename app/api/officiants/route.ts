@@ -1,16 +1,18 @@
 import { NextResponse } from 'next/server';
 
-import { connectDatabase } from '@/lib/database';
-import { withApiAuth } from '@/lib/server';
-import { getOfficiants } from '@/services/officiant';
+import { getOfficiants } from '@mmchurchph/services';
 
-export const GET = withApiAuth(async () => {
+import { connectDatabase } from '@/lib/database';
+import { handleRouteError, withAdminAuth } from '@/lib/server';
+
+/** Lists all officiants, active or not. */
+export const GET = withAdminAuth(async () => {
   try {
     await connectDatabase();
     const officiants = await getOfficiants();
 
     return NextResponse.json(officiants);
   } catch (error) {
-    return NextResponse.json({ error }, { status: 500 });
+    return handleRouteError(error);
   }
 });

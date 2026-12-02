@@ -1,5 +1,6 @@
 import styles from './Icons.module.scss';
 
+/** A trash can icon for delete buttons. */
 export const TrashIcon = () => {
   return (
     <svg

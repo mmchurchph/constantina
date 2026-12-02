@@ -6,9 +6,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   ApprovalRequestAction,
-  ApprovalRequestTargetType,
-} from '@mmchurchph/types';
-import type { Member } from '@mmchurchph/types';
+  calendarDate,
+  Confirmation,
+  formatPersonName,
+  getCalendarDateParts,
+  Member,
+  MemberRecordType,
+} from '@mmchurchph/core';
 
 import { ApprovalRequestButton } from '@/components/ApprovalRequestButton';
 import { DateSelect } from '@/components/DateSelect';
@@ -17,22 +21,24 @@ import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation'
 import { ConfirmModal } from '@/components/Modal';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 import { API_URLS } from '@/constants/api';
-import { RecordType } from '@/constants/records';
 import { useData, useFetch } from '@/hooks';
 
 import {
-  formatMemberName,
   formatOfficiantNameById,
+  getTodayParts,
   parseInputValue,
   preventNonDigitKeys,
   withAdminCheck,
 } from '@/lib/helpers';
 
 import { ModalError } from '@/types/modal';
-import { ConfirmationDocument } from '@/types/records';
 
 import styles from '../EditConfirmation.module.scss';
 
+/**
+ * Edits the confirmation record in the URL, and requests its deletion.
+ * Records of a deleted member are sent back to the member page.
+ */
 const EditConfirmation = () => {
   const params = useParams();
   const router = useRouter();
@@ -40,7 +46,7 @@ const EditConfirmation = () => {
   const recordId = params.id as string;
 
   const { fetchGet, fetchPatch, isLoading } = useFetch();
-  const { admin, officiants } = useData();
+  const { officiants } = useData();
 
   const [member, setMember] = useState<Member | null>(null);
   const isRecordVerified = useRef<boolean>(false);
@@ -50,19 +56,13 @@ const EditConfirmation = () => {
   const [error, setError] = useState<ModalError | null>(null);
   const [initialValues, setInitialValues] = useState('');
 
-  const [formValues, setFormValues] = useState<Partial<ConfirmationDocument>>({
-    record_date: new Date(),
+  const [formValues, setFormValues] = useState<Partial<Confirmation>>({
+    record_date: undefined,
     godparents: [],
   });
 
-  const currentDate = formValues.record_date
-    ? new Date(formValues.record_date)
-    : new Date();
-  const recordDate = {
-    month: currentDate.getMonth() + 1,
-    day: currentDate.getDate(),
-    year: currentDate.getFullYear(),
-  };
+  const recordDate =
+    getCalendarDateParts(formValues.record_date) ?? getTodayParts();
 
   const isValid = !!formValues.officiant_id && !!formValues.record_date;
   const hasChanges = JSON.stringify(formValues) !== initialValues;
@@ -85,18 +85,13 @@ const EditConfirmation = () => {
 
   const setRecordDateCallback = useCallback((type: string, value: number) => {
     setFormValues(prev => {
-      const current = prev.record_date
-        ? new Date(prev.record_date)
-        : new Date();
       const parts = {
-        year: current.getFullYear(),
-        month: current.getMonth() + 1,
-        day: current.getDate(),
+        ...(getCalendarDateParts(prev.record_date) ?? getTodayParts()),
         [type]: value,
       };
       return {
         ...prev,
-        record_date: new Date(parts.year, parts.month - 1, parts.day),
+        record_date: calendarDate(parts.year, parts.month, parts.day),
       };
     });
   }, []);
@@ -108,38 +103,45 @@ const EditConfirmation = () => {
   const saveEditedRecord = useCallback(async () => {
     setIsSubmitting(true);
 
-    const record = await fetchPatch<ConfirmationDocument>(
+    const payload = {
+      ...formValues,
+      // null clears an optional field the record had; costan ignores
+      // undefined
+      record_book: formValues.record_book ?? null,
+      record_book_page: formValues.record_book_page ?? null,
+      record_book_line: formValues.record_book_line ?? null,
+      godparents: formValues.godparents?.filter(g => g.trim() !== ''),
+    };
+
+    const result = await fetchPatch<Confirmation, typeof payload>(
       `${API_URLS.RECORDS}/confirmation/${recordId}`,
-      {
-        admin,
-        payload: {
-          ...formValues,
-          godparents: formValues.godparents?.filter(g => g.trim() !== ''),
-        },
-      },
+      payload,
     );
 
-    if (record) {
-      router.push(`/members/${record.member_id}`);
+    if (result.ok) {
+      router.push(`/members/${result.data.member_id}`);
     } else {
       setError({
-        message: 'Failed to update confirmation record. Please try again later.',
+        message: `Failed to update confirmation record. ${result.error}`,
         redirectTo: '/',
       });
       setIsSubmitting(false);
     }
-  }, [admin, fetchPatch, recordId, router, setError, formValues]);
+  }, [fetchPatch, recordId, router, setError, formValues]);
 
   const handleDeleteRequested = useCallback(() => {
     if (member) router.push(`/members/${member.member_id}`);
   }, [member, router]);
 
-  const handleDeleteError = useCallback((message: string) => {
-    setError({
-      message,
-      redirectTo: member ? `/members/${member.member_id}` : '/',
-    });
-  }, [member, setError]);
+  const handleDeleteError = useCallback(
+    (message: string) => {
+      setError({
+        message,
+        redirectTo: member ? `/members/${member.member_id}` : '/',
+      });
+    },
+    [member, setError],
+  );
 
   const closeError = useCallback(() => {
     if (error) router.push(error.redirectTo);
@@ -153,17 +155,22 @@ const EditConfirmation = () => {
     isRecordVerified.current = true;
 
     const verifyRecord = async () => {
-      const recordData = await fetchGet<ConfirmationDocument>(
+      const recordResult = await fetchGet<Confirmation>(
         `${API_URLS.RECORDS}/confirmation/${recordId}`,
       );
 
-      if (!recordData) return router.push('/');
+      if (!recordResult.ok) return router.push('/');
 
-      const memberData = await fetchGet<Member>(
+      const recordData = recordResult.data;
+      const memberResult = await fetchGet<Member>(
         `${API_URLS.MEMBERS}/${recordData.member_id}`,
       );
-      if (!memberData) return router.push('/');
-      if (memberData.deleted_at) return router.push(`/members/${memberData.member_id}`);
+
+      if (!memberResult.ok) return router.push('/');
+
+      const memberData = memberResult.data;
+      if (memberData.deleted_at)
+        return router.push(`/members/${memberData.member_id}`);
       setMember(memberData);
       setRecordOfficiantId(recordData.officiant_id);
 
@@ -253,17 +260,18 @@ const EditConfirmation = () => {
         </div>
         <div className={styles.actions}>
           <Link href={`/members/${member.member_id}`}>Cancel</Link>
-          <button onClick={() => setIsConfirmOpen(true)} disabled={!isValid || !hasChanges}>
+          <button
+            onClick={() => setIsConfirmOpen(true)}
+            disabled={!isValid || !hasChanges}>
             Update
           </button>
           <ApprovalRequestButton
             action={ApprovalRequestAction.RecordDelete}
-            name={formatMemberName(member)}
+            name={formatPersonName(member)}
             onError={handleDeleteError}
             onSuccess={handleDeleteRequested}
             subject="the confirmation record of"
             targetId={recordId}
-            targetType={ApprovalRequestTargetType.Record}
           />
         </div>
       </div>
@@ -272,9 +280,9 @@ const EditConfirmation = () => {
         onClose={() => setIsConfirmOpen(false)}
         onConfirm={saveEditedRecord}>
         <MemberRecordConfirmation
-          type={RecordType.Confirmation}
+          type={MemberRecordType.Confirmation}
           data={formValues}
-          memberName={formatMemberName(member)}
+          memberName={formatPersonName(member)}
           officiantName={formatOfficiantNameById(
             officiants,
             formValues.officiant_id!,

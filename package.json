@@ -1,6 +1,6 @@
 {
   "name": "constantina",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "author": {
     "email": "nesceal@delizo.us",
@@ -14,15 +14,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.22",
-    "@mmchurchph/models": "^0.7.0",
-    "@mmchurchph/types": "^0.7.0",
+    "@mmchurchph/core": "^0.9.0",
+    "@mmchurchph/models": "^0.9.0",
+    "@mmchurchph/services": "^0.9.0",
     "html2pdf.js": "^0.14.0",
     "mongoose": "^9.11.4",
-    "next": "^16.4.3",
+    "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -31,7 +34,8 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.13.0",
-    "eslint-config-next": "^16.4.3",
+    "eslint-config-next": "^16.5.0",
+    "prettier": "3.10.1",
     "sass": "^1.107.0",
     "typescript": "^6.0.3"
   }

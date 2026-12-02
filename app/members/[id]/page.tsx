@@ -5,12 +5,17 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
+  ApprovalRequest,
   ApprovalRequestAction,
-  ApprovalRequestTargetType,
+  Baptism,
+  Confirmation,
+  formatDate,
+  formatPersonName,
+  Member,
+  MemberRecordType,
   MemberStatus,
-  type ApprovalRequest,
-  type Member,
-} from '@mmchurchph/types';
+  REGISTRY_NUMBER_PATTERN,
+} from '@mmchurchph/core';
 
 import { ApprovalRequestButton } from '@/components/ApprovalRequestButton';
 import { EditIcon } from '@/components/Icons';
@@ -18,35 +23,29 @@ import { Loading } from '@/components/Loading';
 import { ConfirmModal } from '@/components/Modal';
 import { Record } from '@/components/Record';
 import { API_URLS } from '@/constants/api';
-import { RecordType } from '@/constants/records';
-import { REGISTRY_NUMBER_PATTERN } from '@/constants/registry';
 import { useFetch, useData } from '@/hooks';
 
-import {
-  formatDate,
-  formatMemberName,
-  formatOfficiantNameById,
-  withAdminCheck,
-} from '@/lib/helpers';
-
-import { BaptismDocument, ConfirmationDocument } from '@/types/records';
+import { formatOfficiantNameById, withAdminCheck } from '@/lib/helpers';
 
 import styles from './Member.module.scss';
 
-const Member = () => {
+/**
+ * Shows a member with their baptism and confirmation records and
+ * certificates. Lets an admin add a missing registry number, and request a
+ * restore for a deleted member, whose page is otherwise read-only.
+ */
+const MemberPage = () => {
   const params = useParams();
   const router = useRouter();
 
   const id = params.id as string;
 
   const { isLoading, fetchGet, fetchPatch } = useFetch();
-  const { admin, configs, officiants } = useData();
+  const { officiants } = useData();
 
   const [member, setMember] = useState<Member | null>(null);
-  const [baptism, setBaptism] = useState<BaptismDocument | null>(null);
-  const [confirmation, setConfirmation] = useState<ConfirmationDocument | null>(
-    null,
-  );
+  const [baptism, setBaptism] = useState<Baptism | null>(null);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [isMemberPendingDelete, setIsMemberPendingDelete] = useState(false);
   const [isMemberPendingRestore, setIsMemberPendingRestore] = useState(false);
   const [isBaptismPendingDelete, setIsBaptismPendingDelete] = useState(false);
@@ -61,8 +60,7 @@ const Member = () => {
 
   const isDeleted = !!member?.deleted_at;
 
-  const isRegistryNumberMissing =
-    !!member?.registry_number?.startsWith('null_');
+  const isRegistryNumberMissing = !!member && !member.registry_number;
 
   const isRegistryNumberValid =
     REGISTRY_NUMBER_PATTERN.test(registryNumber) &&
@@ -76,12 +74,19 @@ const Member = () => {
   }, [isRegistryNumberMissing, member, setIsRegistryOpen, setRegistryNumber]);
 
   const saveRegistryNumber = useCallback(async () => {
-    if (!admin) return setErrorMessage('Admin access is required.');
     if (!member) return;
 
-    const existingMember = await fetchGet<Member>(
+    const lookup = await fetchGet<Member | null>(
       `${API_URLS.MEMBERS}/${encodeURIComponent(registryNumber)}?by=registry`,
     );
+
+    if (!lookup.ok) {
+      return setErrorMessage(
+        `Failed to check the registry number. ${lookup.error}`,
+      );
+    }
+
+    const existingMember = lookup.data;
 
     if (existingMember?.deleted_at) {
       return setErrorMessage(
@@ -95,20 +100,19 @@ const Member = () => {
       );
     }
 
-    const updatedMember = await fetchPatch<Member>(
+    const result = await fetchPatch<Member>(
       `${API_URLS.MEMBERS}/${member.member_id}`,
-      { admin, payload: { registry_number: registryNumber } },
+      { registry_number: registryNumber },
     );
 
-    if (!updatedMember) {
+    if (!result.ok) {
       return setErrorMessage(
-        'Failed to update registry number. Please try again later.',
+        `Failed to update registry number. ${result.error}`,
       );
     }
 
-    setMember(updatedMember);
+    setMember(result.data);
   }, [
-    admin,
     fetchGet,
     fetchPatch,
     member,
@@ -132,16 +136,28 @@ const Member = () => {
       action: ApprovalRequestAction,
     ) => {
       const params = new URLSearchParams({ target_id: targetId, action });
-
-      return !!(await fetchGet<ApprovalRequest>(
+      const result = await fetchGet<ApprovalRequest | null>(
         `${API_URLS.APPROVAL_REQUESTS}?${params}`,
-      ));
+      );
+
+      return result.ok && !!result.data;
+    };
+
+    // A member without a record of a type (or a failed load) shows none
+    const getRecord = async <T,>(type: string, memberId: string) => {
+      const result = await fetchGet<T | null>(
+        `${API_URLS.RECORDS}/${type}/${memberId}?by=member_id`,
+      );
+
+      return result.ok ? result.data : null;
     };
 
     const verifyMember = async () => {
-      const memberData = await fetchGet<Member>(`${API_URLS.MEMBERS}/${id}`);
+      const memberResult = await fetchGet<Member>(`${API_URLS.MEMBERS}/${id}`);
 
-      if (!memberData) return router.push('/');
+      if (!memberResult.ok) return router.push('/');
+
+      const memberData = memberResult.data;
 
       setMember(memberData);
       setIsMemberPendingDelete(
@@ -151,9 +167,7 @@ const Member = () => {
         ),
       );
 
-      const baptism = await fetchGet<BaptismDocument>(
-        `${API_URLS.RECORDS}/baptism/${memberData.member_id}?by=member_id`,
-      );
+      const baptism = await getRecord<Baptism>('baptism', memberData.member_id);
 
       setBaptism(baptism);
 
@@ -166,8 +180,9 @@ const Member = () => {
         );
       }
 
-      const confirmation = await fetchGet<ConfirmationDocument>(
-        `${API_URLS.RECORDS}/confirmation/${memberData.member_id}?by=member_id`,
+      const confirmation = await getRecord<Confirmation>(
+        'confirmation',
+        memberData.member_id,
       );
 
       setConfirmation(confirmation);
@@ -195,19 +210,14 @@ const Member = () => {
     ? formatOfficiantNameById(officiants, confirmation.officiant_id)
     : null;
 
-  const churchMinisterConfig = configs.find(
-    config => config.key === 'church_minister',
-  );
-
-  const churchMinister = formatOfficiantNameById(
-    officiants,
-    churchMinisterConfig?.value || '',
+  const churchMinister = formatPersonName(
+    officiants.find(officiant => officiant.is_church_minister),
   );
 
   return (
     <div className={styles.member}>
       <div className={styles.header}>
-        <h1>{formatMemberName(member)}</h1>
+        <h1>{formatPersonName(member)}</h1>
         {isMemberPendingDelete && (
           <span className={styles.pendingRequest}>Pending Delete</span>
         )}
@@ -218,11 +228,10 @@ const Member = () => {
           <ApprovalRequestButton
             action={ApprovalRequestAction.MemberRestore}
             isInline
-            name={formatMemberName(member)}
+            name={formatPersonName(member)}
             onError={setErrorMessage}
             onPendingChange={setIsMemberPendingRestore}
             targetId={member.member_id}
-            targetType={ApprovalRequestTargetType.Member}
           />
         )}
         {!isDeleted && (
@@ -298,7 +307,7 @@ const Member = () => {
         <Record
           isPendingDelete={isBaptismPendingDelete}
           isReadOnly={isDeleted}
-          type={RecordType.Baptism}
+          type={MemberRecordType.Baptism}
           member={member}
           minister={churchMinister}
           record={baptism}
@@ -307,7 +316,7 @@ const Member = () => {
         <Record
           isPendingDelete={isConfirmationPendingDelete}
           isReadOnly={isDeleted}
-          type={RecordType.Confirmation}
+          type={MemberRecordType.Confirmation}
           member={member}
           minister={churchMinister}
           record={confirmation}
@@ -345,4 +354,4 @@ const Member = () => {
   );
 };
 
-export default withAdminCheck(Member);
+export default withAdminCheck(MemberPage);

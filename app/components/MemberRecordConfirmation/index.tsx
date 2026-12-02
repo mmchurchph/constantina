@@ -1,17 +1,16 @@
-import { RecordType } from '@/constants/records';
-import { formatDate } from '@/lib/helpers';
-import { BaptismDocument, ConfirmationDocument } from '@/types/records';
+import { formatDate, MemberRecord, MemberRecordType } from '@mmchurchph/core';
 
 import styles from './MemberRecordConfirmation.module.scss';
 
+/** A summary of a record form, shown for review before saving. */
 export const MemberRecordConfirmation = ({
   type,
   data,
   memberName,
   officiantName,
 }: {
-  type: RecordType;
-  data: Partial<BaptismDocument | ConfirmationDocument>;
+  type: MemberRecordType;
+  data: Partial<MemberRecord>;
   memberName: string;
   officiantName: string;
 }) => {
@@ -46,14 +45,20 @@ export const MemberRecordConfirmation = ({
         </section>
         <section>
           {data.godparents &&
-            data.godparents.filter(g => g.trim() !== '').map((godparent, index) => {
-              return (
-                <p key={index}>
-                  {index === 0 ? <span>Godparents:</span> : <span>&nbsp;</span>}
-                  <span>{godparent}</span>
-                </p>
-              );
-            })}
+            data.godparents
+              .filter(g => g.trim() !== '')
+              .map((godparent, index) => {
+                return (
+                  <p key={index}>
+                    {index === 0 ? (
+                      <span>Godparents:</span>
+                    ) : (
+                      <span>&nbsp;</span>
+                    )}
+                    <span>{godparent}</span>
+                  </p>
+                );
+              })}
         </section>
       </div>
     </div>

@@ -1,100 +1,93 @@
 import { useCallback, useState } from 'react';
 
+import { useData } from './useData';
+
+/**
+ * The outcome of a request: its data, or an error message to show the user.
+ */
+export type FetchResult<T> =
+  { ok: true; data: T } | { ok: false; error: string };
+
+const GENERIC_ERROR = 'Please try again later.';
+
+// Expected errors (4xx) carry a message written for the user. Anything else
+// (5xx, a network failure) gets a generic one.
+const getErrorMessage = async (response: Response): Promise<string> => {
+  if (response.status >= 500) return GENERIC_ERROR;
+
+  try {
+    const { error } = await response.json();
+
+    return typeof error === 'string' ? error : GENERIC_ERROR;
+  } catch {
+    return GENERIC_ERROR;
+  }
+};
+
+const jsonInit = (method: string, payload: unknown): RequestInit => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ payload }),
+});
+
+/**
+ * Sends requests to the app's API routes. Each call resolves to a
+ * {@link FetchResult} instead of throwing. A 401 means the admin's session has
+ * ended, so the admin is cleared and the home page asks for a code again.
+ */
 export const useFetch = () => {
+  const { updateStateAdmin } = useData();
+
+  // A count, not a flag: pages send several requests at once, and isLoading
+  // should stay true until the last one finishes
   const [loadingCount, setLoadingCount] = useState(0);
-  const isLoading = loadingCount > 0;
 
-  const fetchDelete = useCallback(async <T>(url: string, payload?: unknown): Promise<T | null> => {
-    setLoadingCount(c => c + 1);
-    try {
-      const response = await fetch(url, {
-        method: 'DELETE',
-        ...(payload !== undefined && {
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        }),
-      });
-      if (!response.ok) throw new Error('Constantina: DELETE Request Failed');
-      return await response.json() as T;
-    } catch {
-      return null;
-    } finally {
-      setLoadingCount(c => c - 1);
-    }
-  }, []);
+  const request = useCallback(
+    async <T>(url: string, init?: RequestInit): Promise<FetchResult<T>> => {
+      setLoadingCount(count => count + 1);
 
-  const fetchGet = useCallback(async <T>(url: string): Promise<T | null> => {
-    setLoadingCount(c => c + 1);
-    try {
-      const response = await fetch(url);
-      if (response.status === 404) return null;
-      if (!response.ok) throw new Error('Constantina: GET Request Failed');
-      return await response.json() as T;
-    } catch {
-      return null;
-    } finally {
-      setLoadingCount(c => c - 1);
-    }
-  }, []);
-
-  const fetchGetList = useCallback(async <T>(url: string): Promise<T[]> => {
-    setLoadingCount(c => c + 1);
-    try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error('Constantina: GET Request Failed');
-      return await response.json() as T[];
-    } catch {
-      return [];
-    } finally {
-      setLoadingCount(c => c - 1);
-    }
-  }, []);
-
-  const fetchPatch = useCallback(
-    async <T>(url: string, payload: unknown): Promise<T | null> => {
-      setLoadingCount(c => c + 1);
       try {
-        const response = await fetch(url, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (!response.ok) throw new Error('Constantina: PATCH Request Failed');
-        return await response.json() as T;
+        const response = await fetch(url, init);
+
+        if (response.status === 401) updateStateAdmin(null);
+
+        if (!response.ok) {
+          return { ok: false, error: await getErrorMessage(response) };
+        }
+
+        return { ok: true, data: (await response.json()) as T };
       } catch {
-        return null;
+        return { ok: false, error: GENERIC_ERROR };
       } finally {
-        setLoadingCount(c => c - 1);
+        setLoadingCount(count => count - 1);
       }
     },
-    []
+    [updateStateAdmin],
+  );
+
+  const fetchDelete = useCallback(
+    <T>(url: string) => request<T>(url, { method: 'DELETE' }),
+    [request],
+  );
+
+  const fetchGet = useCallback(<T>(url: string) => request<T>(url), [request]);
+
+  const fetchPatch = useCallback(
+    <T, P = Partial<T>>(url: string, payload: P) =>
+      request<T>(url, jsonInit('PATCH', payload)),
+    [request],
   );
 
   const fetchPost = useCallback(
-    async <T>(url: string, payload: unknown): Promise<T | null> => {
-      setLoadingCount(c => c + 1);
-      try {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (!response.ok) throw new Error('Constantina: POST Request Failed');
-        return await response.json() as T;
-      } catch {
-        return null;
-      } finally {
-        setLoadingCount(c => c - 1);
-      }
-    },
-    []
+    <T, P = Partial<T>>(url: string, payload: P) =>
+      request<T>(url, jsonInit('POST', payload)),
+    [request],
   );
 
   return {
-    isLoading,
+    isLoading: loadingCount > 0,
     fetchDelete,
     fetchGet,
-    fetchGetList,
     fetchPatch,
     fetchPost,
   };

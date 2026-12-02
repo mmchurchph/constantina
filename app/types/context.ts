@@ -1,18 +1,17 @@
-import type { Admin, Officiant } from '@mmchurchph/types';
+import { Admin, Officiant } from '@mmchurchph/core';
 
-import { ConfigDocument } from '@/types/config';
-
+/** An update to the app state. */
 export type AppAction =
   | { type: 'SET_ADMIN'; payload: Admin | null }
-  | { type: 'SET_CONFIGS'; payload: ConfigDocument[] }
   | { type: 'SET_OFFICIANTS'; payload: Officiant[] };
 
+/** State shared across pages: the signed-in admin and the officiants. */
 export interface AppState {
   admin: Admin | null;
-  configs: ConfigDocument[];
   officiants: Officiant[];
 }
 
+/** The value of the app context: its state and a way to update it. */
 export interface AppContextType {
   state: AppState;
   dispatch: React.Dispatch<AppAction>;

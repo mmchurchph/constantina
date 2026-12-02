@@ -1,66 +1,78 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-import { MEMBER_SEARCH_LIMIT } from '@/constants/api';
+import {
+  AuditAction,
+  AuditTargetType,
+  formatPersonName,
+  Member,
+  parsePageParams,
+} from '@mmchurchph/core';
+
+import {
+  createMember,
+  isDuplicateKeyError,
+  MEMBER_SEARCH_LIMIT,
+  searchMembers,
+} from '@mmchurchph/services';
+
+import { ERROR_MESSAGES } from '@/constants/messages';
 import { connectDatabase } from '@/lib/database';
-import { getRequestLocation, withApiAuth } from '@/lib/server';
-import { createAudit } from '@/services/audit';
-import { createMember, searchMembers } from '@/services/member';
+import { pickMemberFields } from '@/lib/payload';
 
-export const GET = withApiAuth(async (request: Request) => {
+import {
+  errorResponse,
+  handleRouteError,
+  logAudit,
+  withAdminAuth,
+} from '@/lib/server';
+
+/**
+ * Searches members by name, birth date or registry number. Returns one page
+ * of results, at most {@link MEMBER_SEARCH_LIMIT} at a time.
+ */
+export const GET = withAdminAuth(async (request: NextRequest) => {
   try {
     await connectDatabase();
 
     const { searchParams } = new URL(request.url);
-    const parsedLimit = parseInt(searchParams.get('limit') ?? '', 10);
-    const parsedSkip = parseInt(searchParams.get('skip') ?? '', 10);
-    const limit = isNaN(parsedLimit)
-      ? MEMBER_SEARCH_LIMIT
-      : Math.min(Math.max(parsedLimit, 1), MEMBER_SEARCH_LIMIT);
-    const skip = isNaN(parsedSkip) ? 0 : Math.max(parsedSkip, 0);
 
     const result = await searchMembers({
       firstName: searchParams.get('firstName') ?? undefined,
       lastName: searchParams.get('lastName') ?? undefined,
       birthDate: searchParams.get('birthDate') ?? undefined,
       registryNumber: searchParams.get('registryNumber') ?? undefined,
-      limit,
-      skip,
+      ...parsePageParams(searchParams, MEMBER_SEARCH_LIMIT),
     });
 
     return NextResponse.json(result);
   } catch (error) {
-    return NextResponse.json({ error }, { status: 500 });
+    return handleRouteError(error);
   }
 });
 
-export const POST = withApiAuth(async (request: Request) => {
+/** Creates an active member. */
+export const POST = withAdminAuth(async (request: NextRequest, admin) => {
   try {
     await connectDatabase();
 
-    const { admin, payload } = await request.json();
-    const member = await createMember(payload);
+    const { payload } = await request.json();
+    const member = await createMember(
+      pickMemberFields(payload) as Partial<Member>,
+    );
 
-    if (member) {
-      const middleName = member.middle_name ? ` ${member.middle_name}` : '';
-      const suffix = member.suffix ? ` ${member.suffix}` : '';
-      const fullName = `${member.last_name}, ${member.first_name}${middleName}${suffix}`;
-
-      const location = getRequestLocation(request);
-
-      await createAudit(
-        { id: admin.admin_id, name: admin.name },
-        'Member Created',
-        location,
-        {
-          target_type: 'Member',
-          target_id: member.member_id,
-          details: { name: fullName },
-        },
-      );
-    }
+    await logAudit(request, admin, {
+      action: AuditAction.MemberCreated,
+      target_type: AuditTargetType.Member,
+      target_id: member.member_id,
+      details: { name: formatPersonName(member) },
+    });
 
     return NextResponse.json(member, { status: 201 });
   } catch (error) {
-    return NextResponse.json({ error }, { status: 500 });
+    if (isDuplicateKeyError(error)) {
+      return errorResponse(ERROR_MESSAGES.REGISTRY_NUMBER_TAKEN, 409);
+    }
+
+    return handleRouteError(error);
   }
 });

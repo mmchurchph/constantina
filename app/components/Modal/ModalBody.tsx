@@ -7,6 +7,7 @@ interface ModalBodyProps {
   className?: string;
 }
 
+/** The body section of a {@link Modal}. */
 export const ModalBody = ({ children, className }: ModalBodyProps) => {
   return (
     <div className={[styles.body, className].filter(Boolean).join(' ')}>

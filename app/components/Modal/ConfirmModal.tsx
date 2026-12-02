@@ -19,6 +19,10 @@ interface ConfirmModalProps {
   onConfirm?: () => void;
 }
 
+/**
+ * A {@link Modal} with Cancel and Confirm buttons, or a single Close button for
+ * errors (`isError`).
+ */
 export const ConfirmModal = ({
   cancelLabel = 'Cancel',
   children,

@@ -1,12 +1,13 @@
-import type { Officiant } from '@mmchurchph/types';
+import { formatPersonName, Officiant } from '@mmchurchph/core';
 
+/**
+ * Formats the name of the officiant with the given id, as "First Middle Last
+ * Suffix". Returns an empty string when no officiant has that id.
+ */
 export const formatOfficiantNameById = (
   officiants: Officiant[],
-  officiantId: string
-): string => {
-  const officiant = officiants.find(o => o.officiant_id === officiantId);
-  if (!officiant) return '';
-  return `${officiant.first_name}${
-    officiant.middle_name ? ` ${officiant.middle_name}` : ''
-  } ${officiant.last_name}`;
-};
+  officiantId: string,
+): string =>
+  formatPersonName(
+    officiants.find(officiant => officiant.officiant_id === officiantId),
+  );

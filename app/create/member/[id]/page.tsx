@@ -4,7 +4,13 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import type { Member } from '@mmchurchph/types';
+import {
+  calendarDate,
+  Member,
+  MemberSex,
+  NameSuffix,
+  REGISTRY_NUMBER_PATTERN,
+} from '@mmchurchph/core';
 
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
@@ -13,37 +19,30 @@ import { ConfirmModal } from '@/components/Modal';
 import { SexSelect } from '@/components/SexSelect';
 import { SuffixSelect } from '@/components/SuffixSelect';
 import { API_URLS } from '@/constants/api';
-import { MemberSex, MemberSuffix } from '@/constants/member';
-import { REGISTRY_NUMBER_PATTERN } from '@/constants/registry';
-import { useData, useFetch } from '@/hooks';
-import { withAdminCheck } from '@/lib/helpers';
+import { useFetch } from '@/hooks';
+import { getTodayParts, withAdminCheck } from '@/lib/helpers';
 import { ModalError } from '@/types/modal';
 
 import styles from './CreateMember.module.scss';
 
+/** Registers a new member under the registry number in the URL. */
 const CreateMember = () => {
   const params = useParams();
   const router = useRouter();
 
   const { isLoading, fetchPost } = useFetch();
-  const { admin } = useData();
 
   const registryNumber = params.id as string;
-  const today = new Date();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [error, setError] = useState<ModalError | null>(null);
 
-  const [birthday, setBirthday] = useState({
-    month: today.getMonth() + 1,
-    day: today.getDate(),
-    year: today.getFullYear(),
-  });
+  const [birthday, setBirthday] = useState(getTodayParts);
 
   const [formValues, setFormValues] = useState<Partial<Member>>({
-    birth_date: new Date(birthday.year, birthday.month - 1, birthday.day),
-    sex: MemberSex.F,
+    birth_date: calendarDate(birthday.year, birthday.month, birthday.day),
+    sex: MemberSex.Female,
   });
 
   const updateFormValues = useCallback(
@@ -63,7 +62,7 @@ const CreateMember = () => {
       const updated = { ...prev, [type]: value };
       setFormValues(f => ({
         ...f,
-        birth_date: new Date(updated.year, updated.month - 1, updated.day),
+        birth_date: calendarDate(updated.year, updated.month, updated.day),
       }));
       return updated;
     });
@@ -73,7 +72,7 @@ const CreateMember = () => {
     setFormValues(prev => ({ ...prev, sex }));
   }, []);
 
-  const setSuffix = useCallback((suffix: MemberSuffix) => {
+  const setSuffix = useCallback((suffix?: NameSuffix) => {
     setFormValues(prev => ({ ...prev, suffix }));
   }, []);
 
@@ -86,44 +85,29 @@ const CreateMember = () => {
     return {
       ...formValues,
       registry_number: registryNumber ?? undefined,
-      suffix:
-        formValues.suffix !== MemberSuffix.NONE ? formValues.suffix : undefined,
     };
   }, [formValues, registryNumber]);
 
   const registerMember = useCallback(async () => {
-    if (!admin) {
-      return setError({ message: 'Admin access is required.', redirectTo: '/' });
-    }
-
     setIsSubmitting(true);
 
-    const updatedFormValues = getFormData();
+    const result = await fetchPost<Member>(API_URLS.MEMBERS, getFormData());
 
-    const member = await fetchPost<Member>(API_URLS.MEMBERS, {
-      admin,
-      payload: updatedFormValues,
-    });
-
-    if (member) {
-      router.push(`/members/${member.member_id}`);
+    if (result.ok) {
+      router.push(`/members/${result.data.member_id}`);
     } else {
       setError({
-        message: 'Failed to register member. Please try again later.',
+        message: `Failed to register member. ${result.error}`,
         redirectTo: '/create',
       });
 
       setIsSubmitting(false);
     }
-  }, [admin, fetchPost, getFormData, router, setError, setIsSubmitting]);
+  }, [fetchPost, getFormData, router, setError, setIsSubmitting]);
 
   const confirmMemberRegistration = useCallback(() => {
-    if (!admin) {
-      return setError({ message: 'Admin access is required.', redirectTo: '/' });
-    }
-
     setIsConfirmOpen(true);
-  }, [admin, setError, setIsConfirmOpen]);
+  }, [setIsConfirmOpen]);
 
   const closeError = useCallback(() => {
     if (error) router.push(error.redirectTo);
@@ -174,10 +158,7 @@ const CreateMember = () => {
         </div>
         <div className={styles.formGroup}>
           <label>Suffix</label>
-          <SuffixSelect
-            suffix={formValues.suffix as MemberSuffix}
-            setSuffix={setSuffix}
-          />
+          <SuffixSelect suffix={formValues.suffix} setSuffix={setSuffix} />
         </div>
         <div className={styles.formGroup}>
           <label>Birthday *</label>

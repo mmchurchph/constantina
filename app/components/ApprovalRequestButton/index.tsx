@@ -2,23 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import {
-  ApprovalRequestAction,
-  type ApprovalRequest,
-  type ApprovalRequestTargetType,
-} from '@mmchurchph/types';
+import { ApprovalRequest, ApprovalRequestAction } from '@mmchurchph/core';
 
 import { RestoreIcon, TrashIcon } from '@/components/Icons';
 import { ConfirmModal } from '@/components/Modal';
 import { API_URLS } from '@/constants/api';
-import { useData, useFetch } from '@/hooks';
+import { useFetch } from '@/hooks';
 
 import styles from './ApprovalRequestButton.module.scss';
-
-type RequestableAction = Exclude<
-  ApprovalRequestAction,
-  typeof ApprovalRequestAction.MemberUpdate
->;
 
 const ACTION_CONFIG = {
   [ApprovalRequestAction.MemberDelete]: {
@@ -39,7 +30,7 @@ const ACTION_CONFIG = {
 } as const;
 
 interface ApprovalRequestButtonProps {
-  action: RequestableAction;
+  action: ApprovalRequestAction;
   // Inline in the parent's flow, without the ⚠️ (the parent shows a chip
   // via onPendingChange); otherwise pinned to the parent's right edge
   isInline?: boolean;
@@ -48,10 +39,14 @@ interface ApprovalRequestButtonProps {
   onPendingChange?: (isPending: boolean) => void;
   onSuccess?: () => void;
   subject?: string;
+  // Costan works out the target type from the action
   targetId: string;
-  targetType: ApprovalRequestTargetType;
 }
 
+/**
+ * A button that asks tancing's main admin to delete or restore something,
+ * with a required reason, or cancels the pending request for it.
+ */
 export const ApprovalRequestButton = ({
   action,
   isInline = false,
@@ -61,10 +56,8 @@ export const ApprovalRequestButton = ({
   onSuccess,
   subject,
   targetId,
-  targetType,
 }: ApprovalRequestButtonProps) => {
   const { fetchDelete, fetchGet, fetchPost, isLoading } = useFetch();
-  const { admin } = useData();
 
   const [isOpen, setIsOpen] = useState(false);
   const [pendingRequest, setPendingRequest] = useState<ApprovalRequest | null>(
@@ -88,64 +81,68 @@ export const ApprovalRequestButton = ({
     [onPendingChange, setPendingRequest],
   );
 
+  // A failed check is treated as no pending request; submitting still checks
   const getPendingRequest = useCallback(async () => {
     const params = new URLSearchParams({ target_id: targetId, action });
 
-    return await fetchGet<ApprovalRequest>(
+    const result = await fetchGet<ApprovalRequest | null>(
       `${API_URLS.APPROVAL_REQUESTS}?${params}`,
     );
+
+    return result.ok ? result.data : null;
   }, [action, fetchGet, targetId]);
 
   const openRequest = useCallback(async () => {
-    if (!admin) return onError('Admin access is required.');
-
     const latestPendingRequest = await getPendingRequest();
 
     updatePendingRequest(latestPendingRequest);
     setIsPendingView(!!latestPendingRequest);
     setReason('');
     setIsOpen(true);
-  }, [admin, getPendingRequest, onError, setIsOpen, setIsPendingView, setReason, updatePendingRequest]);
+  }, [
+    getPendingRequest,
+    setIsOpen,
+    setIsPendingView,
+    setReason,
+    updatePendingRequest,
+  ]);
 
   const submitRequest = useCallback(async () => {
-    if (!admin) return onError('Admin access is required.');
-
-    const approvalRequest = await fetchPost<ApprovalRequest>(
+    const result = await fetchPost<ApprovalRequest, Partial<ApprovalRequest>>(
       API_URLS.APPROVAL_REQUESTS,
-      {
-        admin,
-        payload: {
-          action,
-          target_type: targetType,
-          target_id: targetId,
-          reason: reason.trim(),
-        },
-      },
+      { action, target_id: targetId, reason: reason.trim() },
     );
 
-    if (!approvalRequest) {
-      return onError(`Failed to submit the ${verb} request. Please try again later.`);
+    if (!result.ok) {
+      return onError(`Failed to submit the ${verb} request. ${result.error}`);
     }
 
-    updatePendingRequest(approvalRequest);
+    updatePendingRequest(result.data);
     onSuccess?.();
-  }, [action, admin, fetchPost, onError, onSuccess, reason, targetId, targetType, updatePendingRequest, verb]);
+  }, [
+    action,
+    fetchPost,
+    onError,
+    onSuccess,
+    reason,
+    targetId,
+    updatePendingRequest,
+    verb,
+  ]);
 
   const cancelRequest = useCallback(async () => {
-    if (!admin) return onError('Admin access is required.');
     if (!pendingRequest) return;
 
-    const cancelledRequest = await fetchDelete<ApprovalRequest>(
+    const result = await fetchDelete<ApprovalRequest>(
       `${API_URLS.APPROVAL_REQUESTS}/${pendingRequest.request_id}`,
-      { admin },
     );
 
-    if (!cancelledRequest) {
-      return onError('Failed to cancel the request. Please try again later.');
+    if (!result.ok) {
+      return onError(`Failed to cancel the request. ${result.error}`);
     }
 
     updatePendingRequest(null);
-  }, [admin, fetchDelete, onError, pendingRequest, updatePendingRequest]);
+  }, [fetchDelete, onError, pendingRequest, updatePendingRequest]);
 
   useEffect(() => {
     if (isPendingChecked.current) return;

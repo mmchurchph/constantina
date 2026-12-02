@@ -1,32 +1,51 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
 import {
   ApprovalRequestAction,
-  ApprovalRequestTargetType,
-} from '@mmchurchph/types';
-
-import { RecordType } from '@/constants/records';
-import { connectDatabase } from '@/lib/database';
-import { getRequestLocation, withApiAuth } from '@/lib/server';
-import { createAudit } from '@/services/audit';
+  AuditAction,
+  AuditTargetType,
+} from '@mmchurchph/core';
 
 import {
   createApprovalRequest,
+  CreateApprovalRequestResult,
   getPendingApprovalRequest,
-} from '@/services/approvalRequest';
+} from '@mmchurchph/services';
 
-import { getBaptismByRecordId } from '@/services/baptism';
-import { getConfirmationByRecordId } from '@/services/confirmation';
-import { getMember } from '@/services/member';
+import { ERROR_MESSAGES } from '@/constants/messages';
+import { connectDatabase } from '@/lib/database';
 
-// Actions Constantina can request, and the target type each applies to
-const ACTION_TARGET_TYPES: Record<string, ApprovalRequestTargetType> = {
-  [ApprovalRequestAction.MemberDelete]: ApprovalRequestTargetType.Member,
-  [ApprovalRequestAction.MemberRestore]: ApprovalRequestTargetType.Member,
-  [ApprovalRequestAction.RecordDelete]: ApprovalRequestTargetType.Record,
+import {
+  errorResponse,
+  handleRouteError,
+  logAudit,
+  withAdminAuth,
+} from '@/lib/server';
+
+// The response for each way a request can't be created
+const REJECTIONS: Record<
+  Exclude<CreateApprovalRequestResult['status'], 'created'>,
+  { message: string; status: number }
+> = {
+  unsupported: { message: 'This request is not supported.', status: 400 },
+  reason_required: { message: 'A reason is required.', status: 400 },
+  not_found: {
+    message: 'What this request is for no longer exists.',
+    status: 404,
+  },
+  member_deleted: { message: ERROR_MESSAGES.MEMBER_DELETED, status: 409 },
+  member_not_deleted: { message: 'This member is not deleted.', status: 409 },
+  pending_exists: {
+    message: 'A request for this is already pending.',
+    status: 409,
+  },
 };
 
-export const GET = withApiAuth(async (request: Request) => {
+/**
+ * Finds the pending request for `?target_id=&action=`, or null if there is
+ * none.
+ */
+export const GET = withAdminAuth(async (request: NextRequest) => {
   try {
     await connectDatabase();
 
@@ -35,126 +54,55 @@ export const GET = withApiAuth(async (request: Request) => {
     const action = searchParams.get('action') as ApprovalRequestAction | null;
 
     if (!targetId || !action) {
-      return NextResponse.json(
-        { error: 'target_id and action are required' },
-        { status: 400 },
-      );
+      return errorResponse('A target and an action are required.', 400);
     }
 
     const approvalRequest = await getPendingApprovalRequest(targetId, action);
+
     return NextResponse.json(approvalRequest);
   } catch (error) {
-    return NextResponse.json({ error }, { status: 500 });
+    return handleRouteError(error);
   }
 });
 
-export const POST = withApiAuth(async (request: Request) => {
+/**
+ * Asks tancing's main admin to delete a member or record, or restore a
+ * member. A target can have one pending request per action.
+ */
+export const POST = withAdminAuth(async (request: NextRequest, admin) => {
   try {
     await connectDatabase();
 
-    const { admin, payload } = await request.json();
-    const reason = typeof payload.reason === 'string' ? payload.reason.trim() : '';
-
-    if (!reason) {
-      return NextResponse.json({ error: 'Reason is required' }, { status: 400 });
-    }
-
-    if (ACTION_TARGET_TYPES[payload.action as string] !== payload.target_type) {
-      return NextResponse.json(
-        { error: 'Invalid action for target type' },
-        { status: 400 },
-      );
-    }
-
-    // e.g. "Member Delete Reason", or "Baptism Record Delete Reason" for records
-    let reasonLabel = `${payload.action} Reason`;
-
-    if (payload.target_type === ApprovalRequestTargetType.Member) {
-      const member = await getMember(payload.target_id);
-
-      if (!member) {
-        return NextResponse.json({ error: 'Member not found' }, { status: 404 });
-      }
-
-      const isRestore = payload.action === ApprovalRequestAction.MemberRestore;
-
-      if (isRestore && !member.deleted_at) {
-        return NextResponse.json(
-          { error: 'Member is not deleted' },
-          { status: 409 },
-        );
-      }
-
-      if (!isRestore && member.deleted_at) {
-        return NextResponse.json({ error: 'Member is deleted' }, { status: 409 });
-      }
-    }
-
-    if (payload.target_type === ApprovalRequestTargetType.Record) {
-      const baptism = await getBaptismByRecordId(payload.target_id);
-      const record =
-        baptism ?? (await getConfirmationByRecordId(payload.target_id));
-
-      if (!record) {
-        return NextResponse.json({ error: 'Record not found' }, { status: 404 });
-      }
-
-      const member = await getMember(record.member_id);
-
-      if (member?.deleted_at) {
-        return NextResponse.json({ error: 'Member is deleted' }, { status: 409 });
-      }
-
-      const recordType = baptism ? RecordType.Baptism : RecordType.Confirmation;
-      reasonLabel = `${recordType} ${reasonLabel}`;
-    }
-
-    const pendingRequest = await getPendingApprovalRequest(
-      payload.target_id,
-      payload.action,
-    );
-
-    if (pendingRequest) {
-      return NextResponse.json(
-        { error: 'A pending request already exists' },
-        { status: 409 },
-      );
-    }
-
-    const approvalRequest = await createApprovalRequest({
-      action: payload.action,
-      target_type: payload.target_type,
-      target_id: payload.target_id,
+    const { payload } = await request.json();
+    const result = await createApprovalRequest({
+      action: payload?.action,
+      target_id: payload?.target_id,
       admin_id: admin.admin_id,
       admin_name: admin.name,
-      reason: `${reasonLabel}: ${reason}`,
+      reason: payload?.reason,
     });
 
-    await createAudit(
-      { id: admin.admin_id, name: admin.name },
-      'Request Created',
-      getRequestLocation(request),
-      {
-        target_type: 'Request',
-        target_id: approvalRequest.request_id,
-        details: {
-          action: approvalRequest.action,
-          target_type: approvalRequest.target_type,
-          target_id: approvalRequest.target_id,
-        },
+    if (result.status !== 'created') {
+      const { message, status } = REJECTIONS[result.status];
+
+      return errorResponse(message, status);
+    }
+
+    const { approvalRequest } = result;
+
+    await logAudit(request, admin, {
+      action: AuditAction.RequestCreated,
+      target_type: AuditTargetType.Request,
+      target_id: approvalRequest.request_id,
+      details: {
+        action: approvalRequest.action,
+        target_type: approvalRequest.target_type,
+        target_id: approvalRequest.target_id,
       },
-    );
+    });
 
     return NextResponse.json(approvalRequest, { status: 201 });
   } catch (error) {
-    // Partial unique index on pending { target_id, action } caught a race
-    if ((error as { code?: number }).code === 11000) {
-      return NextResponse.json(
-        { error: 'A pending request already exists' },
-        { status: 409 },
-      );
-    }
-
-    return NextResponse.json({ error }, { status: 500 });
+    return handleRouteError(error);
   }
 });

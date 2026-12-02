@@ -1,6 +1,4 @@
-import type { Officiant } from '@mmchurchph/types';
-
-import { formatOfficiantNameLastFirst } from '@/lib/helpers';
+import { formatPersonNameLastFirst, Officiant } from '@mmchurchph/core';
 
 interface OfficiantSelectProps {
   includeId?: string;
@@ -9,21 +7,33 @@ interface OfficiantSelectProps {
   setOfficiant: (value: string) => void;
 }
 
+/**
+ * A select of active officiants, plus `includeId` (a record's current
+ * officiant) even if they've since been deactivated.
+ */
 export const OfficiantSelect = ({
   includeId,
   officiants,
   selected,
   setOfficiant,
 }: OfficiantSelectProps) => {
-  const options = officiants.filter(
-    o => o.is_active || o.officiant_id === includeId,
-  );
+  // Sorted by the name as shown, "Last, First", like tancing sorts by its shown
+  // name
+  const options = officiants
+    .filter(o => o.is_active || o.officiant_id === includeId)
+    .map(officiant => ({
+      id: officiant.officiant_id,
+      name: formatPersonNameLastFirst(officiant),
+    }))
+    .sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+    );
 
   return (
     <select value={selected} onChange={e => setOfficiant(e.target.value)}>
-      {options.sort((a, b) => a.last_name.localeCompare(b.last_name)).map(officiant => (
-        <option key={officiant.officiant_id} value={officiant.officiant_id}>
-          {formatOfficiantNameLastFirst(officiant)}
+      {options.map(({ id, name }) => (
+        <option key={id} value={id}>
+          {name}
         </option>
       ))}
     </select>

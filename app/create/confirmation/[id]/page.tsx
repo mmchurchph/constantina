@@ -4,7 +4,14 @@ import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import type { Member } from '@mmchurchph/types';
+import {
+  calendarDate,
+  Confirmation,
+  formatPersonName,
+  getCalendarDateParts,
+  Member,
+  MemberRecordType,
+} from '@mmchurchph/core';
 
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
@@ -12,22 +19,21 @@ import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation'
 import { ConfirmModal } from '@/components/Modal';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 import { API_URLS } from '@/constants/api';
-import { RecordType } from '@/constants/records';
 import { useFetch, useData } from '@/hooks';
 
 import {
-  formatMemberName,
   formatOfficiantNameById,
+  getTodayParts,
   parseInputValue,
   preventNonDigitKeys,
   withAdminCheck,
 } from '@/lib/helpers';
 
 import { ModalError } from '@/types/modal';
-import { ConfirmationDocument } from '@/types/records';
 
 import styles from './CreateConfirmation.module.scss';
 
+/** Creates a confirmation record for the member in the URL. */
 const CreateConfirmation = () => {
   const router = useRouter();
   const params = useParams();
@@ -35,7 +41,7 @@ const CreateConfirmation = () => {
   const id = params.id as string;
 
   const { isLoading, fetchGet, fetchPost } = useFetch();
-  const { admin, officiants } = useData();
+  const { officiants } = useData();
 
   const activeOfficiants = officiants.filter(o => o.is_active);
 
@@ -44,19 +50,15 @@ const CreateConfirmation = () => {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [error, setError] = useState<ModalError | null>(null);
 
-  const today = new Date();
+  const [recordDate, setRecordDate] = useState(getTodayParts);
 
-  const [recordDate, setRecordDate] = useState({
-    month: today.getMonth() + 1,
-    day: today.getDate(),
-    year: today.getFullYear(),
-  });
-
-  const [formValues, setFormValues] = useState<Partial<ConfirmationDocument>>({
-    ...(activeOfficiants[0] && { officiant_id: activeOfficiants[0].officiant_id }),
-    record_date: new Date(
+  const [formValues, setFormValues] = useState<Partial<Confirmation>>({
+    ...(activeOfficiants[0] && {
+      officiant_id: activeOfficiants[0].officiant_id,
+    }),
+    record_date: calendarDate(
       recordDate.year,
-      recordDate.month - 1,
+      recordDate.month,
       recordDate.day,
     ),
     godparents: Array(4).fill(''),
@@ -64,10 +66,10 @@ const CreateConfirmation = () => {
 
   useEffect(() => {
     if (member) return;
-    fetchGet<Member>(`${API_URLS.MEMBERS}/${id}`).then(data => {
-      if (!data) return router.push('/create');
-      if (data.deleted_at) return router.push(`/members/${id}`);
-      setMember(data);
+    fetchGet<Member>(`${API_URLS.MEMBERS}/${id}`).then(result => {
+      if (!result.ok) return router.push('/create');
+      if (result.data.deleted_at) return router.push(`/members/${id}`);
+      setMember(result.data);
     });
   }, [fetchGet, member, id, router]);
 
@@ -95,7 +97,7 @@ const CreateConfirmation = () => {
       const updated = { ...prev, [type]: value };
       setFormValues(f => ({
         ...f,
-        record_date: new Date(updated.year, updated.month - 1, updated.day),
+        record_date: calendarDate(updated.year, updated.month, updated.day),
       }));
       return updated;
     });
@@ -119,35 +121,27 @@ const CreateConfirmation = () => {
   }, [formValues, member]);
 
   const createConfirmation = useCallback(async () => {
-    if (!admin) {
-      return setError({ message: 'Admin access is required.', redirectTo: '/' });
-    }
-
     setIsSubmitting(true);
 
-    const confirmation = await fetchPost<ConfirmationDocument>(
+    const result = await fetchPost<Confirmation>(
       `${API_URLS.RECORDS}/confirmation`,
-      { admin, payload: getFormData() },
+      getFormData(),
     );
 
-    if (confirmation) {
+    if (result.ok) {
       router.push(`/members/${member!.member_id}`);
     } else {
       setError({
-        message: 'Failed to create Confirmation record. Please try again later.',
+        message: `Failed to create Confirmation record. ${result.error}`,
         redirectTo: '/create',
       });
       setIsSubmitting(false);
     }
-  }, [admin, fetchPost, getFormData, member, router, setError, setIsSubmitting]);
+  }, [fetchPost, getFormData, member, router, setError, setIsSubmitting]);
 
   const confirmConfirmationCreation = useCallback(() => {
-    if (!admin) {
-      return setError({ message: 'Admin access is required.', redirectTo: '/' });
-    }
-
     setIsConfirmOpen(true);
-  }, [admin, setError, setIsConfirmOpen]);
+  }, [setIsConfirmOpen]);
 
   const closeError = useCallback(() => {
     if (error) router.push(error.redirectTo);
@@ -157,18 +151,21 @@ const CreateConfirmation = () => {
 
   if (!member || isLoading || isSubmitting) return <Loading />;
 
-  if (activeOfficiants.length === 0) return <div>Error: No Officiants Found.</div>;
+  if (activeOfficiants.length === 0)
+    return <div>Error: No Officiants Found.</div>;
 
   return (
     <div className={styles.createConfirmation}>
       <h1>Add Confirmation</h1>
-      <p>For Member: {formatMemberName(member)}</p>
+      <p>For Member: {formatPersonName(member)}</p>
       <div className={styles.form}>
         <div className={styles.formGroup}>
           <label>Officiant *</label>
           <OfficiantSelect
             officiants={activeOfficiants}
-            selected={formValues.officiant_id || activeOfficiants[0].officiant_id}
+            selected={
+              formValues.officiant_id || activeOfficiants[0].officiant_id
+            }
             setOfficiant={setOfficiantId}
           />
         </div>
@@ -177,7 +174,7 @@ const CreateConfirmation = () => {
           <DateSelect
             date={recordDate}
             setDate={setConfirmationDate}
-            startYear={new Date(member.birth_date).getFullYear()}
+            startYear={getCalendarDateParts(member.birth_date)?.year}
           />
         </div>
         <div className={styles.formGroup}>
@@ -231,9 +228,9 @@ const CreateConfirmation = () => {
         onClose={() => setIsConfirmOpen(false)}
         onConfirm={createConfirmation}>
         <MemberRecordConfirmation
-          type={RecordType.Confirmation}
+          type={MemberRecordType.Confirmation}
           data={getFormData()}
-          memberName={formatMemberName(member)}
+          memberName={formatPersonName(member)}
           officiantName={formatOfficiantNameById(
             officiants,
             formValues.officiant_id!,

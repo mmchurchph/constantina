@@ -3,16 +3,22 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
+import { formatDate } from '@mmchurchph/core';
+
 import { Certificate } from '@/components/Certificate';
 import { EditIcon } from '@/components/Icons';
 import { ConfirmModal } from '@/components/Modal';
-import { formatDate } from '@/lib/helpers';
 import { RecordProps } from '@/types/records';
 
 import styles from './Record.module.scss';
 
 const MAX_GODPARENTS = 4;
 
+/**
+ * One record section on a member's page: the record's details with ⚠️ for
+ * data gaps, an edit link, and certificate downloads. Downloads are blocked
+ * while the birthday, record date or officiant is missing.
+ */
 export const Record = ({
   isPendingDelete = false,
   isReadOnly = false,
