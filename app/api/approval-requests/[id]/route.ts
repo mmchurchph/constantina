@@ -1,46 +1,49 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+
+import { AuditAction, AuditTargetType } from '@mmchurchph/core';
+import { deletePendingApprovalRequest } from '@mmchurchph/services';
 
 import { connectDatabase } from '@/lib/database';
-import { getRequestLocation, withApiAuth } from '@/lib/server';
-import { createAudit } from '@/services/audit';
 
-import { deletePendingApprovalRequest } from '@/services/approvalRequest';
+import {
+  errorResponse,
+  handleRouteError,
+  logAudit,
+  RouteContext,
+  withAdminAuth,
+} from '@/lib/server';
 
-export const DELETE = withApiAuth(
-  async (request: Request, context: { params: Promise<{ id: string }> }) => {
+/** Cancels a pending request. Any admin can cancel any pending request. */
+export const DELETE = withAdminAuth(
+  async (request: NextRequest, admin, context: RouteContext) => {
     const { id } = await context.params;
 
     try {
       await connectDatabase();
 
-      const { admin } = await request.json();
-      const deletedRequest = await deletePendingApprovalRequest(id);
+      const approvalRequest = await deletePendingApprovalRequest(id);
 
-      if (!deletedRequest) {
-        return NextResponse.json(
-          { error: 'Pending request not found' },
-          { status: 404 },
+      if (!approvalRequest) {
+        return errorResponse(
+          'This request has already been reviewed or cancelled.',
+          404,
         );
       }
 
-      await createAudit(
-        { id: admin.admin_id, name: admin.name },
-        'Request Deleted',
-        getRequestLocation(request),
-        {
-          target_type: 'Request',
-          target_id: deletedRequest.request_id,
-          details: {
-            action: deletedRequest.action,
-            target_type: deletedRequest.target_type,
-            target_id: deletedRequest.target_id,
-          },
+      await logAudit(request, admin, {
+        action: AuditAction.RequestDeleted,
+        target_type: AuditTargetType.Request,
+        target_id: approvalRequest.request_id,
+        details: {
+          action: approvalRequest.action,
+          target_type: approvalRequest.target_type,
+          target_id: approvalRequest.target_id,
         },
-      );
+      });
 
-      return NextResponse.json(deletedRequest);
+      return NextResponse.json(approvalRequest);
     } catch (error) {
-      return NextResponse.json({ error }, { status: 500 });
+      return handleRouteError(error);
     }
   },
 );
