@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { AuditAction, AuditTargetType } from '@mmchurchph/core';
+import { approvalRequestAudit, AuditAction } from '@mmchurchph/core';
 import { deletePendingApprovalRequest } from '@mmchurchph/services';
 
 import { connectDatabase } from '@/lib/database';
@@ -30,16 +30,11 @@ export const DELETE = withAdminAuth(
         );
       }
 
-      await logAudit(request, admin, {
-        action: AuditAction.RequestDeleted,
-        target_type: AuditTargetType.Request,
-        target_id: approvalRequest.request_id,
-        details: {
-          action: approvalRequest.action,
-          target_type: approvalRequest.target_type,
-          target_id: approvalRequest.target_id,
-        },
-      });
+      await logAudit(
+        request,
+        admin,
+        approvalRequestAudit(AuditAction.RequestDeleted, approvalRequest),
+      );
 
       return NextResponse.json(approvalRequest);
     } catch (error) {

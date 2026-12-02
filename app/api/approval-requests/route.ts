@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import {
   ApprovalRequestAction,
+  approvalRequestAudit,
   AuditAction,
-  AuditTargetType,
 } from '@mmchurchph/core';
 
 import {
@@ -90,16 +90,11 @@ export const POST = withAdminAuth(async (request: NextRequest, admin) => {
 
     const { approvalRequest } = result;
 
-    await logAudit(request, admin, {
-      action: AuditAction.RequestCreated,
-      target_type: AuditTargetType.Request,
-      target_id: approvalRequest.request_id,
-      details: {
-        action: approvalRequest.action,
-        target_type: approvalRequest.target_type,
-        target_id: approvalRequest.target_id,
-      },
-    });
+    await logAudit(
+      request,
+      admin,
+      approvalRequestAudit(AuditAction.RequestCreated, approvalRequest),
+    );
 
     return NextResponse.json(approvalRequest, { status: 201 });
   } catch (error) {

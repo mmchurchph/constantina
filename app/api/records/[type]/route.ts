@@ -2,16 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import {
   AuditAction,
-  AuditTargetType,
-  MemberRecord,
   parseMemberRecordType,
+  recordAudit,
 } from '@mmchurchph/core';
 
-import { createRecord } from '@mmchurchph/services';
+import { createRecord, pickNewRecord } from '@mmchurchph/services';
 
 import { ERROR_MESSAGES } from '@/constants/messages';
 import { connectDatabase } from '@/lib/database';
-import { pickRecordFields } from '@/lib/payload';
 
 import {
   errorResponse,
@@ -38,10 +36,7 @@ export const POST = withAdminAuth(
       await connectDatabase();
 
       const { payload } = await request.json();
-      const result = await createRecord(type, {
-        ...pickRecordFields(payload),
-        member_id: payload?.member_id,
-      } as Partial<MemberRecord>);
+      const result = await createRecord(type, pickNewRecord(payload));
 
       if (result.status === 'member_not_found') {
         return errorResponse(ERROR_MESSAGES.MEMBER_NOT_FOUND, 404);
@@ -60,12 +55,11 @@ export const POST = withAdminAuth(
 
       const { record } = result;
 
-      await logAudit(request, admin, {
-        action: AuditAction.RecordCreated,
-        target_type: AuditTargetType.Record,
-        target_id: record.record_id,
-        details: { member_id: record.member_id, record_type: type },
-      });
+      await logAudit(
+        request,
+        admin,
+        recordAudit(AuditAction.RecordCreated, record),
+      );
 
       return NextResponse.json(record, { status: 201 });
     } catch (error) {
