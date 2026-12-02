@@ -2,19 +2,19 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import {
   AuditAction,
-  AuditTargetType,
   parseMemberRecordType,
+  recordAudit,
 } from '@mmchurchph/core';
 
 import {
   getRecordById,
   getRecordByMemberId,
+  pickRecordChanges,
   updateRecord,
 } from '@mmchurchph/services';
 
 import { ERROR_MESSAGES } from '@/constants/messages';
 import { connectDatabase } from '@/lib/database';
-import { pickRecordFields } from '@/lib/payload';
 
 import {
   errorResponse,
@@ -74,7 +74,7 @@ export const PATCH = withAdminAuth(
       await connectDatabase();
 
       const { payload } = await request.json();
-      const result = await updateRecord(id, pickRecordFields(payload), type);
+      const result = await updateRecord(id, pickRecordChanges(payload), type);
 
       if (result.status === 'not_found') {
         return errorResponse(ERROR_MESSAGES.RECORD_NOT_FOUND, 404);
@@ -86,12 +86,11 @@ export const PATCH = withAdminAuth(
 
       const { record } = result;
 
-      await logAudit(request, admin, {
-        action: AuditAction.RecordUpdated,
-        target_type: AuditTargetType.Record,
-        target_id: record.record_id,
-        details: { member_id: record.member_id, record_type: type },
-      });
+      await logAudit(
+        request,
+        admin,
+        recordAudit(AuditAction.RecordUpdated, record),
+      );
 
       return NextResponse.json(record);
     } catch (error) {

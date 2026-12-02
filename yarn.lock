@@ -520,20 +520,20 @@
   resolved "https://registry.yarnpkg.com/@keyv/serialize/-/serialize-1.1.1.tgz#0c01dd3a3483882af7cf3878d4e71d505c81fc4a"
   integrity sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==
 
-"@mmchurchph/core@^0.9.0":
-  version "0.9.0"
-  resolved "https://npm.pkg.github.com/download/@mmchurchph/core/0.9.0/e2a569f6e43404016de618038596a28deedf7043#e2a569f6e43404016de618038596a28deedf7043"
-  integrity sha512-2pHtUMdnZSX3s3uQ9yXRpYPty99uvD9ru4vWqnzrf0J1IGG9NY9x0jVKDe5Odm1/BD90HIdtVln+s6YhIdEWKg==
+"@mmchurchph/core@^0.10.0":
+  version "0.10.0"
+  resolved "https://npm.pkg.github.com/download/@mmchurchph/core/0.10.0/510c1114a5b6ea86f6164416652f56da1edb8d87#510c1114a5b6ea86f6164416652f56da1edb8d87"
+  integrity sha512-MnWxSx4bRmuDZeRj/zmyBStfn+I2NRjDbD4kBHMjkMgmeCAZbTuW+/V+VF1e0p6Ja/ZcXNSnwi+ru5G1JaPAVQ==
 
-"@mmchurchph/models@^0.9.0":
-  version "0.9.0"
-  resolved "https://npm.pkg.github.com/download/@mmchurchph/models/0.9.0/0eda2c35db85a4a7ee9e12f427570ddb124196c6#0eda2c35db85a4a7ee9e12f427570ddb124196c6"
-  integrity sha512-ZDt3HfMdK9+Q5Xc+eQiKm2jPljZwBqm6NFf1O5mmOoHqXThUCgNmK4c/9I4jKZ/5xOazap79LH5CK/wLCIhbDA==
+"@mmchurchph/models@^0.10.0":
+  version "0.10.0"
+  resolved "https://npm.pkg.github.com/download/@mmchurchph/models/0.10.0/c3b46a3a0a2ee46d2bca1edc99b5bfdeae024dc1#c3b46a3a0a2ee46d2bca1edc99b5bfdeae024dc1"
+  integrity sha512-FPmm/WN1IQu/2I7vvm4R/tqw6YR+Wz49SpxR19qyJIxSGIlI3jScG69EPKB5eVsP8Eh1aIuAFjKD5wVuTFlm7Q==
 
-"@mmchurchph/services@^0.9.0":
-  version "0.9.0"
-  resolved "https://npm.pkg.github.com/download/@mmchurchph/services/0.9.0/0f0f9fe2cba5a6719dbe83a6b08687175ad385d2#0f0f9fe2cba5a6719dbe83a6b08687175ad385d2"
-  integrity sha512-sOb1g/CcTNf4ExT6xf1w0g5WQTALc9Ee7c1EqJ/POd7GV5wgDTjQuPJdvj7awSaGxtEwNK38ZQ2dFgCponCtaA==
+"@mmchurchph/services@^0.10.0":
+  version "0.10.0"
+  resolved "https://npm.pkg.github.com/download/@mmchurchph/services/0.10.0/7a1690da4d000c5a8b2069c12102cfb76090b00d#7a1690da4d000c5a8b2069c12102cfb76090b00d"
+  integrity sha512-Fr7DJUcaQh0xGYgpCbMhXqQ0fX2YDIUb50TKjtV+OaMsp5csOH6bN22FFOzLW69VGdll4m57aJ88+Go49wluhg==
 
 "@mongodb-js/saslprep@^1.5.0":
   version "1.6.1"

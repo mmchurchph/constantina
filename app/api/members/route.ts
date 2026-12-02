@@ -1,23 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import {
-  AuditAction,
-  AuditTargetType,
-  formatPersonName,
-  Member,
-  parsePageParams,
-} from '@mmchurchph/core';
+import { AuditAction, memberAudit, parsePageParams } from '@mmchurchph/core';
 
 import {
   createMember,
   isDuplicateKeyError,
   MEMBER_SEARCH_LIMIT,
+  pickMemberChanges,
   searchMembers,
 } from '@mmchurchph/services';
 
 import { ERROR_MESSAGES } from '@/constants/messages';
 import { connectDatabase } from '@/lib/database';
-import { pickMemberFields } from '@/lib/payload';
 
 import {
   errorResponse,
@@ -56,16 +50,13 @@ export const POST = withAdminAuth(async (request: NextRequest, admin) => {
     await connectDatabase();
 
     const { payload } = await request.json();
-    const member = await createMember(
-      pickMemberFields(payload) as Partial<Member>,
-    );
+    const member = await createMember(pickMemberChanges(payload));
 
-    await logAudit(request, admin, {
-      action: AuditAction.MemberCreated,
-      target_type: AuditTargetType.Member,
-      target_id: member.member_id,
-      details: { name: formatPersonName(member) },
-    });
+    await logAudit(
+      request,
+      admin,
+      memberAudit(AuditAction.MemberCreated, member),
+    );
 
     return NextResponse.json(member, { status: 201 });
   } catch (error) {

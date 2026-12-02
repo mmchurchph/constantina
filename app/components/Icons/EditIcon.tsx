@@ -1,6 +1,6 @@
 import styles from './Icons.module.scss';
 
-/** A pencil icon for edit links. */
+/** A pencil icon for edit actions. */
 export const EditIcon = () => {
   return (
     <svg

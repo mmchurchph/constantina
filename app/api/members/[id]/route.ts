@@ -1,21 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import {
-  AuditAction,
-  AuditTargetType,
-  formatPersonName,
-} from '@mmchurchph/core';
+import { AuditAction, memberAudit } from '@mmchurchph/core';
 
 import {
   getMember,
   getMemberByRegistryNumber,
   isDuplicateKeyError,
+  pickMemberChanges,
   updateMember,
 } from '@mmchurchph/services';
 
 import { ERROR_MESSAGES } from '@/constants/messages';
 import { connectDatabase } from '@/lib/database';
-import { pickMemberFields } from '@/lib/payload';
 
 import {
   errorResponse,
@@ -66,7 +62,7 @@ export const PATCH = withAdminAuth(
       await connectDatabase();
 
       const { payload } = await request.json();
-      const member = await updateMember(id, pickMemberFields(payload));
+      const member = await updateMember(id, pickMemberChanges(payload));
 
       if (!member) {
         const existing = await getMember(id);
@@ -76,12 +72,11 @@ export const PATCH = withAdminAuth(
           : errorResponse(ERROR_MESSAGES.MEMBER_NOT_FOUND, 404);
       }
 
-      await logAudit(request, admin, {
-        action: AuditAction.MemberUpdated,
-        target_type: AuditTargetType.Member,
-        target_id: member.member_id,
-        details: { name: formatPersonName(member) },
-      });
+      await logAudit(
+        request,
+        admin,
+        memberAudit(AuditAction.MemberUpdated, member),
+      );
 
       return NextResponse.json(member);
     } catch (error) {
