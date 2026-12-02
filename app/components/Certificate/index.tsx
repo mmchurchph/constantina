@@ -1,12 +1,19 @@
 import { forwardRef } from 'react';
 
+import {
+  formatDate,
+  formatFancyDate,
+  formatManilaDate,
+  formatPersonName,
+  MemberSex,
+} from '@mmchurchph/core';
+
 import { CertificateHeader } from '@/components/CertificateHeader';
-import { MemberSex } from '@/constants/member';
-import { formatDate, formatFancyDate, formatMemberName } from '@/lib/helpers';
 import { CertificateProps } from '@/types/certificate';
 
 import styles from './Certificate.module.scss';
 
+/** A baptism or confirmation certificate, laid out for A4 PDF export. */
 export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
   ({ member, minister, record, type, officiant, purpose }, ref) => {
     return (
@@ -14,12 +21,12 @@ export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
         <CertificateHeader />
         <h1 className={styles.title}>Certificate of {type}</h1>
         <p className={styles.italic}>This certifies that</p>
-        <h3>{formatMemberName(member)}</h3>
+        <h3>{formatPersonName(member)}</h3>
         <div className={styles.birth}>
           {member.parents?.[0] && (
             <p>
               <span className={styles.italic}>
-                the {member.sex === MemberSex.F ? 'daughter' : 'son'} of
+                the {member.sex === MemberSex.Female ? 'daughter' : 'son'} of
               </span>{' '}
               {member.parents[0]}
               {member.parents[1] ? ` and ${member.parents[1]}` : ''}
@@ -55,14 +62,14 @@ export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
               <p>As recorded in {type} Records</p>
               {record.record_book && (
                 <p>
-                  Record Book {record.record_book}, Page {record.record_book_page},
-                  Line {record.record_book_line}
+                  Record Book {record.record_book}, Page{' '}
+                  {record.record_book_page}, Line {record.record_book_line}
                 </p>
               )}
               <p>Record ID: {record.record_id}</p>
             </div>
             <div className={styles.issued}>
-              <p>Date Issued: {formatDate(new Date())}</p>
+              <p>Date Issued: {formatManilaDate(new Date())}</p>
               <p>Purpose: {purpose}</p>
             </div>
           </div>

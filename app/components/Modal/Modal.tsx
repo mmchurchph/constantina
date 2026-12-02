@@ -12,6 +12,10 @@ interface ModalProps {
   onClose: () => void;
 }
 
+/**
+ * A native dialog, shown while `isOpen` is true. Escape, a backdrop click and
+ * its buttons all close it through `onClose`.
+ */
 export const Modal = ({
   children,
   className,

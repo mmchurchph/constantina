@@ -29,6 +29,10 @@ const getYears = (start: number, end: number) => {
   return Array.from({ length: end - start + 1 }, (_, i) => end - i);
 };
 
+/**
+ * Month, day and year selects for a calendar date. Years run from `startYear`
+ * to this year.
+ */
 export const DateSelect = ({
   date,
   setDate,

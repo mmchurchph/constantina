@@ -1,5 +1,6 @@
 import styles from './Icons.module.scss';
 
+/** An icon for links that open in a new tab. */
 export const ExternalLinkIcon = () => {
   return (
     <svg

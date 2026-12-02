@@ -4,7 +4,14 @@ import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
-import type { Member } from '@mmchurchph/types';
+import {
+  Baptism,
+  calendarDate,
+  formatPersonName,
+  getCalendarDateParts,
+  Member,
+  MemberRecordType,
+} from '@mmchurchph/core';
 
 import { DateSelect } from '@/components/DateSelect';
 import { Loading } from '@/components/Loading';
@@ -12,22 +19,21 @@ import { MemberRecordConfirmation } from '@/components/MemberRecordConfirmation'
 import { ConfirmModal } from '@/components/Modal';
 import { OfficiantSelect } from '@/components/OfficiantSelect';
 import { API_URLS } from '@/constants/api';
-import { RecordType } from '@/constants/records';
 import { useFetch, useData } from '@/hooks';
 
 import {
-  formatMemberName,
   formatOfficiantNameById,
+  getTodayParts,
   parseInputValue,
   preventNonDigitKeys,
   withAdminCheck,
 } from '@/lib/helpers';
 
 import { ModalError } from '@/types/modal';
-import { BaptismDocument } from '@/types/records';
 
 import styles from './CreateBaptism.module.scss';
 
+/** Creates a baptism record for the member in the URL. */
 const CreateBaptism = () => {
   const router = useRouter();
   const params = useParams();
@@ -35,7 +41,7 @@ const CreateBaptism = () => {
   const id = params.id as string;
 
   const { isLoading, fetchGet, fetchPost } = useFetch();
-  const { admin, officiants } = useData();
+  const { officiants } = useData();
 
   const activeOfficiants = officiants.filter(o => o.is_active);
 
@@ -44,19 +50,15 @@ const CreateBaptism = () => {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [error, setError] = useState<ModalError | null>(null);
 
-  const today = new Date();
+  const [recordDate, setRecordDate] = useState(getTodayParts);
 
-  const [recordDate, setRecordDate] = useState({
-    month: today.getMonth() + 1,
-    day: today.getDate(),
-    year: today.getFullYear(),
-  });
-
-  const [formValues, setFormValues] = useState<Partial<BaptismDocument>>({
-    ...(activeOfficiants[0] && { officiant_id: activeOfficiants[0].officiant_id }),
-    record_date: new Date(
+  const [formValues, setFormValues] = useState<Partial<Baptism>>({
+    ...(activeOfficiants[0] && {
+      officiant_id: activeOfficiants[0].officiant_id,
+    }),
+    record_date: calendarDate(
       recordDate.year,
-      recordDate.month - 1,
+      recordDate.month,
       recordDate.day,
     ),
     godparents: Array(4).fill(''),
@@ -64,10 +66,10 @@ const CreateBaptism = () => {
 
   useEffect(() => {
     if (member) return;
-    fetchGet<Member>(`${API_URLS.MEMBERS}/${id}`).then(data => {
-      if (!data) return router.push('/create');
-      if (data.deleted_at) return router.push(`/members/${id}`);
-      setMember(data);
+    fetchGet<Member>(`${API_URLS.MEMBERS}/${id}`).then(result => {
+      if (!result.ok) return router.push('/create');
+      if (result.data.deleted_at) return router.push(`/members/${id}`);
+      setMember(result.data);
     });
   }, [fetchGet, member, id, router]);
 
@@ -95,7 +97,7 @@ const CreateBaptism = () => {
       const updated = { ...prev, [type]: value };
       setFormValues(f => ({
         ...f,
-        record_date: new Date(updated.year, updated.month - 1, updated.day),
+        record_date: calendarDate(updated.year, updated.month, updated.day),
       }));
       return updated;
     });
@@ -119,35 +121,27 @@ const CreateBaptism = () => {
   }, [formValues, member]);
 
   const createBaptism = useCallback(async () => {
-    if (!admin) {
-      return setError({ message: 'Admin access is required.', redirectTo: '/' });
-    }
-
     setIsSubmitting(true);
 
-    const baptism = await fetchPost<BaptismDocument>(
+    const result = await fetchPost<Baptism>(
       `${API_URLS.RECORDS}/baptism`,
-      { admin, payload: getFormData() },
+      getFormData(),
     );
 
-    if (baptism) {
+    if (result.ok) {
       router.push(`/members/${member!.member_id}`);
     } else {
       setError({
-        message: 'Failed to create Baptism record. Please try again later.',
+        message: `Failed to create Baptism record. ${result.error}`,
         redirectTo: '/create',
       });
       setIsSubmitting(false);
     }
-  }, [admin, fetchPost, getFormData, member, router, setError, setIsSubmitting]);
+  }, [fetchPost, getFormData, member, router, setError, setIsSubmitting]);
 
   const confirmBaptismCreation = useCallback(() => {
-    if (!admin) {
-      return setError({ message: 'Admin access is required.', redirectTo: '/' });
-    }
-
     setIsConfirmOpen(true);
-  }, [admin, setError, setIsConfirmOpen]);
+  }, [setIsConfirmOpen]);
 
   const closeError = useCallback(() => {
     if (error) router.push(error.redirectTo);
@@ -157,18 +151,21 @@ const CreateBaptism = () => {
 
   if (!member || isLoading || isSubmitting) return <Loading />;
 
-  if (activeOfficiants.length === 0) return <div>Error: No Officiants Found.</div>;
+  if (activeOfficiants.length === 0)
+    return <div>Error: No Officiants Found.</div>;
 
   return (
     <div className={styles.createBaptism}>
       <h1>Add Baptism</h1>
-      <p>For Member: {formatMemberName(member)}</p>
+      <p>For Member: {formatPersonName(member)}</p>
       <div className={styles.form}>
         <div className={styles.formGroup}>
           <label>Officiant *</label>
           <OfficiantSelect
             officiants={activeOfficiants}
-            selected={formValues.officiant_id || activeOfficiants[0].officiant_id}
+            selected={
+              formValues.officiant_id || activeOfficiants[0].officiant_id
+            }
             setOfficiant={setOfficiantId}
           />
         </div>
@@ -177,7 +174,7 @@ const CreateBaptism = () => {
           <DateSelect
             date={recordDate}
             setDate={setBaptismDate}
-            startYear={new Date(member.birth_date).getFullYear()}
+            startYear={getCalendarDateParts(member.birth_date)?.year}
           />
         </div>
         <div className={styles.formGroup}>
@@ -231,9 +228,9 @@ const CreateBaptism = () => {
         onClose={() => setIsConfirmOpen(false)}
         onConfirm={createBaptism}>
         <MemberRecordConfirmation
-          type={RecordType.Baptism}
+          type={MemberRecordType.Baptism}
           data={getFormData()}
-          memberName={formatMemberName(member)}
+          memberName={formatPersonName(member)}
           officiantName={formatOfficiantNameById(
             officiants,
             formValues.officiant_id!,

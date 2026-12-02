@@ -3,22 +3,31 @@
 import Link from 'next/link';
 import { useCallback, useRef, useState } from 'react';
 
+import {
+  formatDate,
+  formatPersonName,
+  MemberSearchItem,
+  Page,
+} from '@mmchurchph/core';
+
 import { ExternalLinkIcon } from '@/components/Icons';
 import { Loading } from '@/components/Loading';
-import { API_URLS, MEMBER_SEARCH_LIMIT } from '@/constants/api';
+import { API_URLS } from '@/constants/api';
 import { useFetch } from '@/hooks';
-import { formatDate, formatMemberName, withAdminCheck } from '@/lib/helpers';
-import { MemberSearchItem, MemberSearchResult } from '@/types/member';
+import { withAdminCheck } from '@/lib/helpers';
 
 import styles from './Search.module.scss';
 
 const buildUrl = (filters: URLSearchParams, skip: number) => {
   const params = new URLSearchParams(filters);
-  params.set('limit', String(MEMBER_SEARCH_LIMIT));
   params.set('skip', String(skip));
   return `${API_URLS.MEMBERS}?${params.toString()}`;
 };
 
+/**
+ * Searches members by first and last name, a page at a time, showing which
+ * records each has.
+ */
 const Search = () => {
   const { isLoading, fetchGet } = useFetch();
 
@@ -29,7 +38,8 @@ const Search = () => {
   const [hasMore, setHasMore] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [hasLoadMoreError, setHasLoadMoreError] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   // Inputs of the last successful search, used to block repeat searches
   const [lastSearch, setLastSearch] = useState<{
     firstName: string;
@@ -55,15 +65,17 @@ const Search = () => {
     const requestId = ++requestIdRef.current;
     filtersRef.current = filters;
     setIsLoadingMore(false);
-    setHasLoadMoreError(false);
+    setLoadMoreError(null);
 
-    const data = await fetchGet<MemberSearchResult>(buildUrl(filters, 0));
+    const result = await fetchGet<Page<MemberSearchItem>>(buildUrl(filters, 0));
     if (requestId !== requestIdRef.current) return;
 
-    setResults(data?.members ?? []);
-    setHasMore(data?.hasMore ?? false);
+    setSearchError(result.ok ? null : `Failed to search. ${result.error}`);
+    setResults(result.ok ? result.data.data : []);
+    setHasMore(result.ok && result.data.hasMore);
     setHasSearched(true);
-    setLastSearch(data ? { firstName, lastName } : null);
+    // A failed search can be retried with the same inputs
+    setLastSearch(result.ok ? { firstName, lastName } : null);
   }, [fetchGet, firstName, lastName]);
 
   const handleLoadMore = useCallback(async () => {
@@ -71,22 +83,22 @@ const Search = () => {
 
     const requestId = requestIdRef.current;
     setIsLoadingMore(true);
-    setHasLoadMoreError(false);
+    setLoadMoreError(null);
 
-    const data = await fetchGet<MemberSearchResult>(
+    const result = await fetchGet<Page<MemberSearchItem>>(
       buildUrl(filtersRef.current, results.length),
     );
     if (requestId !== requestIdRef.current) return;
 
     setIsLoadingMore(false);
 
-    if (!data) {
-      setHasLoadMoreError(true);
+    if (!result.ok) {
+      setLoadMoreError(`Failed to load more results. ${result.error}`);
       return;
     }
 
-    setResults(prev => [...prev, ...data.members]);
-    setHasMore(data.hasMore);
+    setResults(prev => [...prev, ...result.data.data]);
+    setHasMore(result.data.hasMore);
   }, [fetchGet, results.length]);
 
   const handleClear = useCallback(() => {
@@ -98,7 +110,8 @@ const Search = () => {
     setHasMore(false);
     setHasSearched(false);
     setIsLoadingMore(false);
-    setHasLoadMoreError(false);
+    setSearchError(null);
+    setLoadMoreError(null);
     setLastSearch(null);
   }, []);
 
@@ -147,7 +160,10 @@ const Search = () => {
       {hasSearched && !isSearching && (
         <div className={styles.results}>
           <div className={styles.resultsHeader}>
-            <h2>Results ({results.length}{hasMore ? '+' : ''})</h2>
+            <h2>
+              Results ({results.length}
+              {hasMore ? '+' : ''})
+            </h2>
             {results.length > 0 && <button onClick={handleClear}>Clear</button>}
           </div>
           {results.length > 0 ? (
@@ -170,7 +186,7 @@ const Search = () => {
                           href={`/members/${member.member_id}`}
                           target="_blank"
                           rel="noopener noreferrer">
-                          {formatMemberName(member)}
+                          {formatPersonName(member)}
                           <ExternalLinkIcon />
                         </Link>
                         {member.deleted_at && (
@@ -178,9 +194,9 @@ const Search = () => {
                         )}
                       </td>
                       <td className={styles.center}>
-                        {member.registry_number.startsWith('null_')
-                          ? <span className={styles.none}>None ⚠️</span>
-                          : member.registry_number}
+                        {member.registry_number ?? (
+                          <span className={styles.none}>None ⚠️</span>
+                        )}
                       </td>
                       <td>
                         {formatDate(member.birth_date) ?? (
@@ -213,12 +229,10 @@ const Search = () => {
                   {isLoadingMore ? 'Loading...' : 'Load More'}
                 </button>
               )}
-              {hasLoadMoreError && (
-                <p className={styles.error}>
-                  Failed to load more results. Please try again.
-                </p>
-              )}
+              {loadMoreError && <p className={styles.error}>{loadMoreError}</p>}
             </>
+          ) : searchError ? (
+            <p className={styles.error}>{searchError}</p>
           ) : (
             <p className={styles.empty}>No members found.</p>
           )}

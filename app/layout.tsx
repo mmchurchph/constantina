@@ -15,11 +15,16 @@ const poppins = Poppins({
   weight: ['300', '400', '500', '600'],
 });
 
+/** The app's title and description. */
 export const metadata: Metadata = {
   title: 'Constantina',
   description: 'The Official MM Records System',
 };
 
+/**
+ * Wraps every page with Clerk, the app state, and the header and footer. Only
+ * signed-in users see the page itself.
+ */
 export default async function RootLayout({
   children,
 }: Readonly<{

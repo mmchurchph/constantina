@@ -6,9 +6,13 @@ import { useCallback, useEffect, useState } from 'react';
 
 import {
   ApprovalRequestAction,
-  ApprovalRequestTargetType,
-} from '@mmchurchph/types';
-import type { Member } from '@mmchurchph/types';
+  calendarDate,
+  formatPersonName,
+  getCalendarDateParts,
+  Member,
+  MemberSex,
+  NameSuffix,
+} from '@mmchurchph/core';
 
 import { ApprovalRequestButton } from '@/components/ApprovalRequestButton';
 import { DateSelect } from '@/components/DateSelect';
@@ -18,22 +22,23 @@ import { ConfirmModal } from '@/components/Modal';
 import { SexSelect } from '@/components/SexSelect';
 import { SuffixSelect } from '@/components/SuffixSelect';
 import { API_URLS } from '@/constants/api';
-import { MemberSex, MemberSuffix } from '@/constants/member';
-import { useData, useFetch } from '@/hooks';
-import { formatMemberName, withAdminCheck } from '@/lib/helpers';
+import { useFetch } from '@/hooks';
+import { getTodayParts, withAdminCheck } from '@/lib/helpers';
 import { ModalError } from '@/types/modal';
 
 import styles from './EditMember.module.scss';
 
+/**
+ * Edits the member in the URL, and requests their deletion. Deleted members
+ * are sent back to their member page.
+ */
 const EditMember = () => {
   const params = useParams();
   const router = useRouter();
 
   const memberId = params.id as string;
-  const today = new Date();
 
   const { fetchGet, fetchPatch } = useFetch();
-  const { admin } = useData();
 
   const [isMemberLoaded, setIsMemberLoaded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,16 +47,11 @@ const EditMember = () => {
   const [initialValues, setInitialValues] = useState('');
   const [memberName, setMemberName] = useState('');
 
-  const [birthday, setBirthday] = useState({
-    month: today.getMonth() + 1,
-    day: today.getDate(),
-    year: today.getFullYear(),
-  });
+  const [birthday, setBirthday] = useState(getTodayParts);
 
   const [formValues, setFormValues] = useState<Partial<Member>>({
-    suffix: MemberSuffix.NONE,
-    birth_date: new Date(birthday.year, birthday.month - 1, birthday.day),
-    sex: MemberSex.F,
+    birth_date: calendarDate(birthday.year, birthday.month, birthday.day),
+    sex: MemberSex.Female,
   });
 
   const updateFormValues = useCallback(
@@ -69,9 +69,9 @@ const EditMember = () => {
   const setBirthDate = useCallback((type: string, value: number) => {
     setBirthday(prev => {
       const updatedBirthday = { ...prev, [type]: value };
-      const updatedBirthDate = new Date(
+      const updatedBirthDate = calendarDate(
         updatedBirthday.year,
-        updatedBirthday.month - 1,
+        updatedBirthday.month,
         updatedBirthday.day,
       );
 
@@ -88,14 +88,20 @@ const EditMember = () => {
     setFormValues(prev => ({ ...prev, sex }));
   }, []);
 
-  const setSuffix = useCallback((suffix: MemberSuffix) => {
+  const setSuffix = useCallback((suffix?: NameSuffix) => {
     setFormValues(prev => ({ ...prev, suffix }));
   }, []);
 
-  const getFormData = useCallback(() => ({
-    ...formValues,
-    suffix: formValues.suffix !== MemberSuffix.NONE ? formValues.suffix : undefined,
-  }), [formValues]);
+  const getFormData = useCallback(
+    () => ({
+      ...formValues,
+      // null clears an optional field the member had; costan ignores undefined
+      middle_name: formValues.middle_name ?? null,
+      birth_place: formValues.birth_place ?? null,
+      suffix: formValues.suffix ?? null,
+    }),
+    [formValues],
+  );
 
   const isValid = useCallback(() => {
     const { first_name, last_name, birth_date, sex } = formValues;
@@ -105,43 +111,39 @@ const EditMember = () => {
   const hasChanges = JSON.stringify(formValues) !== initialValues;
 
   const saveEditedMember = useCallback(async () => {
-    if (!admin) {
-      return setError({ message: 'Admin access is required.', redirectTo: '/' });
-    }
-
     setIsSubmitting(true);
 
-    const member = await fetchPatch<Member>(
+    const payload = getFormData();
+    const result = await fetchPatch<Member, typeof payload>(
       `${API_URLS.MEMBERS}/${memberId}`,
-      { admin, payload: getFormData() },
+      payload,
     );
 
-    if (member) {
-      router.push(`/members/${member.member_id}`);
+    if (result.ok) {
+      router.push(`/members/${result.data.member_id}`);
     } else {
       setError({
-        message: 'Failed to update member. Please try again later.',
+        message: `Failed to update member. ${result.error}`,
         redirectTo: '/',
       });
       setIsSubmitting(false);
     }
-  }, [admin, fetchPatch, memberId, router, setError, setIsSubmitting, getFormData]);
+  }, [fetchPatch, memberId, router, setError, setIsSubmitting, getFormData]);
 
   const confirmMemberEdit = useCallback(() => {
-    if (!admin) {
-      return setError({ message: 'Admin access is required.', redirectTo: '/' });
-    }
-
     setIsConfirmOpen(true);
-  }, [admin, setError, setIsConfirmOpen]);
+  }, [setIsConfirmOpen]);
 
   const handleDeleteRequested = useCallback(() => {
     router.push(`/members/${memberId}`);
   }, [memberId, router]);
 
-  const handleDeleteError = useCallback((message: string) => {
-    setError({ message, redirectTo: `/members/${memberId}` });
-  }, [memberId, setError]);
+  const handleDeleteError = useCallback(
+    (message: string) => {
+      setError({ message, redirectTo: `/members/${memberId}` });
+    },
+    [memberId, setError],
+  );
 
   const closeError = useCallback(() => {
     if (error) router.push(error.redirectTo);
@@ -153,28 +155,26 @@ const EditMember = () => {
     if (isMemberLoaded) return;
 
     const verifyMember = async () => {
-      const memberData = await fetchGet<Member>(
+      const memberResult = await fetchGet<Member>(
         `${API_URLS.MEMBERS}/${memberId}`,
       );
 
-      if (!memberData) return router.push('/');
+      if (!memberResult.ok) return router.push('/');
+
+      const memberData = memberResult.data;
       if (memberData.deleted_at) return router.push(`/members/${memberId}`);
 
-      const birthDate = new Date(memberData.birth_date);
-
-      setBirthday({
-        month: birthDate.getMonth() + 1,
-        day: birthDate.getDate(),
-        year: birthDate.getFullYear(),
-      });
+      setBirthday(
+        getCalendarDateParts(memberData.birth_date) ?? getTodayParts(),
+      );
 
       const loadedValues = {
         registry_number: memberData.registry_number,
         first_name: memberData.first_name,
         middle_name: memberData.middle_name,
         last_name: memberData.last_name,
-        suffix: memberData.suffix || MemberSuffix.NONE,
-        birth_date: birthDate,
+        suffix: memberData.suffix,
+        birth_date: new Date(memberData.birth_date),
         birth_place: memberData.birth_place,
         sex: memberData.sex,
         parents: memberData.parents,
@@ -182,7 +182,7 @@ const EditMember = () => {
 
       setFormValues(loadedValues);
       setInitialValues(JSON.stringify(loadedValues));
-      setMemberName(formatMemberName(memberData));
+      setMemberName(formatPersonName(memberData));
 
       setIsMemberLoaded(true);
     };
@@ -227,10 +227,7 @@ const EditMember = () => {
           </div>
           <div className={styles.formGroup}>
             <label>Suffix</label>
-            <SuffixSelect
-              suffix={formValues.suffix as MemberSuffix}
-              setSuffix={setSuffix}
-            />
+            <SuffixSelect suffix={formValues.suffix} setSuffix={setSuffix} />
           </div>
           <div className={styles.formGroup}>
             <label>Birthday *</label>
@@ -282,7 +279,9 @@ const EditMember = () => {
         </div>
         <div className={styles.actions}>
           <Link href={`/members/${memberId}`}>Cancel</Link>
-          <button onClick={confirmMemberEdit} disabled={!isValid() || !hasChanges}>
+          <button
+            onClick={confirmMemberEdit}
+            disabled={!isValid() || !hasChanges}>
             Update
           </button>
           <ApprovalRequestButton
@@ -291,7 +290,6 @@ const EditMember = () => {
             onError={handleDeleteError}
             onSuccess={handleDeleteRequested}
             targetId={memberId}
-            targetType={ApprovalRequestTargetType.Member}
           />
         </div>
       </div>

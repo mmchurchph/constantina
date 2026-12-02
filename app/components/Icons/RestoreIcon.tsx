@@ -1,5 +1,6 @@
 import styles from './Icons.module.scss';
 
+/** A circular arrow icon for restore buttons. */
 export const RestoreIcon = () => {
   return (
     <svg

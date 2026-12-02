@@ -1,13 +1,11 @@
-import type { Member } from '@mmchurchph/types';
+import { Member, MemberRecord, MemberRecordType } from '@mmchurchph/core';
 
-import { RecordType } from '@/constants/records';
-import { BaptismDocument, ConfirmationDocument } from '@/types/records';
-
+/** Props for {@link Certificate}: what a record's certificate shows. */
 export interface CertificateProps {
   member: Member;
   minister: string;
-  record: BaptismDocument | ConfirmationDocument;
-  type: RecordType;
+  record: MemberRecord;
+  type: MemberRecordType;
   officiant: string;
   purpose?: string;
 }

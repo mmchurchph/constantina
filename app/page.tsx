@@ -1,46 +1,69 @@
 'use client';
 
 import Link from 'next/link';
-import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 
-import type { Admin } from '@mmchurchph/types';
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 
+import { Admin } from '@mmchurchph/core';
+
+import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
-import { useFetch, useData } from '@/hooks';
-import { getAdminSession, setAdminSession } from '@/lib/adminSession';
+import { useData, useFetch } from '@/hooks';
 import styles from '@/styles/page.module.scss';
 
+/**
+ * Asks for an admin code when there's no session, otherwise greets the admin
+ * and links to creating and searching records.
+ */
 const Home = () => {
   const [code, setCode] = useState<string>('');
-  const [hasAttempted, setHasAttempted] = useState<boolean>(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [isCheckingSession, setIsCheckingSession] = useState<boolean>(true);
 
-  const { isLoading, fetchPatch } = useFetch();
+  const { isLoading, fetchGet, fetchPost } = useFetch();
   const { admin, updateStateAdmin } = useData();
 
+  const hasCheckedSession = useRef(false);
+
   useEffect(() => {
-    const savedAdmin = getAdminSession();
-    if (savedAdmin) updateStateAdmin(savedAdmin);
-  }, [updateStateAdmin]);
+    if (hasCheckedSession.current) return;
+    hasCheckedSession.current = true;
+
+    const checkSession = async () => {
+      if (!admin) {
+        const result = await fetchGet<Admin | null>(API_URLS.SESSION);
+
+        updateStateAdmin(result.ok ? result.data : null);
+      }
+
+      setIsCheckingSession(false);
+    };
+
+    checkSession();
+  }, [admin, fetchGet, updateStateAdmin]);
 
   const updateCode = (evt: ChangeEvent<HTMLInputElement>) => {
-    if (hasAttempted) setHasAttempted(false);
+    setLoginError(null);
     setCode(evt.target.value.toUpperCase());
   };
 
   const authenticate = useCallback(async () => {
-    const url = `${API_URLS.ADMINS}/${code}`;
-    const adminData = await fetchPatch<Admin>(url, {});
+    const result = await fetchPost<Admin, { code: string }>(API_URLS.SESSION, {
+      code,
+    });
 
-    updateStateAdmin(adminData);
-    setAdminSession(adminData);
-    setHasAttempted(true);
-  }, [code, fetchPatch, updateStateAdmin]);
+    if (!result.ok) {
+      setLoginError(result.error);
+      return;
+    }
 
-  let description = 'Please enter your Admin code:';
+    updateStateAdmin(result.data);
+  }, [code, fetchPost, updateStateAdmin]);
 
-  if (!isLoading && hasAttempted && !admin) {
-    description = 'Code Invalid. Please try again:';
-  }
+  if (isCheckingSession) return <Loading />;
+
+  // The route's message, e.g. an invalid code or too many attempts
+  const description = loginError ?? 'Please enter your Admin code:';
 
   return (
     <div className={styles.launchpad}>

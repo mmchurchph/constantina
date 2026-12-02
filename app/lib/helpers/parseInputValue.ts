@@ -1,4 +1,10 @@
-export const parseInputValue = (e: React.ChangeEvent<HTMLInputElement>): number | string | undefined => {
+/**
+ * Reads an input's value for a form: undefined when empty, a whole number for
+ * number inputs (raised to the input's `min`), and the text otherwise.
+ */
+export const parseInputValue = (
+  e: React.ChangeEvent<HTMLInputElement>,
+): number | string | undefined => {
   const value = e.target.value;
   if (value === '') return undefined;
   if (e.target.type !== 'number') return value;

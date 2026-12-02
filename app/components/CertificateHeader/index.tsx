@@ -3,6 +3,7 @@ import logo from '@/images/mm-logo-black.jpeg';
 
 import styles from './CertificateHeader.module.scss';
 
+/** The church's logo, name and address at the top of a certificate. */
 export const CertificateHeader = () => (
   <div className={styles.certificateHeader}>
     <img

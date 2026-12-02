@@ -1,20 +1,19 @@
-import type { Member } from '@mmchurchph/types';
-
-import { formatDate } from '@/lib/helpers';
+import {
+  formatDate,
+  formatPersonName,
+  Member,
+  PersonName,
+} from '@mmchurchph/core';
 
 import styles from './MemberFormConfirmation.module.scss';
 
-export const MemberFormConfirmation = ({
-  data,
-}: {
-  data: Partial<Member>;
-}) => {
+/** A summary of a member form, shown for review before saving. */
+export const MemberFormConfirmation = ({ data }: { data: Partial<Member> }) => {
   return (
     <div className={styles.memberFormConfirmation}>
       <h1>Review Details:</h1>
-      <h2>
-        {data.first_name} {data.middle_name} {data.last_name} {data.suffix}
-      </h2>
+      {/* The form may still be incomplete; empty name parts are skipped */}
+      <h2>{formatPersonName(data as PersonName)}</h2>
       <div className={styles.details}>
         <p>
           <span>Registry Number:</span>

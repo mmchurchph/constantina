@@ -1,17 +1,19 @@
-import { MemberSuffix } from '@/constants/member';
+import { NameSuffix } from '@mmchurchph/core';
 
 interface SuffixSelectProps {
-  suffix: MemberSuffix;
-  setSuffix: (value: MemberSuffix) => void;
+  suffix?: NameSuffix;
+  setSuffix: (value?: NameSuffix) => void;
 }
 
+/** A select for a name suffix. "None" leaves the suffix out. */
 export const SuffixSelect = ({ suffix, setSuffix }: SuffixSelectProps) => {
   return (
     <select
-      value={suffix}
-      onChange={e => setSuffix(e.target.value as MemberSuffix)}>
-      {Object.entries(MemberSuffix).map(([key, value]) => (
-        <option key={key} value={value}>
+      value={suffix ?? ''}
+      onChange={e => setSuffix((e.target.value as NameSuffix) || undefined)}>
+      <option value="">None</option>
+      {Object.values(NameSuffix).map(value => (
+        <option key={value} value={value}>
           {value}
         </option>
       ))}
