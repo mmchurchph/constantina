@@ -61,7 +61,7 @@ export const POST = withApiAuth(async (request: NextRequest) => {
     }
 
     if (result.status === 'invalid') {
-      return errorResponse('That code is invalid. Please try again.', 401);
+      return errorResponse('Invalid code. Please try again.', 401);
     }
 
     await setSessionCookie(result.token);

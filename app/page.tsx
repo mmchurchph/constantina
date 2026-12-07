@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 
-import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Admin } from '@mmchurchph/core';
 
+import { CodeInput } from '@/components/CodeInput';
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
@@ -19,6 +20,7 @@ const Home = () => {
   const [code, setCode] = useState<string>('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isCheckingSession, setIsCheckingSession] = useState<boolean>(true);
+  const [failedAttempts, setFailedAttempts] = useState<number>(0);
 
   const { isLoading, fetchGet, fetchPost } = useFetch();
   const { admin, updateStateAdmin } = useData();
@@ -42,28 +44,32 @@ const Home = () => {
     checkSession();
   }, [admin, fetchGet, updateStateAdmin]);
 
-  const updateCode = (evt: ChangeEvent<HTMLInputElement>) => {
+  const updateCode = (value: string) => {
     setLoginError(null);
-    setCode(evt.target.value.toUpperCase());
+    setCode(value);
   };
 
-  const authenticate = useCallback(async () => {
-    const result = await fetchPost<Admin, { code: string }>(API_URLS.SESSION, {
-      code,
-    });
+  const authenticate = useCallback(
+    async (adminCode: string) => {
+      const result = await fetchPost<Admin, { code: string }>(
+        API_URLS.SESSION,
+        { code: adminCode },
+      );
 
-    if (!result.ok) {
-      setLoginError(result.error);
-      return;
-    }
+      if (!result.ok) {
+        setLoginError(result.error);
+        setCode('');
+        setFailedAttempts(attempts => attempts + 1);
+        return;
+      }
 
-    updateStateAdmin(result.data);
-  }, [code, fetchPost, updateStateAdmin]);
+      setCode('');
+      updateStateAdmin(result.data);
+    },
+    [fetchPost, updateStateAdmin],
+  );
 
   if (isCheckingSession) return <Loading />;
-
-  // The route's message, e.g. an invalid code or too many attempts
-  const description = loginError ?? 'Please enter your Admin code:';
 
   return (
     <div className={styles.launchpad}>
@@ -84,20 +90,26 @@ const Home = () => {
       {!admin && (
         <>
           <h1>HELLO</h1>
-          <p>{description}</p>
-          <input
-            type="text"
-            placeholder="Enter code"
-            autoFocus
-            maxLength={5}
-            value={code}
-            onChange={updateCode}
-          />
-          <button
-            onClick={authenticate}
-            disabled={code.length < 5 || isLoading}>
-            Submit
-          </button>
+          <p>Please enter your Admin code</p>
+          {/* Enter submits once the button is enabled, i.e. the code is complete */}
+          <form
+            onSubmit={evt => {
+              evt.preventDefault();
+              authenticate(code);
+            }}>
+            {/* Remounting after a failed attempt puts the cursor back on the first box */}
+            <CodeInput
+              key={failedAttempts}
+              value={code}
+              readOnly={isLoading}
+              onChange={updateCode}
+            />
+            {/* The route's message, e.g. an invalid code or too many attempts */}
+            {loginError && <p className={styles.error}>{loginError}</p>}
+            <button type="submit" disabled={code.length < 5 || isLoading}>
+              Submit
+            </button>
+          </form>
         </>
       )}
     </div>
