@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { auth } from '@clerk/nextjs/server';
 
-import { AuditAction } from '@mmchurchph/core';
+import { adminAudit, AuditAction } from '@mmchurchph/core';
 import { endAdminSession, startAdminSession } from '@mmchurchph/services';
 
 import { connectDatabase } from '@/lib/database';
@@ -65,7 +65,11 @@ export const POST = withApiAuth(async (request: NextRequest) => {
     }
 
     await setSessionCookie(result.token);
-    await logAudit(request, result.admin, { action: AuditAction.AdminLogin });
+    await logAudit(
+      request,
+      result.admin,
+      adminAudit(AuditAction.AdminLogin, result.admin),
+    );
 
     return NextResponse.json(result.admin);
   } catch (error) {
@@ -84,7 +88,11 @@ export const DELETE = withApiAuth(async (request: NextRequest) => {
     await clearSessionCookie();
 
     if (admin) {
-      await logAudit(request, admin, { action: AuditAction.AdminLogout });
+      await logAudit(
+        request,
+        admin,
+        adminAudit(AuditAction.AdminLogout, admin),
+      );
     }
 
     return NextResponse.json(null);
