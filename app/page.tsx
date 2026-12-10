@@ -7,10 +7,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Admin } from '@mmchurchph/core';
 
 import { CodeInput } from '@/components/CodeInput';
+import { LockIcon } from '@/components/Icons';
 import { Loading } from '@/components/Loading';
 import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import styles from '@/styles/page.module.scss';
+
+// Matches Costan's lockout window, so the lock has ended by then
+const LOCKOUT_MS = 5 * 60 * 1000;
 
 /**
  * Asks for an admin code when there's no session, otherwise greets the admin
@@ -21,6 +25,7 @@ const Home = () => {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isCheckingSession, setIsCheckingSession] = useState<boolean>(true);
   const [failedAttempts, setFailedAttempts] = useState<number>(0);
+  const [isLocked, setIsLocked] = useState<boolean>(false);
 
   const { isLoading, fetchGet, fetchPost } = useFetch();
   const { admin, updateStateAdmin } = useData();
@@ -44,6 +49,19 @@ const Home = () => {
     checkSession();
   }, [admin, fetchGet, updateStateAdmin]);
 
+  useEffect(() => {
+    if (!isLocked) return;
+
+    const timeout = setTimeout(() => {
+      setIsLocked(false);
+      setLoginError(null);
+      // Remounts the code input, which focuses the first box again
+      setFailedAttempts(attempts => attempts + 1);
+    }, LOCKOUT_MS);
+
+    return () => clearTimeout(timeout);
+  }, [isLocked]);
+
   const updateCode = (value: string) => {
     setLoginError(null);
     setCode(value);
@@ -58,6 +76,7 @@ const Home = () => {
 
       if (!result.ok) {
         setLoginError(result.error);
+        setIsLocked(result.status === 429);
         setCode('');
         setFailedAttempts(attempts => attempts + 1);
         return;
@@ -101,12 +120,20 @@ const Home = () => {
             <CodeInput
               key={failedAttempts}
               value={code}
+              disabled={isLocked}
               readOnly={isLoading}
               onChange={updateCode}
             />
+            {isLocked && (
+              <p className={styles.lock}>
+                <LockIcon />
+              </p>
+            )}
             {/* The route's message, e.g. an invalid code or too many attempts */}
             {loginError && <p className={styles.error}>{loginError}</p>}
-            <button type="submit" disabled={code.length < 5 || isLoading}>
+            <button
+              type="submit"
+              disabled={code.length < 5 || isLoading || isLocked}>
               Submit
             </button>
           </form>

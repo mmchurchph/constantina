@@ -20,6 +20,16 @@
 .error {
   color: var(--red);
   margin: 17px 0 0;
+  // Keeps the line breaks in route messages
+  white-space: pre-line;
+}
+
+// The icon is a block element, so text-align doesn't center it
+.lock {
+  color: var(--red);
+  display: flex;
+  justify-content: center;
+  margin: 17px 0 0;
 }
 
 .links {

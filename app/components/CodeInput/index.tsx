@@ -9,6 +9,7 @@ const INVALID_CHARACTERS = /[^2-9A-Z]/g;
 
 interface CodeInputProps {
   value: string;
+  disabled?: boolean;
   readOnly?: boolean;
   onChange: (value: string) => void;
 }
@@ -17,7 +18,12 @@ interface CodeInputProps {
  * An OTP-style input with one box per character of the admin code. It moves
  * focus as you type, supports backspace, arrow keys and pasting a whole code.
  */
-export const CodeInput = ({ value, readOnly, onChange }: CodeInputProps) => {
+export const CodeInput = ({
+  value,
+  disabled,
+  readOnly,
+  onChange,
+}: CodeInputProps) => {
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
   const focusBox = (index: number) => {
@@ -105,6 +111,7 @@ export const CodeInput = ({ value, readOnly, onChange }: CodeInputProps) => {
           autoCapitalize="characters"
           autoFocus={index === 0}
           aria-label={`Character ${index + 1}`}
+          disabled={disabled}
           readOnly={readOnly}
           value={value[index] ?? ''}
           onFocus={evt => evt.target.select()}
