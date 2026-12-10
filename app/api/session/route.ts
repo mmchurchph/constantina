@@ -55,7 +55,7 @@ export const POST = withApiAuth(async (request: NextRequest) => {
 
     if (result.status === 'locked') {
       return errorResponse(
-        'Too many incorrect codes. Wait a few minutes, then try again.',
+        'Too many incorrect codes.\nTry again after 5 minutes.',
         429,
       );
     }

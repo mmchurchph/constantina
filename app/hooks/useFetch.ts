@@ -3,10 +3,11 @@ import { useCallback, useState } from 'react';
 import { useData } from './useData';
 
 /**
- * The outcome of a request: its data, or an error message to show the user.
+ * The outcome of a request: its data, or an error message to show the user,
+ * with the response status if there was a response.
  */
 export type FetchResult<T> =
-  { ok: true; data: T } | { ok: false; error: string };
+  { ok: true; data: T } | { ok: false; error: string; status?: number };
 
 const GENERIC_ERROR = 'Please try again later.';
 
@@ -52,7 +53,11 @@ export const useFetch = () => {
         if (response.status === 401) updateStateAdmin(null);
 
         if (!response.ok) {
-          return { ok: false, error: await getErrorMessage(response) };
+          return {
+            ok: false,
+            error: await getErrorMessage(response),
+            status: response.status,
+          };
         }
 
         return { ok: true, data: (await response.json()) as T };
