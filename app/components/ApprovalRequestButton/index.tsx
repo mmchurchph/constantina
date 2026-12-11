@@ -29,6 +29,8 @@ const ACTION_CONFIG = {
   },
 } as const;
 
+const REASON_MAX_LENGTH = 100;
+
 interface ApprovalRequestButtonProps {
   action: ApprovalRequestAction;
   // Inline in the parent's flow, without the ⚠️ (the parent shows a chip
@@ -174,9 +176,13 @@ export const ApprovalRequestButton = ({
         <textarea
           placeholder={`Reason for ${verb} *`}
           rows={4}
+          maxLength={REASON_MAX_LENGTH}
           value={reason}
           onChange={e => setReason(e.target.value)}
         />
+        <p className={styles.count}>
+          {reason.length}/{REASON_MAX_LENGTH}
+        </p>
       </div>
     );
   };
