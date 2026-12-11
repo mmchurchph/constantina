@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import {
   formatDate,
-  formatPersonName,
+  formatPersonNameLastFirst,
   MemberSearchItem,
   Page,
 } from '@mmchurchph/core';
@@ -17,6 +17,8 @@ import { useFetch } from '@/hooks';
 import { withAdminCheck } from '@/lib/helpers';
 
 import styles from './Search.module.scss';
+
+const MIN_SEARCH_LENGTH = 2;
 
 const buildUrl = (filters: URLSearchParams, skip: number) => {
   const params = new URLSearchParams(filters);
@@ -51,7 +53,10 @@ const Search = () => {
   // Incremented on every new search/clear so stale responses are discarded
   const requestIdRef = useRef(0);
 
-  const hasInput = firstName || lastName;
+  // One field long enough is enough, so an initial can narrow the other
+  const hasInput = [firstName, lastName].some(
+    value => value.trim().length >= MIN_SEARCH_LENGTH,
+  );
   const isSearching = isLoading && !isLoadingMore;
   const isUnchanged =
     lastSearch?.firstName === firstName && lastSearch?.lastName === lastName;
@@ -186,7 +191,7 @@ const Search = () => {
                           href={`/members/${member.member_id}`}
                           target="_blank"
                           rel="noopener noreferrer">
-                          {formatPersonName(member)}
+                          {formatPersonNameLastFirst(member)}
                           <ExternalLinkIcon />
                         </Link>
                         {member.deleted_at && (
