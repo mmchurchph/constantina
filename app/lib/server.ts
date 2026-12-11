@@ -19,10 +19,13 @@ export interface RouteContext {
 
 /**
  * Responds with an expected error (4xx). The message is shown to the user as
- * is, so write it as a full sentence.
+ * is, so write it as a full sentence. `details` are added to the body.
  */
-export const errorResponse = (message: string, status: number) =>
-  NextResponse.json({ error: message }, { status });
+export const errorResponse = (
+  message: string,
+  status: number,
+  details?: Record<string, unknown>,
+) => NextResponse.json({ ...details, error: message }, { status });
 
 /**
  * Responds to an error thrown in a route handler. A write that fails the
