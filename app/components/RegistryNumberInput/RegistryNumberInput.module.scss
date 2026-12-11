@@ -1,0 +1,18 @@
+.registryNumber {
+  align-items: center;
+  display: flex;
+  gap: 7px;
+
+  .year,
+  .number {
+    text-align: center;
+  }
+
+  .year {
+    width: 90px;
+  }
+
+  .number {
+    width: 120px;
+  }
+}

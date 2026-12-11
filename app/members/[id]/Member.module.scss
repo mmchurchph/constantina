@@ -142,13 +142,9 @@
 }
 
 .registryModal {
+  align-items: center;
   display: flex;
   flex-direction: column;
   gap: 11px;
-  text-align: left;
-}
-
-.hint {
-  font-size: 14px;
-  opacity: 0.7;
+  text-align: center;
 }

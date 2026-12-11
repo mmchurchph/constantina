@@ -8,6 +8,7 @@ import { Member, REGISTRY_NUMBER_PATTERN } from '@mmchurchph/core';
 
 import { Loading } from '@/components/Loading';
 import { ConfirmModal } from '@/components/Modal';
+import { RegistryNumberInput } from '@/components/RegistryNumberInput';
 import { API_URLS } from '@/constants/api';
 import { useFetch } from '@/hooks';
 import { withAdminCheck } from '@/lib/helpers';
@@ -27,13 +28,6 @@ const Create = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isRegistryNumberValid = REGISTRY_NUMBER_PATTERN.test(registryNumber);
-
-  const updateRegistryNumber = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setRegistryNumber(e.target.value.replace(/[^\d-]/g, ''));
-    },
-    [],
-  );
 
   const checkRegistry = useCallback(async () => {
     setIsSubmitting(true);
@@ -59,12 +53,11 @@ const Create = () => {
     <div className={styles.create}>
       <h1>Registry Number</h1>
       <p>Enter the registry number for the member.</p>
-      <input
-        type="text"
-        placeholder="YYYY-XXXXX"
+      <RegistryNumberInput
         autoFocus
+        className={styles.registryNumber}
         value={registryNumber}
-        onChange={updateRegistryNumber}
+        onChange={setRegistryNumber}
       />
       <div className={styles.actions}>
         <Link href="/">Cancel</Link>
