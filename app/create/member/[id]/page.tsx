@@ -130,6 +130,10 @@ const CreateMember = () => {
   return (
     <div className={styles.createMember}>
       <h1>Register Member</h1>
+      <p className={styles.registryNumber}>
+        Registering a new member under registry number{' '}
+        <strong>{registryNumber}</strong>.
+      </p>
       <div className={styles.form}>
         <div className={styles.formGroup}>
           <label>First Name *</label>

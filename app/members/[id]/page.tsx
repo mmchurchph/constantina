@@ -22,6 +22,7 @@ import { EditIcon } from '@/components/Icons';
 import { Loading } from '@/components/Loading';
 import { ConfirmModal } from '@/components/Modal';
 import { Record } from '@/components/Record';
+import { RegistryNumberInput } from '@/components/RegistryNumberInput';
 import { API_URLS } from '@/constants/api';
 import { useFetch, useData } from '@/hooks';
 
@@ -330,18 +331,11 @@ const MemberPage = () => {
         onConfirm={saveRegistryNumber}>
         <div className={styles.registryModal}>
           <p>Enter registry number:</p>
-          <input
+          <RegistryNumberInput
             ref={registryInputRef}
-            type="text"
-            placeholder="YYYY-XXXXX"
             value={registryNumber}
-            onChange={e =>
-              setRegistryNumber(e.target.value.replace(/[^\d-]/g, ''))
-            }
+            onChange={setRegistryNumber}
           />
-          <p className={styles.hint}>
-            Format: YYYY-XXXXX (where X may vary in length)
-          </p>
         </div>
       </ConfirmModal>
       <ConfirmModal
