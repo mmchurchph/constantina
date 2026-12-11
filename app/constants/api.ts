@@ -5,4 +5,5 @@ export const API_URLS = {
   OFFICIANTS: '/api/officiants',
   RECORDS: '/api/records',
   SESSION: '/api/session',
+  SESSION_LOCKOUT: '/api/session/lockout',
 };

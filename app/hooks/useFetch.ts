@@ -4,24 +4,31 @@ import { useData } from './useData';
 
 /**
  * The outcome of a request: its data, or an error message to show the user,
- * with the response status if there was a response.
+ * with the response status if there was a response. `lockedUntil` is set when
+ * code entry is locked.
  */
 export type FetchResult<T> =
-  { ok: true; data: T } | { ok: false; error: string; status?: number };
+  | { ok: true; data: T }
+  | { ok: false; error: string; status?: number; lockedUntil?: string };
 
 const GENERIC_ERROR = 'Please try again later.';
 
 // Expected errors (4xx) carry a message written for the user. Anything else
 // (5xx, a network failure) gets a generic one.
-const getErrorMessage = async (response: Response): Promise<string> => {
-  if (response.status >= 500) return GENERIC_ERROR;
+const getErrorBody = async (
+  response: Response,
+): Promise<{ error: string; lockedUntil?: string }> => {
+  if (response.status >= 500) return { error: GENERIC_ERROR };
 
   try {
-    const { error } = await response.json();
+    const { error, lockedUntil } = await response.json();
 
-    return typeof error === 'string' ? error : GENERIC_ERROR;
+    return {
+      error: typeof error === 'string' ? error : GENERIC_ERROR,
+      lockedUntil,
+    };
   } catch {
-    return GENERIC_ERROR;
+    return { error: GENERIC_ERROR };
   }
 };
 
@@ -55,8 +62,8 @@ export const useFetch = () => {
         if (!response.ok) {
           return {
             ok: false,
-            error: await getErrorMessage(response),
             status: response.status,
+            ...(await getErrorBody(response)),
           };
         }
 

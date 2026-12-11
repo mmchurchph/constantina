@@ -13,8 +13,12 @@ import { API_URLS } from '@/constants/api';
 import { useData, useFetch } from '@/hooks';
 import styles from '@/styles/page.module.scss';
 
-// Matches Costan's lockout window, so the lock has ended by then
-const LOCKOUT_MS = 5 * 60 * 1000;
+const getSecondsLeft = (until: number) =>
+  Math.max(Math.ceil((until - Date.now()) / 1000), 0);
+
+// As "m:ss"
+const formatCountdown = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 /**
  * Asks for an admin code when there's no session, otherwise greets the admin
@@ -25,12 +29,21 @@ const Home = () => {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isCheckingSession, setIsCheckingSession] = useState<boolean>(true);
   const [failedAttempts, setFailedAttempts] = useState<number>(0);
-  const [isLocked, setIsLocked] = useState<boolean>(false);
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState<number>(0);
 
   const { isLoading, fetchGet, fetchPost } = useFetch();
   const { admin, updateStateAdmin } = useData();
 
   const hasCheckedSession = useRef(false);
+  const isLocked = lockedUntil !== null;
+
+  const lock = useCallback((until: string) => {
+    const time = Date.parse(until);
+
+    setLockedUntil(time);
+    setSecondsLeft(getSecondsLeft(time));
+  }, []);
 
   useEffect(() => {
     if (hasCheckedSession.current) return;
@@ -41,26 +54,40 @@ const Home = () => {
         const result = await fetchGet<Admin | null>(API_URLS.SESSION);
 
         updateStateAdmin(result.ok ? result.data : null);
+
+        // Keeps code entry locked after a reload
+        if (result.ok && !result.data) {
+          const lockout = await fetchGet<string | null>(
+            API_URLS.SESSION_LOCKOUT,
+          );
+
+          if (lockout.ok && lockout.data) lock(lockout.data);
+        }
       }
 
       setIsCheckingSession(false);
     };
 
     checkSession();
-  }, [admin, fetchGet, updateStateAdmin]);
+  }, [admin, fetchGet, lock, updateStateAdmin]);
 
   useEffect(() => {
-    if (!isLocked) return;
+    if (lockedUntil === null) return;
 
-    const timeout = setTimeout(() => {
-      setIsLocked(false);
-      setLoginError(null);
+    const interval = setInterval(() => {
+      const seconds = getSecondsLeft(lockedUntil);
+
+      setSecondsLeft(seconds);
+
+      if (seconds > 0) return;
+
+      setLockedUntil(null);
       // Remounts the code input, which focuses the first box again
       setFailedAttempts(attempts => attempts + 1);
-    }, LOCKOUT_MS);
+    }, 1000);
 
-    return () => clearTimeout(timeout);
-  }, [isLocked]);
+    return () => clearInterval(interval);
+  }, [lockedUntil]);
 
   const updateCode = (value: string) => {
     setLoginError(null);
@@ -75,8 +102,10 @@ const Home = () => {
       );
 
       if (!result.ok) {
-        setLoginError(result.error);
-        setIsLocked(result.status === 429);
+        // The lock has its own message, with the countdown
+        if (result.lockedUntil) lock(result.lockedUntil);
+        else setLoginError(result.error);
+
         setCode('');
         setFailedAttempts(attempts => attempts + 1);
         return;
@@ -85,7 +114,7 @@ const Home = () => {
       setCode('');
       updateStateAdmin(result.data);
     },
-    [fetchPost, updateStateAdmin],
+    [fetchPost, lock, updateStateAdmin],
   );
 
   if (isCheckingSession) return <Loading />;
@@ -125,11 +154,18 @@ const Home = () => {
               onChange={updateCode}
             />
             {isLocked && (
-              <p className={styles.lock}>
-                <LockIcon />
-              </p>
+              <>
+                <p className={styles.lock}>
+                  <LockIcon />
+                </p>
+                <p className={styles.error}>
+                  Too many incorrect codes.
+                  <br />
+                  Try again in {formatCountdown(secondsLeft)}.
+                </p>
+              </>
             )}
-            {/* The route's message, e.g. an invalid code or too many attempts */}
+            {/* The route's message, e.g. an invalid code */}
             {loginError && <p className={styles.error}>{loginError}</p>}
             <button
               type="submit"

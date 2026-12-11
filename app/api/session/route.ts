@@ -54,14 +54,19 @@ export const POST = withApiAuth(async (request: NextRequest) => {
     const result = await startAdminSession(code, userId);
 
     if (result.status === 'locked') {
-      return errorResponse(
-        'Too many incorrect codes.\nTry again after 5 minutes.',
-        429,
-      );
+      return errorResponse('Too many incorrect codes.', 429, {
+        lockedUntil: result.lockedUntil,
+      });
     }
 
     if (result.status === 'invalid') {
-      return errorResponse('Invalid code. Please try again.', 401);
+      const { attemptsLeft } = result;
+      const attempts = attemptsLeft === 1 ? 'attempt' : 'attempts';
+
+      return errorResponse(
+        `Invalid code. ${attemptsLeft} ${attempts} left.`,
+        401,
+      );
     }
 
     await setSessionCookie(result.token);
