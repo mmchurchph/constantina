@@ -26,7 +26,7 @@ import { RegistryNumberInput } from '@/components/RegistryNumberInput';
 import { API_URLS } from '@/constants/api';
 import { useFetch, useData } from '@/hooks';
 
-import { formatOfficiantNameById, withAdminCheck } from '@/lib/helpers';
+import { withAdminCheck } from '@/lib/helpers';
 
 import styles from './Member.module.scss';
 
@@ -203,16 +203,16 @@ const MemberPage = () => {
 
   if (!member || isLoading) return <Loading />;
 
-  const baptismOfficiant = baptism
-    ? formatOfficiantNameById(officiants, baptism.officiant_id)
-    : null;
+  const baptismOfficiant = officiants.find(
+    officiant => officiant.officiant_id === baptism?.officiant_id,
+  );
 
-  const confirmationOfficiant = confirmation
-    ? formatOfficiantNameById(officiants, confirmation.officiant_id)
-    : null;
+  const confirmationOfficiant = officiants.find(
+    officiant => officiant.officiant_id === confirmation?.officiant_id,
+  );
 
-  const churchMinister = formatPersonName(
-    officiants.find(officiant => officiant.is_church_minister),
+  const churchMinister = officiants.find(
+    officiant => officiant.is_church_minister,
   );
 
   return (
