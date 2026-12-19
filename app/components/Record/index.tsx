@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
-import { formatDate } from '@mmchurchph/core';
+import { formatDate, formatPersonName } from '@mmchurchph/core';
 
 import { Certificate } from '@/components/Certificate';
 import { EditIcon } from '@/components/Icons';
@@ -99,7 +99,7 @@ export const Record = ({
         <div>
           <p className={styles.id}>Record ID: {record.record_id}</p>
           <p>
-            {officiant && <>Officiant: {officiant} • </>}
+            {officiant && <>Officiant: {formatPersonName(officiant)} • </>}
             Date:{' '}
             {formatDate(record.record_date) ?? (
               <span className={styles.warningText}>INVALID ⚠️</span>

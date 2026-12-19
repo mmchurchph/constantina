@@ -1,11 +1,16 @@
-import { Member, MemberRecord, MemberRecordType } from '@mmchurchph/core';
+import {
+  Member,
+  MemberRecord,
+  MemberRecordType,
+  Officiant,
+} from '@mmchurchph/core';
 
 /** Props for {@link Certificate}: what a record's certificate shows. */
 export interface CertificateProps {
   member: Member;
-  minister: string;
+  minister?: Officiant;
   record: MemberRecord;
   type: MemberRecordType;
-  officiant: string;
+  officiant: Officiant;
   purpose?: string;
 }

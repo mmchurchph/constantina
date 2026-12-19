@@ -5,6 +5,7 @@ import {
   formatFancyDate,
   formatManilaDate,
   formatPersonName,
+  formatPersonNameMiddleInitial,
   MemberSex,
 } from '@mmchurchph/core';
 
@@ -49,7 +50,8 @@ export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
             {formatFancyDate(record.record_date)}
           </p>
           <p>
-            <span className={styles.italic}>by</span> Pastor {officiant}
+            <span className={styles.italic}>by</span> Pastor{' '}
+            {formatPersonNameMiddleInitial(officiant)}
           </p>
         </div>
         <p>
@@ -77,7 +79,7 @@ export const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
         <div className={styles.seal}>
           <p>Dry Seal of the Church</p>
           <div>
-            <p>Pastor {minister}</p>
+            <p>Pastor {formatPersonNameMiddleInitial(minister)}</p>
             <p>Church Minister</p>
           </div>
         </div>
